@@ -1,6 +1,6 @@
 # Forja de Mundos
 
-Generador de mapas de planetas, lunas y gigantes gaseosos a partir de una semilla: la misma semilla siempre crea el mismo mundo.
+Generador de mapas de planetas, lunas, gigantes gaseosos, estrellas y agujeros negros a partir de una semilla: la misma semilla siempre crea el mismo mundo.
 Pensado para roleplay de ciencia ficción y fantasía.
 
 **Úsalo aquí:** https://nothngsnull.github.io/forja-de-mundos/

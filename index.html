@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Forja de Mundos</title>
-<meta name="claude:search" content="Generador procedural de mapas de planetas, lunas y gigantes gaseosos a partir de una semilla: la misma semilla siempre crea el mismo mundo. Se eligen terreno, biomas, colores del agua y la atmósfera, nubes hasta cubrirlo todo como Venus, bandas y tormentas de gigantes gaseosos, anillos, y el núcleo con avisos de realismo. Estilos realista, atlas o pergamino, vista 3D con corte del interior, y exporta PNG y modelos 3D.">
-<meta name="description" content="Crea mapas de planetas, lunas y gigantes gaseosos a partir de una semilla, para rol y ciencia ficción: la misma semilla siempre forja el mismo mundo. Vista 3D con corte del interior, avisos de realismo y exportación a PNG y modelos 3D.">
+<meta name="claude:search" content="Generador procedural de mapas de planetas, lunas y gigantes gaseosos a partir de una semilla: la misma semilla siempre crea el mismo mundo. Se eligen terreno, biomas, colores del agua y la atmósfera, nubes hasta cubrirlo todo como Venus, bandas y tormentas de gigantes gaseosos, anillos, estrellas con megaestructuras de Dyson, agujeros negros con su disco, y el núcleo con avisos de realismo. Estilos realista, atlas o pergamino, vista 3D con corte del interior, y exporta PNG y modelos 3D.">
+<meta name="description" content="Crea mapas de planetas, lunas, gigantes gaseosos, estrellas y agujeros negros a partir de una semilla, para rol y ciencia ficción: la misma semilla siempre forja el mismo mundo. Vista 3D con corte del interior, avisos de realismo y exportación a PNG y modelos 3D.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Forja de Mundos">
 <meta property="og:title" content="Forja de Mundos: generador de planetas">
-<meta property="og:description" content="Crea mapas de planetas, lunas y gigantes gaseosos a partir de una semilla, para rol y ciencia ficción: la misma semilla siempre forja el mismo mundo. Vista 3D con corte del interior, avisos de realismo y exportación a PNG y modelos 3D.">
+<meta property="og:description" content="Crea mapas de planetas, lunas, gigantes gaseosos, estrellas y agujeros negros a partir de una semilla, para rol y ciencia ficción: la misma semilla siempre forja el mismo mundo. Vista 3D con corte del interior, avisos de realismo y exportación a PNG y modelos 3D.">
 <meta property="og:url" content="https://nothngsnull.github.io/forja-de-mundos/">
 <meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg">
 <meta property="og:image:alt" content="Mapa de un planeta inventado con continentes, océanos y naciones">
@@ -105,6 +105,16 @@ summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:
 .areaNote{font-size:14px;color:var(--soft)}
 .isgas .rk{display:none!important}
 body:not(.isgas) .gs{display:none!important}
+.isstel .rk,.isstel .pl{display:none!important}
+body:not(.isstar) .sr{display:none!important}
+body:not(.isbh) .bh{display:none!important}
+.isbh .nbh{display:none!important}
+.segL{display:block;margin-top:10px}
+.segStar{border-color:#8a5a26}
+.segStar input:checked+span{background:#d9822b;color:#1a0d00}
+.segStar input:focus-visible+span{outline-color:#d9822b}
+.isstel .side{border-top:3px solid #d9822b}
+.bhb[aria-pressed=true]{background:#2a1a08;border-color:#d9822b}
 .tcl{gap:0;padding-right:12px}.tcl span{font-size:14px;color:var(--soft);padding-left:8px}
 [hidden]{display:none!important}
 .real{margin:0;font-size:14px;color:var(--soft);display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
@@ -154,7 +164,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 <body>
 <header>
   <h1>Forja de Mundos</h1>
-  <p>Escribe una semilla y la superficie en km², elige el terreno y los biomas (o crea un gigante gaseoso): la misma configuración siempre forja el mismo mundo.</p>
+  <p>Escribe una semilla y la superficie en km², elige el terreno y los biomas (o crea un gigante gaseoso, una estrella o un agujero negro): la misma configuración siempre forja el mismo mundo.</p>
 </header>
 <main class="app">
 <section class="mapSec" aria-label="Mapa">
@@ -174,6 +184,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       <button class="btn" id="zoomBtn" type="button">Ampliar</button>
       <button class="btn" id="spinBtn" type="button" aria-pressed="false" hidden>Girar</button>
       <button class="btn" id="cloudBtn" type="button" hidden>Ver superficie</button>
+      <button class="btn bhb" id="bhBtn" type="button" aria-pressed="false" hidden>Ver el agujero negro</button>
       <button class="btn" id="cutOffBtn" type="button" hidden>Quitar corte</button>
       <button class="btn pri" id="saveBtn" type="button">Guardar PNG</button>
       <button class="btn pri" id="exp3Btn" type="button">Exportar 3D</button>
@@ -190,7 +201,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     </div>
   </div>
   <div class="grp">
-    <label class="lbl" for="areaTxt">Superficie (km²)</label>
+    <label class="lbl" for="areaTxt" id="areaL">Superficie (km²)</label>
     <input type="text" id="areaTxt" inputmode="numeric" value="510.072.000" autocomplete="off">
     <input type="range" id="areaR" min="5" max="9.7" step="0.01" value="8.7076" aria-label="Superficie en escala logarítmica">
     <div class="areaNote" id="areaNote"></div>
@@ -204,7 +215,48 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       <label><input type="radio" name="body" value="luna"><span>Luna</span></label>
       <label><input type="radio" name="body" value="gaseoso"><span>Gaseoso</span></label>
     </div>
+    <span class="segL">Objetos estelares <small>no son planetas</small></span>
+    <div class="seg segStar" role="radiogroup" aria-label="Objetos estelares">
+      <label><input type="radio" name="body" value="estrella"><span>Estrella</span></label>
+      <label><input type="radio" name="body" value="agujero"><span>Agujero negro</span></label>
+    </div>
   </div>
+  <div class="grp sr">
+    <span>Tipo de estrella</span>
+    <div class="chips" id="starStage" role="radiogroup" aria-label="Tipo de estrella"></div>
+    <p class="real" id="starStageR"></p>
+  </div>
+  <div class="grp sr"><label class="lbl" for="sMass">Masa <output id="sMassO"></output></label><input type="range" id="sMass" min="-2" max="2.5" step="0.005" value="0"><p class="real" id="sMassR"></p></div>
+  <div class="grp sr">
+    <label class="lbl" for="sTemp">Temperatura de la superficie <output id="sTempO"></output></label><input type="range" id="sTemp" min="2.9" max="6.3" step="0.002" value="3.76"><p class="real" id="sTempR"></p>
+    <div class="qa"><button type="button" id="sAuto">Masa y temperatura según el tamaño</button></div>
+    <p class="note">Los colores están realzados: a simple vista casi todas las estrellas se ven blancas. Aquí el color muestra la temperatura: rojas las frías, azules las calientes.</p>
+  </div>
+  <div class="grp sr"><label class="lbl" for="sSpots">Manchas <output id="sSpotsO"></output></label><input type="range" id="sSpots" min="0" max="1" step="0.01" value="0.35"></div>
+  <div class="grp sr"><label class="lbl" for="sGran">Granulado (burbujas de gas) <output id="sGranO"></output></label><input type="range" id="sGran" min="0" max="1" step="0.01" value="0.6"></div>
+  <div class="grp sr"><label class="lbl" for="sAct">Actividad y corona <output id="sActO"></output></label><input type="range" id="sAct" min="0" max="1" step="0.01" value="0.4"></div>
+  <div class="grp sr">
+    <span>Megaestructura <small>en vez de anillos</small></span>
+    <div class="chips" id="megaChips" role="radiogroup" aria-label="Megaestructura alrededor de la estrella"></div>
+    <div id="megaOpts" hidden>
+      <label class="lbl" for="megaCov">Cobertura <output id="megaCovO"></output></label>
+      <input type="range" id="megaCov" min="0.05" max="1" step="0.01" value="0.5">
+      <div class="trees"><label class="tc tcl"><input type="color" id="megaCol" value="#c9a961" aria-label="Color de los paneles"><span>Color de los paneles</span></label></div>
+    </div>
+    <p class="real" id="megaReal"></p>
+  </div>
+  <div class="grp sr"><span>¿Es realista?</span><ul class="notes" id="starNotes" aria-live="polite"></ul></div>
+  <div class="grp bh">
+    <p class="note">Un agujero negro solo tiene masa y giro: su tamaño (el horizonte) sale de la masa. Elige arriba un ejemplo real o escribe la superficie. Por defecto no se ve: usa el botón «Ver el agujero negro» sobre el mapa.</p>
+  </div>
+  <div class="grp bh"><label class="lbl" for="bSpin">Giro <output id="bSpinO"></output></label><input type="range" id="bSpin" min="0" max="1" step="0.001" value="0.7"><p class="real" id="bSpinR"></p></div>
+  <div class="grp bh">
+    <label class="lbl" for="bDisk">Disco de acreción <output id="bDiskO"></output></label><input type="range" id="bDisk" min="0" max="1" step="0.01" value="0.6">
+    <div class="sw" id="diskSw" role="radiogroup" aria-label="Color del disco"></div>
+    <p class="real" id="bDiskR"></p>
+  </div>
+  <div class="grp bh"><div class="checks"><label><input type="checkbox" id="bJets">Chorros de materia en los polos</label></div></div>
+  <div class="grp bh"><span>¿Es realista?</span><ul class="notes" id="bhNotes" aria-live="polite"></ul></div>
   <div class="grp gs">
     <span>Colores de las bandas <small>de claro a oscuro, hasta 5</small></span>
     <div class="trees" id="gasCols"></div>
@@ -233,7 +285,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     <div class="trees" id="treeList"></div>
     <div class="qa" id="treePresets"></div>
   </div>
-  <div class="grp">
+  <div class="grp pl">
     <span>Atmósfera</span>
     <div class="sw" id="atmSw" role="radiogroup" aria-label="Color de la atmósfera"></div>
     <p class="real" id="atmColNote"></p>
@@ -246,7 +298,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     <p class="real rk" id="cloudReal"></p>
     <div class="qa rk"><button type="button" id="atmAutoD">Densidad automática</button><button type="button" id="venusBtn">Como Venus</button></div>
   </div>
-  <div class="grp">
+  <div class="grp pl">
     <label class="lbl" for="ringA">Anillos <output id="ringAO"></output></label>
     <input type="range" id="ringA" min="0" max="1" step="0.01" value="0">
     <div class="sw" id="ringSw" role="radiogroup" aria-label="Color de los anillos" hidden></div>
@@ -275,22 +327,22 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <details id="advBox">
     <summary>Ajustes avanzados</summary>
     <div class="adv">
-      <h3 id="climaH">Clima y relieve</h3>
+      <h3 class="pl" id="climaH">Clima y relieve</h3>
       <div class="grp rk"><label class="lbl" for="water">Agua <output id="waterO"></output></label><input type="range" id="water" min="0" max="0.97" step="0.01" value="0.68"></div>
-      <div class="grp"><label class="lbl" for="temp">Temperatura <output id="tempO"></output></label><input type="range" id="temp" min="0" max="1" step="0.01" value="0.5"></div>
+      <div class="grp pl"><label class="lbl" for="temp">Temperatura <output id="tempO"></output></label><input type="range" id="temp" min="0" max="1" step="0.01" value="0.5"></div>
       <div class="grp rk"><label class="lbl" for="hum">Humedad <output id="humO"></output></label><input type="range" id="hum" min="0" max="1" step="0.01" value="0.55"></div>
       <div class="grp rk"><label class="lbl" for="cont">Continentes <output id="contO"></output></label><input type="range" id="cont" min="0" max="1" step="0.01" value="0.5"></div>
       <div class="grp rk"><label class="lbl" for="relief">Relieve <output id="reliefO"></output></label><input type="range" id="relief" min="0" max="1" step="0.01" value="0.5"></div>
       <div class="grp rk"><label class="lbl" for="craters">Cráteres <output id="cratersO"></output></label><input type="range" id="craters" min="0" max="1" step="0.01" value="0.06"></div>
       <div class="grp rk"><label class="lbl" for="volc">Volcanes <output id="volcO"></output></label><input type="range" id="volc" min="0" max="1" step="0.01" value="0"></div>
-      <div class="grp"><label class="lbl" for="nations" id="nationsL">Naciones <output id="nationsO"></output></label><input type="range" id="nations" min="0" max="16" step="1" value="8"></div>
+      <div class="grp pl"><label class="lbl" for="nations" id="nationsL">Naciones <output id="nationsO"></output></label><input type="range" id="nations" min="0" max="16" step="1" value="8"></div>
       <h3 class="rk">Cuánto abarca cada bioma</h3>
       <p class="note rk">El porcentaje es la parte de la tierra firme que ocupa ahora. Llevar un bioma a 0 lo quita.</p>
       <div class="p0 adv rk" id="covList"></div>
       <h3>Qué mostrar</h3>
       <div class="checks">
         <label class="rk"><input type="checkbox" id="rivers" checked>Ríos</label>
-        <label id="citiesL"><input type="checkbox" id="cities" checked>Ciudades</label>
+        <label class="pl" id="citiesL"><input type="checkbox" id="cities" checked>Ciudades</label>
         <label><input type="checkbox" id="names" checked>Nombres</label>
         <label><input type="checkbox" id="grid">Cuadrícula</label>
         <label><input type="checkbox" id="title" checked>Título</label>
@@ -299,13 +351,14 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       </div>
     </div>
   </details>
-  <details id="coreBox">
-    <summary>Núcleo e interior</summary>
+  <details id="coreBox" class="nbh">
+    <summary id="coreSum">Núcleo e interior</summary>
     <div class="adv">
-      <p class="note">Cambia de qué está hecho el interior. Lo que no sea realista para este planeta o luna se marca, pero puedes usarlo igual.</p>
-      <div class="grp"><span>Núcleo</span><div class="chips" id="coreChips" role="radiogroup" aria-label="Composición del núcleo"></div></div>
-      <div class="grp" id="coreSizeG"><label class="lbl" for="coreSize">Tamaño del núcleo <output id="coreSizeO"></output></label><input type="range" id="coreSize" min="0.05" max="0.95" step="0.01" value="0.55"><p class="real" id="coreSizeR"></p></div>
-      <div class="grp"><label class="lbl" for="coreHeat">Calor interno <output id="coreHeatO"></output></label><input type="range" id="coreHeat" min="0" max="1" step="0.01" value="0.6"><p class="real" id="coreHeatR"></p></div>
+      <p class="note sr">El interior de una estrella depende de su masa y su tipo: cambia esos valores arriba. Toca «Ver el corte en 3D» para abrirla por dentro.</p>
+      <p class="note pl">Cambia de qué está hecho el interior. Lo que no sea realista para este planeta o luna se marca, pero puedes usarlo igual.</p>
+      <div class="grp pl"><span>Núcleo</span><div class="chips" id="coreChips" role="radiogroup" aria-label="Composición del núcleo"></div></div>
+      <div class="grp pl" id="coreSizeG"><label class="lbl" for="coreSize">Tamaño del núcleo <output id="coreSizeO"></output></label><input type="range" id="coreSize" min="0.05" max="0.95" step="0.01" value="0.55"><p class="real" id="coreSizeR"></p></div>
+      <div class="grp pl"><label class="lbl" for="coreHeat">Calor interno <output id="coreHeatO"></output></label><input type="range" id="coreHeat" min="0" max="1" step="0.01" value="0.6"><p class="real" id="coreHeatR"></p></div>
       <div class="grp gs"><label class="lbl" for="gMass">Masa <output id="gMassO"></output></label><input type="range" id="gMass" min="0" max="4.45" step="0.01" value="2.5"><p class="real" id="gMassR"></p><div class="qa"><button type="button" id="gMassAuto">Masa según el tamaño</button></div></div>
       <div class="grp gs"><span>Interior</span>
         <div class="seg" role="radiogroup" aria-label="Interior del gigante">
@@ -320,12 +373,12 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
           <label><input type="radio" name="mantle" value="hielo"><span>Hielo y agua</span></label>
         </div>
       </div>
-      <div class="qa"><button type="button" id="coreReal">Usar valores realistas</button><button type="button" id="cutBtn" aria-pressed="false">Ver el corte en 3D</button></div>
+      <div class="qa"><button class="pl" type="button" id="coreReal">Usar valores realistas</button><button type="button" id="cutBtn" aria-pressed="false">Ver el corte en 3D</button></div>
       <dl class="facts mini" id="coreStats"></dl>
       <ul class="notes" id="coreNotes" aria-live="polite"></ul>
     </div>
   </details>
-  <details id="shapeBox">
+  <details id="shapeBox" class="nbh">
     <summary id="shapeSum">Forma del planeta y 3D</summary>
     <div class="adv">
       <p class="note">Deforma el planeta en la vista 3D y en el modelo exportado. Los mapas 2D no cambian.</p>
@@ -1631,6 +1684,176 @@ function stageGas(c) {
   };
 }
 
+/* ============ Estrellas ============ */
+/* Color de un cuerpo negro a temperatura T (K), aproximación de Tanner Helland. Devuelve [r, g, b] de 0 a 255. */
+function bbColor(T) {
+  var t = clamp(+T || 5772, 1000, 40000) / 100, r, g, b;
+  if (t <= 66) { r = 255; g = 99.4708025861 * Math.log(t) - 161.1195681661; b = t <= 19 ? 0 : 138.5177312231 * Math.log(t - 10) - 305.0447927307; }
+  else { r = 329.698727446 * Math.pow(t - 60, -0.1332047592); g = 288.1221695283 * Math.pow(t - 60, -0.0755148492); b = 255; }
+  return [clamp(r, 0, 255), clamp(g, 0, 255), clamp(b, 0, 255)];
+}
+/* Color «realzado» de una estrella: sigue el color de cuerpo negro pero más saturado, para que una enana roja
+   se vea roja, el Sol amarillo y una estrella caliente azul (a simple vista casi todas parecerían blancas). */
+var STAR_PAL = [[1000, 255, 40, 10], [2000, 255, 72, 22], [3000, 255, 112, 40], [4000, 255, 158, 58], [5000, 255, 196, 84], [5800, 255, 220, 120],
+  [6600, 255, 238, 190], [7500, 246, 246, 255], [10000, 202, 216, 255], [20000, 152, 182, 255], [40000, 122, 152, 255]];
+function starVisual(T) {
+  var lt = Math.log(clamp(+T || 5772, 1000, 40000)), k;
+  for (k = 0; k < STAR_PAL.length - 2 && lt > Math.log(STAR_PAL[k + 1][0]); k++);
+  var A = STAR_PAL[k], B = STAR_PAL[k + 1], f = clamp((lt - Math.log(A[0])) / (Math.log(B[0]) - Math.log(A[0])), 0, 1);
+  return [A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f, A[3] + (B[3] - A[3]) * f];
+}
+/* Enana marrón: una «estrella fallida» con bandas de nubes, como un gigante gaseoso muy caliente. */
+function starBrown(c, T) {
+  var cols = T > 1800 ? ['#d0603c', '#a8402e', '#7a2c26', '#4e1c1c'] : T > 1300 ? ['#b0505e', '#86385a', '#5c2846', '#3c1a30'] : ['#b866a6', '#8c4a92', '#62306e', '#3c1c4a'];
+  var s = c.star || {}, c2 = {}, k;
+  for (k in c) c2[k] = c[k];
+  c2.nations = 0;
+  c2.gas = { colors: cols, storm: T > 1800 ? '#ff9a52' : '#e8a0e0', bands: 0.45 + 0.3 * clamp(+s.gran || 0, 0, 1), turb: 0.55, storms: clamp(+s.spots || 0, 0, 1) };
+  var G = stageGas(c2);
+  G.stats = { star: true, brown: true, hasWater: false, landFrac: 0, landArea: 0, continents: 0 };
+  G.starInfo = { groups: [], caps: [], brown: true, storms: G.gasInfo.storms, bands: G.gasInfo.bands, legend: G.gasInfo.legend.filter(function (l) { return l[1] !== 'Grandes tormentas' || G.gasInfo.nBig; }) };
+  return G;
+}
+function stageStar(c) {
+  var s = c.star || {}, W = c.W, H = W >> 1, N = W * H, x, y, i, k, q, tries;
+  var stage = s.stage || 'secuencia', T = clamp(+s.T || 5772, 300, 5e6);
+  if (stage === 'marron') return starBrown(c, T);
+  var rng = makeRng(c.seed + '#estrella');
+  var nA = makeNoise3(rng), nB = makeNoise3(rng), nC = makeNoise3(rng), nD = makeNoise3(rng);
+  var o = []; for (i = 0; i < 30; i++) o.push((rng() - 0.5) * 200);
+  var spots = clamp(+s.spots || 0, 0, 1), gran = clamp(+s.gran || 0, 0, 1), act = clamp(+s.act || 0, 0, 1);
+  var style = c.style, atlas = style === 'atlas', perg = style === 'pergamino';
+  var neut = stage === 'neutrones', wd = stage === 'enana', compact = neut || wd, giant = stage === 'gigante', cool = T < 3900 && !giant;
+  var base = starVisual(T), umb = starVisual(T * 0.62), pen = starVisual(T * 0.86), facC = mixc(base, [255, 255, 255], 0.4);
+  var dDeg = 180 / H, DEG = PI / 180, EW = W >> 1, EH = H >> 1;
+  // ---- manchas: grupos bipolares en las latitudes activas (ley de Spörer) ----
+  var SP = [], groups = [];
+  var nG = compact ? 0 : Math.round(spots * (giant ? 2 + 3 * spots : 3 + 10 * spots));
+  function far(lat, lon, r) { for (var m = 0; m < groups.length; m++) { var g0 = groups[m]; if (Math.abs(lat - g0.lat) < (r + g0.r) * 1.4 && Math.abs(lonDiff(lon, g0.lon)) * Math.cos(lat * DEG) < (r + g0.r) * 1.6) return false; } return true; }
+  for (k = 0; k < nG; k++) {
+    for (tries = 0; tries < 16; tries++) {
+      var hemi = rng() < 0.5 ? -1 : 1, lat = giant ? (rng() * 2 - 1) * 65 : cool && rng() < 0.4 ? hemi * (45 + rng() * 35) : hemi * (6 + rng() * 30), lon = rng() * 360 - 180;
+      var big = giant ? 7 + rng() * 12 : (0.7 + rng() * 2.4) * (0.6 + 0.8 * spots) * (cool ? 1.7 : 1);
+      if (!far(lat, lon, big * 2)) continue;
+      var ns = giant ? 1 + Math.floor(rng() * 2) : 2 + Math.floor(rng() * 5), tilt = hemi * (0.12 + rng() * 0.25), spread = big * (2.4 + rng() * 1.6), cl = Math.max(0.2, Math.cos(lat * DEG));
+      var G0 = { lat: lat, lon: lon, r: big * 2, n: ns };
+      for (q = 0; q < ns; q++) {
+        var t = ns === 1 ? 0 : q / (ns - 1) - 0.5, r = big * (q === 0 ? 1 : q === ns - 1 ? 0.75 : 0.3 + rng() * 0.35);
+        SP.push({ lat: lat - t * spread * tilt + (rng() - 0.5) * big * 0.5, lon: lon + t * spread / cl + (rng() - 0.5) * big * 0.4 / cl, r: r, u: 0.36 + rng() * 0.12, sd: rng() * 100 });
+      }
+      groups.push(G0);
+      break;
+    }
+  }
+  // ---- estampar manchas: distancia normalizada al centro de la mancha más cercana ----
+  var sd = new Float32Array(N), su = new Float32Array(N), sa = new Float32Array(N), sseed = new Float32Array(N), fa = new Float32Array(N);
+  for (i = 0; i < N; i++) sd[i] = 9;
+  for (k = 0; k < SP.length; k++) {
+    var S = SP[k], c0 = Math.max(0.15, Math.cos(S.lat * DEG)), RF = 3.2;
+    var y0 = Math.max(0, Math.floor((90 - (S.lat + S.r * RF)) / dDeg)), y1 = Math.min(H - 1, Math.ceil((90 - (S.lat - S.r * RF)) / dDeg));
+    var hw = Math.min(W >> 1, Math.ceil(S.r * RF / c0 / dDeg)), xc = Math.round((S.lon + 180) / dDeg - 0.5);
+    for (y = y0; y <= y1; y++) {
+      var vv = (90 - (y + 0.5) * dDeg - S.lat) / S.r;
+      for (var dx = -hw; dx <= hw; dx++) {
+        x = ((xc + dx) % W + W) % W; i = y * W + x;
+        var uu = lonDiff((x + 0.5) * dDeg - 180, S.lon) * c0 / S.r, d = Math.sqrt(uu * uu + vv * vv);
+        if (d > RF) continue;
+        var fv = smooth(RF, 1.1, d); if (fv > fa[i]) fa[i] = fv;
+        if (d < sd[i]) { sd[i] = d; su[i] = S.u; sa[i] = Math.atan2(vv, uu); sseed[i] = S.sd; }
+      }
+    }
+  }
+  // ---- campos suaves: supergranulación y red de fáculas ----
+  var sg = up2(grid2(W, H, function (X, Y, Z) { return fbm(nC, X * 5 + o[0], Y * 5 + o[1], Z * 5 + o[2], 3); }), W, H);
+  var magAx = null, capR = 0;
+  if (neut) { var tA = (15 + rng() * 30) * DEG, pA = rng() * TAU; magAx = [Math.sin(tA) * Math.cos(pA), Math.cos(tA), Math.sin(tA) * Math.sin(pA)]; capR = 0.93 + rng() * 0.03; }
+  var gf = (giant ? lerp(3, 8, gran) : wd ? 22 : lerp(28, 72, gran)) * (W >= 2048 && !giant ? 1.25 : 1);
+  var gAmp = neut ? 0 : wd ? 0.05 * gran * (T < 12000 ? 1 : 0.3) : atlas ? 0 : lerp(0.07, giant ? 0.32 : 0.3, gran);
+  var tex = new Uint8ClampedArray(N * 4), lum = new Float32Array(EW * EH);
+  var hot = [235, 245, 255];
+  for (y = 0; y < H; y++) {
+    var phi = 90 - (y + 0.5) * dDeg, pr = phi * DEG, cp = Math.cos(pr), sp = Math.sin(pr), alat = Math.abs(phi);
+    var actBand = giant ? 1 : cool ? 0.6 + 0.4 * smooth(70, 40, alat) : Math.exp(-Math.pow((alat - 20) / 14, 2));
+    for (x = 0; x < W; x++) {
+      i = y * W + x;
+      var lr = ((x + 0.5) * dDeg - 180) * DEG, X3 = cp * Math.cos(lr), Y3 = sp, Z3 = cp * Math.sin(lr);
+      var bri = 1, cr = base[0], cg = base[1], cb = base[2];
+      if (gAmp > 0) {
+        var n1 = nA(X3 * gf + o[3], Y3 * gf + o[4], Z3 * gf + o[5]), n2 = nB(X3 * gf * 2.1 + o[6], Y3 * gf * 2.1 + o[7], Z3 * gf * 2.1 + o[8]);
+        var cell = smooth(0, giant ? 0.1 : 0.22, Math.abs(n1)) * 0.72 + smooth(0, 0.2, Math.abs(n2)) * 0.28;
+        bri = 1 - gAmp + gAmp * cell * (0.82 + 0.18 * n2);
+      }
+      if (!atlas) bri *= 1 + (giant ? 0.12 : 0.05) * sg[i];
+      if (neut) {
+        var md = Math.abs(X3 * magAx[0] + Y3 * magAx[1] + Z3 * magAx[2]), cap = smooth(capR, capR + 0.05, md);
+        bri *= 0.94 + 0.08 * sg[i];
+        cr += (hot[0] - cr) * cap; cg += (hot[1] - cg) * cap; cb += (hot[2] - cb) * cap; bri *= 1 + 0.25 * cap;
+      }
+      // fáculas: zonas más brillantes alrededor de las manchas y en las latitudes activas
+      var fac = fa[i] * (0.5 + 0.5 * act);
+      if (!compact && act > 0.01) fac = Math.max(fac, act * actBand * 0.55 * smooth(0.25, 0.75, sg[i]));
+      if (atlas) { if (fac > 0.45) { cr = facC[0]; cg = facC[1]; cb = facC[2]; } }
+      else bri *= 1 + 0.1 * fac;
+      cr *= bri; cg *= bri; cb *= bri;
+      var dd = sd[i];
+      if (dd < 1.15) {
+        var u = su[i], ang = sa[i], fil = 0.5 + 0.5 * nD(Math.cos(ang) * 7 + sseed[i], Math.sin(ang) * 7 - sseed[i], dd * 1.6 + o[9]);
+        var wP = atlas ? (dd < 1 ? 1 : 0) : smooth(1.1, 0.94, dd), wU = atlas ? (dd < u ? 1 : 0) : smooth(u + 0.07, u - 0.05, dd);
+        var pf = atlas ? 0.8 : 0.66 + 0.2 * fil, uf = 0.36;
+        cr += (pen[0] * pf - cr) * wP; cg += (pen[1] * pf - cg) * wP; cb += (pen[2] * pf - cb) * wP;
+        cr += (umb[0] * uf - cr) * wU; cg += (umb[1] * uf - cg) * wU; cb += (umb[2] * uf - cb) * wU;
+      }
+      if (perg) {
+        var lm = (0.299 * cr + 0.587 * cg + 0.114 * cb) / 255, shp = 0.78 + 0.26 * lm, gr2 = ((Math.imul(i, 2654435761) >>> 24) / 255 - 0.5) * 6;
+        cr = 241 * shp + gr2; cg = 227 * shp + gr2; cb = 186 * shp + gr2;
+      }
+      var oo = i * 4; tex[oo] = cr; tex[oo + 1] = cg; tex[oo + 2] = cb; tex[oo + 3] = 255;
+      if (!(y & 1) && !(x & 1)) lum[(y >> 1) * EW + (x >> 1)] = dd;
+    }
+  }
+  // ---- líneas (atlas y pergamino): bordes de manchas y umbras ----
+  var lines = [], symbols = [];
+  if ((atlas || perg) && SP.length) { contour(lum, EW, EH, 1, lines); contour(lum, EW, EH, 0.42, lines); }
+  if (perg) for (k = 0; k < groups.length; k++) if (groups[k].r > 2) symbols.push(groups[k].lon * DEG, groups[k].lat * DEG, 14, groups[k].r * 0.6, 0);
+  // ---- nombres ----
+  var namer = makeNamer(c.seed, c.lang), worldName = namer.word(), labels = [], info = [], caps = [];
+  groups.slice().sort(function (A, B) { return B.r - A.r; }).forEach(function (g, m) {
+    g.name = (m === 0 && g.r > 3 ? 'Gran región activa ' : g.n > 3 ? 'Región activa ' : 'Grupo de manchas ') + namer.word();
+    if (m < 8) labels.push({ lon: g.lon * DEG, lat: clamp(g.lat - g.r * 1.2, -85, 85) * DEG, text: g.name, kind: 'mancha', w: g.r / 40 });
+    info.push({ name: g.name, lat: g.lat, lon: g.lon, n: g.n, a: g.r });
+  });
+  if (neut) {
+    var la0 = Math.asin(clamp(magAx[1], -1, 1)) / DEG, lo0 = Math.atan2(magAx[2], magAx[0]) / DEG;
+    caps.push({ name: 'Casquete magnético ' + namer.word(), lat: la0, lon: lo0 }, { name: 'Casquete magnético ' + namer.word(), lat: -la0, lon: lo0 > 0 ? lo0 - 180 : lo0 + 180 });
+    caps.forEach(function (cp0) { labels.push({ lon: cp0.lon * DEG, lat: clamp(cp0.lat - 8 * Math.sign(cp0.lat || 1), -85, 85) * DEG, text: cp0.name, kind: 'mancha', w: 0.1 }); });
+  }
+  var legend = [[rgbHex(atlas ? base : base.map(function (v) { return v * 0.92; })), neut ? 'Superficie (más de medio millón de grados)' : 'Fotosfera']];
+  if (SP.length) legend.push([rgbHex(pen.map(function (v) { return v * 0.75; })), 'Penumbra'], [rgbHex(umb.map(function (v) { return v * 0.36; })), 'Umbra (la parte más fría)']);
+  if (!compact && act > 0.05) legend.push([rgbHex(facC), 'Fáculas (zonas más calientes)']);
+  if (neut) legend.push([rgbHex(hot), 'Casquetes magnéticos']);
+  var bcov = []; for (k = 0; k < BIOMES.length; k++) bcov.push(0);
+  return {
+    W: W, H: H, tex: tex, symbols: new Float32Array(symbols), ripples: [], coast: new Float32Array(lines), rivers: new Float32Array(0), borders: new Float32Array(0),
+    labels: labels, cities: [], nations: [], worldName: worldName, lang: namer.lang,
+    stats: { star: true, hasWater: false, landFrac: 0, landArea: 0, continents: 0 }, bcov: bcov, bcol: [],
+    elev: new Float32Array(EW * EH), wmask: new Uint8Array(EW * EH), EW: EW, EH: EH, gasInfo: null,
+    starInfo: { groups: info, caps: caps, nSpots: SP.length, legend: legend }
+  };
+}
+/* Agujero negro: no hay superficie que pintar. La textura es negra y el resto lo dibuja la interfaz. */
+function stageBH(c) {
+  var W = c.W, H = W >> 1, N = W * H, EW = W >> 1, EH = H >> 1, tex = new Uint8ClampedArray(N * 4), i, bcov = [];
+  for (i = 3; i < N * 4; i += 4) tex[i] = 255;
+  for (i = 0; i < BIOMES.length; i++) bcov.push(0);
+  var namer = makeNamer(c.seed, c.lang);
+  return {
+    W: W, H: H, tex: tex, symbols: new Float32Array(0), ripples: [], coast: new Float32Array(0), rivers: new Float32Array(0), borders: new Float32Array(0),
+    labels: [], cities: [], nations: [], worldName: namer.word(), lang: namer.lang,
+    stats: { bh: true, hasWater: false, landFrac: 0, landArea: 0, continents: 0 }, bcov: bcov, bcol: [],
+    elev: new Float32Array(EW * EH), wmask: new Uint8Array(EW * EH), EW: EW, EH: EH, gasInfo: null
+  };
+}
+
 /* ============ Nubes (mundos sólidos) ============ */
 function stageClouds(c) {
   var W = c.W, H = W >> 1, N = W * H, x, y, i, k, cov = clamp(+c.clouds || 0, 0, 1), total = cov >= 0.9;
@@ -1712,15 +1935,29 @@ function stageClouds(c) {
 }
 
 /* ============ Pipeline con caché por etapas ============ */
-var CACHE = { k1: null, s1: null, k2: null, s2: null, kB: null, sB: null, k3: null, s3: null, kG: null, sG: null, kC: null, sC: null };
+var CACHE = { k1: null, s1: null, k2: null, s2: null, kB: null, sB: null, k3: null, s3: null, kG: null, sG: null, kC: null, sC: null, kS: null, sS: null };
 function runPipeline(c, prog) {
   prog = prog || function () {};
-  var t0 = Date.now(), times = {};
+  var t0 = Date.now(), times = {}, key;
+  if (c.bh) {
+    prog('Curvando el espacio-tiempo…');
+    var B = stageBH(c);
+    B.cloud = null; B.cloudA = null; B.cloudLines = null; B.cloudTotal = false; B.times = times; B.ms = Date.now() - t0;
+    return B;
+  }
+  if (c.star) {
+    var kS = [c.seed, c.W, c.style, c.lang, JSON.stringify(c.star)].join('|');
+    if (CACHE.kS !== kS) { prog('Encendiendo la estrella…'); CACHE.sS = null; CACHE.sS = stageStar(c); CACHE.kS = kS; times.tS = Date.now() - t0; }
+    var Sx = CACHE.sS, outS = {};
+    for (key in Sx) outS[key] = Sx[key];
+    outS.tex = Sx.tex.slice(); outS.cloud = null; outS.cloudA = null; outS.cloudLines = null; outS.cloudTotal = false; outS.times = times; outS.ms = Date.now() - t0;
+    return outS;
+  }
   if (c.gas) {
     var kG = [c.seed, c.W, c.style, c.lang, c.nations, JSON.stringify(c.gas)].join('|');
     if (CACHE.kG !== kG) { prog('Agitando las nubes del gigante…'); CACHE.sG = null; CACHE.sG = stageGas(c); CACHE.kG = kG; times.tG = Date.now() - t0; }
     var G = CACHE.sG, outG = {};
-    for (var key in G) outG[key] = G[key];
+    for (key in G) outG[key] = G[key];
     outG.tex = G.tex.slice(); outG.cloud = null; outG.cloudA = null; outG.cloudLines = null; outG.cloudTotal = false; outG.times = times; outG.ms = Date.now() - t0;
     return outG;
   }
@@ -1903,6 +2140,14 @@ const GAS_PRESETS = [
 const GAS_AREAS = [['Mini-Neptuno', 1600000000], ['Neptuno', 7618000000], ['Urano', 8083000000], ['Saturno', 42720000000], ['Júpiter', 61420000000], ['Júpiter inflado', 140000000000]];
 const RINGS = [['hielo', 'Hielo', '#e9dfc6'], ['polvo', 'Polvo', '#a8998a'], ['oscuro', 'Oscuro', '#5f5852'], ['rojizo', 'Rojizo', '#c48f6e']];
 const AREAS = [['Encélado', 798648], ['Europa', 30944000], ['Luna', 37936000], ['Marte', 144798500], ['Venus', 460234317], ['Tierra', 510072000], ['Supertierra', 1500000000]];
+/* Objetos estelares. La superficie es la de la estrella o la del horizonte de sucesos del agujero negro. */
+const STAR_AREAS = [['Estrella de neutrones', 1810], ['Enana blanca', 485000000], ['Enana marrón', 5.6e10], ['Enana roja', 1.44e11], ['Sol', 6.087e12], ['Sirio A', 1.78e13], ['Rigel', 3.8e16], ['Betelgeuse', 3.55e18], ['UY Scuti', 5e18]];
+/* Agujeros negros: se eligen por masa (en soles); la superficie del horizonte sale de la masa y del giro. */
+const BH_MASSES = [['Estelar (10 soles)', 10], ['Cygnus X-1', 21], ['Intermedio', 1000], ['Sagitario A*', 4.3e6], ['M87*', 6.5e9], ['TON 618', 6.6e10]];
+const STAGES = [['auto', 'Auto'], ['secuencia', 'Secuencia principal'], ['gigante', 'Gigante'], ['enana', 'Enana blanca'], ['neutrones', 'Estrella de neutrones'], ['marron', 'Enana marrón']];
+const MEGAS = [['ninguna', 'Ninguna'], ['anillo', 'Anillo de Dyson'], ['enjambre', 'Enjambre de Dyson'], ['esfera', 'Esfera de Dyson']];
+const DISKS = [['fuego', 'Fuego', '#ffa64d'], ['dorado', 'Dorado', '#ffd27a'], ['blanco', 'Blanco', '#eaf0ff'], ['azul', 'Azul', '#7fb2ff'], ['rojo', 'Rojo', '#ff5a36']];
+const RSUN = 695700, MJ_SUN = 1047.6, MSUN_E = 332946;
 const NATC = [[134,170,96],[210,120,96],[120,150,200],[214,178,90],[166,120,178],[96,170,160],[200,140,170],[150,190,120],[226,150,70],[120,120,200],[176,96,96],[110,160,110],[190,170,140],[90,140,170],[200,200,110],[160,110,90]];
 const natBiomes = () => Object.fromEntries(NATURAL.map(b => [b, 50]));
 const DEF = {
@@ -1914,7 +2159,10 @@ const DEF = {
   shape: { achat: 0, alarg: 0, irreg: 0, rel: 0.3, auto: true }, view3: { yaw: -0.5, pitch: 0.35, dist: 4.2 }, spin: false,
   atm: { key: 'auto', color: '#6fa8ff', dens: null, clouds: 0 }, core: { type: 'hierro', size: 0.55, heat: 0.6, mantle: 'roca', env: 'hidrogeno', auto: true }, cut: false,
   gas: { colors: ['#f1e6d0', '#d9b98c', '#b88457', '#8c5a3c', '#6b4a3a'], storm: '#c0563a', bands: 0.55, turb: 0.6, storms: 0.45, mass: null },
-  rings: { a: 0, key: 'hielo', color: '#e9dfc6' }, under: false
+  rings: { a: 0, key: 'hielo', color: '#e9dfc6' }, under: false,
+  star: { stage: 'auto', mass: null, temp: null, spots: 0.35, gran: 0.6, act: 0.4 },
+  mega: { type: 'ninguna', cov: 0.5, color: '#c9a961' },
+  bh: { spin: 0.7, disk: 0.6, key: 'fuego', color: '#ffa64d', jets: false, show: false }
 };
 const clone = o => JSON.parse(JSON.stringify(o));
 let st = clone(DEF);
@@ -1924,6 +2172,11 @@ const isMoon = () => st.body === 'luna' || (st.body === 'auto' && st.area < 6e7)
 const radiusKm = () => Math.sqrt(st.area / (4 * PI));
 const isGas = () => st.body === 'gaseoso';
 const gasW = () => !!(wcfg && wcfg.gas);
+const isStar = () => st.body === 'estrella';
+const isBH = () => st.body === 'agujero';
+const isStel = () => isStar() || isBH();
+const starW = () => !!(wcfg && wcfg.star);
+const bhW = () => !!(wcfg && wcfg.bh);
 const RE = 6371, MJ = 317.8;
 function gasTypicalMass(R) {
   const r = R / RE, K = [[1.5, 3], [2.5, 7], [3.9, 15.6], [6, 32], [9.14, 95], [10.97, 318]];
@@ -1943,7 +2196,7 @@ function gasClass() {
   if (hot) return 'Júpiter caliente';
   return M > 2.5 * MJ ? 'Súper-Júpiter' : 'Gigante gaseoso';
 }
-function classTxt() { const R = radiusKm(); return isGas() ? gasClass() : bodyClass(R, isMoon()); }
+function classTxt() { const R = radiusKm(); return isStar() ? starClass() : isBH() ? bhClass() : isGas() ? gasClass() : bodyClass(R, isMoon()); }
 function gasMassRange() {
   const r = radiusKm() / RE, hi = st.temp > 0.75 ? 1.9 : 1.3; let lo = null, up = null;
   for (let k = 0; k <= 440; k++) { const M = Math.pow(10, k / 100), q = r / gasExpR(M); if (q >= 0.78 && q <= hi) { if (lo == null) lo = M; up = M; } }
@@ -1959,6 +2212,79 @@ function bodyClass(R, moon) {
   if (moon) return R < 400 ? 'Luna menor' : R < 1000 ? 'Luna mediana' : R < 2000 ? 'Luna mayor' : 'Luna gigante';
   return R < 1500 ? 'Planeta enano' : R < 4500 ? 'Planeta pequeño' : R < 7500 ? 'Planeta terrestre' : R < 12000 ? 'Supertierra' : 'Megatierra';
 }
+/* ---------- Física de estrellas ----------
+   Radios y masas en unidades solares (R☉, M☉). Relaciones aproximadas de la secuencia principal:
+   R ≈ M^0,8 (M < 1) o M^0,57 (M ≥ 1); la luminosidad por tramos (≈ M^3,5) y la temperatura sale de
+   Stefan-Boltzmann: L = R² (T / 5772 K)⁴. Las enanas blancas usan la relación masa-radio de Chandrasekhar. */
+function starStageAuto(Rkm) { return Rkm < 60 ? 'neutrones' : Rkm < 40000 ? 'enana' : Rkm < 76000 ? 'marron' : Rkm < 20 * RSUN ? 'secuencia' : 'gigante'; }
+function starStage() { return st.star.stage === 'auto' ? starStageAuto(radiusKm()) : st.star.stage; }
+const msR = M => M < 1 ? Math.pow(M, 0.8) : Math.pow(M, 0.57);
+const msRinv = R => R < 1 ? Math.pow(R, 1.25) : Math.pow(R, 1 / 0.57);
+const msL = M => M < 0.43 ? 0.23 * Math.pow(M, 2.3) : M < 2 ? Math.pow(M, 4) : M < 55 ? 1.4 * Math.pow(M, 3.5) : 32000 * M;
+function wdR(M) { const m = Math.min(M, 1.4399); return 0.0126 * Math.pow(m, -1 / 3) * Math.sqrt(Math.max(1e-4, 1 - Math.pow(m / 1.44, 4 / 3))); }
+function wdMass(R) { let lo = 0.1, hi = 1.4399; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (wdR(m) > R) lo = m; else hi = m; } return (lo + hi) / 2; }
+function starMassAuto(stage, R) {
+  if (stage === 'secuencia') return clamp(msRinv(R), 0.08, 150);
+  if (stage === 'gigante') return clamp(0.4 * Math.pow(R, 0.6), 0.8, 25);
+  if (stage === 'enana') return wdMass(R);
+  if (stage === 'neutrones') return 1.4;
+  return 0.04;
+}
+function starTempAuto(stage, M, R) {
+  if (stage === 'secuencia') return 5772 * Math.pow(msL(M) / (R * R), 0.25);
+  if (stage === 'gigante') return clamp(4600 - 700 * Math.log10(Math.max(1, R / 20)), 3300, 4800);
+  if (stage === 'enana') return 12000;
+  if (stage === 'neutrones') return 600000;
+  return clamp(700 + 1500 * M / 0.075, 600, 2600);
+}
+function starPhys() {
+  const Rkm = radiusKm(), R = Rkm / RSUN, stage = starStage(), s = st.star;
+  const Ma = starMassAuto(stage, R), M = s.mass == null ? Ma : s.mass;
+  const Ta = starTempAuto(stage, M, R), T = s.temp == null ? Ta : s.temp, L = R * R * Math.pow(T / 5772, 4);
+  const Mkg = M * 1.989e30, Rm = Rkm * 1000, G = 6.674e-11;
+  return {
+    stage, R, Rkm, M, Ma, T, Ta, L, g: G * Mkg / (Rm * Rm) / 9.81, vesc: Math.sqrt(2 * G * Mkg / Rm) / 1000, rho: Mkg / (4 / 3 * PI * Rm * Rm * Rm) / 1000,
+    life: stage === 'secuencia' ? 1e10 * M / msL(M) : null, hz: [Math.sqrt(L / 1.1), Math.sqrt(L / 0.53)], Rs: 2.953 * M
+  };
+}
+const SPEC = [['O', 30000, 60000], ['B', 10000, 30000], ['A', 7500, 10000], ['F', 6000, 7500], ['G', 5200, 6000], ['K', 3700, 5200], ['M', 2400, 3700], ['L', 1300, 2400], ['T', 550, 1300], ['Y', 250, 550]];
+function specType(T) { for (const [l, lo, hi] of SPEC) if (T >= lo) return l + Math.min(9, Math.max(0, Math.floor((hi - Math.min(T, hi)) / (hi - lo) * 10))); return 'Y9'; }
+function specFull(p) {
+  if (p.stage === 'neutrones') return 'sin clase espectral';
+  if (p.stage === 'enana') return 'D' + (p.T >= 12000 ? 'A' : p.T >= 6000 ? 'B' : 'C');
+  if (p.stage === 'marron') return specType(p.T);
+  return specType(p.T) + (p.stage === 'gigante' ? (p.R >= 100 ? ' I' : ' III') : ' V');
+}
+function starColorName(T) { return T >= 30000 ? 'azul' : T >= 10000 ? 'blanco-azulada' : T >= 7500 ? 'blanca' : T >= 6000 ? 'blanco-amarillenta' : T >= 5200 ? 'amarilla' : T >= 3700 ? 'naranja' : T >= 2400 ? 'roja' : 'rojo oscuro'; }
+function starClass(p) {
+  p = p || starPhys(); const T = p.T;
+  if (p.stage === 'neutrones') return 'Estrella de neutrones';
+  if (p.stage === 'enana') return 'Enana blanca';
+  if (p.stage === 'marron') return 'Enana marrón';
+  if (p.stage === 'gigante') { const c = T >= 10000 ? 'azul' : T >= 7500 ? 'blanca' : T >= 5200 ? 'amarilla' : T >= 3700 ? 'naranja' : 'roja'; return (p.R >= 1000 ? 'Hipergigante ' : p.R >= 100 ? 'Supergigante ' : 'Gigante ') + c; }
+  const sp = specType(T)[0];
+  return { M: 'Enana roja', K: 'Enana naranja', G: 'Enana amarilla', F: 'Estrella blanco-amarillenta', A: 'Estrella blanca', B: 'Estrella blanco-azulada', O: 'Estrella azul' }[sp] || 'Estrella muy fría';
+}
+const roundK = T => { const p = Math.pow(10, Math.max(1, Math.floor(Math.log10(T)) - 1)); return Math.round(T / p) * p; };
+function sunMassTxt(M) { return M < 0.08 ? `${nfSig(M * MJ_SUN)} × Júpiter` : M === 1 ? '1 masa solar' : M >= 1000 ? `${bigTxt(M)} masas solares` : `${nfSig(M)} masas solares`; }
+function bigTxt(v) { return v >= 1e18 ? nfSig(v / 1e18) + ' trillones' : v >= 1e12 ? nfSig(v / 1e12) + ' billones' : v >= 1e9 ? nfSig(v / 1e9) + ' mil millones' : v >= 1e6 ? nfSig(v / 1e6) + ' millones' : NF.format(Math.round(v)); }
+function yearsTxt(y) { return y >= 1e9 ? `${nfSig(y / 1e9)} mil millones de años` : y >= 1e6 ? `${nfSig(y / 1e6)} millones de años` : `${bigTxt(y)} años`; }
+/* ---------- Física de agujeros negros (Kerr) ----------
+   La superficie es la del horizonte: r₊ = (GM/c²)(1 + √(1 − a²)). GM/c² = 1,4766 km por masa solar.
+   ISCO según Bardeen, Press y Teukolsky (1972); esfera de fotones prógrada en el ecuador. */
+function bhFromMass(M, a) { const r = 1.4766 * M * (1 + Math.sqrt(Math.max(0, 1 - a * a))); return 4 * PI * r * r; }
+function bhPhys() {
+  const R = radiusKm(), a = clamp(st.bh.spin, 0, 1), sq = Math.sqrt(Math.max(0, 1 - a * a)), Mg = R / (1 + sq), M = Mg / 1.4766;
+  const Z1 = 1 + Math.cbrt(1 - a * a) * (Math.cbrt(1 + a) + Math.cbrt(1 - a)), Z2 = Math.sqrt(3 * a * a + Z1 * Z1), isco = 3 + Z2 - Math.sqrt(Math.max(0, (3 - Z1) * (3 + Z1 + 2 * Z2)));
+  const ph = 2 * (1 + Math.cos(2 / 3 * Math.acos(-a))), Rm = R * 1000;
+  return {
+    R, a, M, Mg, rp: 1 + sq, isco, ph, shadow: 5.196 * (1 - 0.06 * a), eff: 1 - Math.sqrt(Math.max(0, 1 - 2 / (3 * isco))),
+    TH: 6.17e-8 / M, evap: 2.1e67 * Math.pow(M, 3), Tdisk: 1e7 * Math.pow(M / 10, -0.25), tidal: 2 * 6.674e-11 * M * 1.989e30 * 2 / (Rm * Rm * Rm), Rs: 2 * Mg
+  };
+}
+function bhClass(p) { p = p || bhPhys(); const M = p.M; return M < 2.2 ? 'Agujero negro primordial' : M < 100 ? 'Agujero negro estelar' : M < 1e5 ? 'Agujero negro intermedio' : M < 1e10 ? 'Agujero negro supermasivo' : 'Agujero negro ultramasivo'; }
+/* Geometría para dibujar: todo en radios del horizonte (el horizonte mide 1). */
+function bhGeom() { const p = bhPhys(), isco = p.isco / p.rp; return { p, isco, ph: p.ph / p.rp, ergo: 2 / p.rp, dOut: isco + 1.6 + 5 * st.bh.disk }; }
 function hash(i) { let t = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b); t ^= t >>> 13; t = Math.imul(t, 0xc2b2ae35); t ^= t >>> 16; return (t >>> 0) / 4294967296; }
 function busy(t) { $('busy').classList.toggle('on', !!t); if (t) $('busyTxt').textContent = t; }
 let toastT;
@@ -1972,6 +2298,8 @@ function autoCraters() {
 function dayHours() { let rs = 0; for (const ch of String(st.seed)) rs = (rs * 31 + ch.charCodeAt(0)) >>> 0; return isMoon() ? null : isGas() ? 9 + hash(rs + 7919) * 8 : 8 + hash(rs + 7919) * 36; }
 function physics() {
   const R = radiusKm(), c = st.core, ct = CORE_T[c.type] || CORE_T.hierro, mt = MANTLE_T[c.mantle] || MANTLE_T.roca;
+  if (isStar()) { const p = starPhys(); return { R, f: 0, rho: p.rho, rc: 0, rm: 0, g: p.g, vesc: p.vesc, mEarth: p.M * MSUN_E, coreMass: 0, B: 0, liquid: 0, star: true }; }
+  if (isBH()) { const p = bhPhys(); return { R, f: 0, rho: 0, rc: 0, rm: 0, g: 0, vesc: 299792, mEarth: p.M * MSUN_E, coreMass: 1, B: 0, liquid: 0, bh: true }; }
   if (isGas()) {
     const M = gasMass(), Mkg = M * 5.972e24, Rm = R * 1000, V = 4 / 3 * PI * Rm * Rm * Rm, rho = Mkg / V / 1000;
     const gm = 6.674e-11 * Mkg / (Rm * Rm), vesc = Math.sqrt(2 * 6.674e-11 * Mkg / Rm) / 1000;
@@ -1992,6 +2320,7 @@ function physics() {
 }
 function realCore() {
   const R = radiusKm(), moon = isMoon(), cold = st.temp < 0.35;
+  if (isStel()) return { type: st.core.type, size: st.core.size, heat: st.core.heat };
   if (isGas()) { const ice = R < 40000; return { type: 'roca', size: ice ? 0.28 : 0.16, heat: ice ? (st.temp < 0.3 ? 0.3 : 0.45) : 0.7, env: ice ? 'hielos' : 'hidrogeno' }; }
   let o;
   if (moon) o = cold ? { type: 'roca', size: R >= 1500 ? 0.75 : 0.7, heat: R >= 1500 ? 0.3 : 0.15, mantle: 'hielo' } : { type: 'hierro', size: 0.22, heat: R > 1500 ? 0.22 : 0.1, mantle: 'roca' };
@@ -2001,6 +2330,8 @@ function realCore() {
   return o;
 }
 function atmAuto(ph) {
+  if (isStar()) { const c = starVisual(starPhys().T).map(v => lerp(v / 255, 1, 0.25)); return { dens: 0.25 + 0.6 * st.star.act, col: c }; }
+  if (isBH()) return { dens: 0, col: [1, 0.62, 0.3] };
   if (isGas()) { const c0 = hex2rgb(st.gas.colors[0] || '#e8dcc2').map(v => v / 255); return { dens: 1, col: [lerp(c0[0], 0.62, 0.35), lerp(c0[1], 0.78, 0.35), lerp(c0[2], 1, 0.35)] }; }
   const lava = st.waterKey === 'lava', barren = st.water <= 0.004 && Object.keys(st.biomes).every(k => k === 'roca' || !(st.biomes[k] > 0));
   let dens = barren ? 0 : lava ? 0.8 : 0.5;
@@ -2009,7 +2340,7 @@ function atmAuto(ph) {
 }
 function atmEff() {
   const ph = physics(), au = atmAuto(ph), a = st.atm;
-  return { col: a.key === 'auto' ? au.col : hex2rgb(a.color).map(v => v / 255), dens: isGas() ? 1 : a.dens == null ? au.dens : a.dens, auto: au, ph };
+  return { col: a.key === 'auto' || isStel() ? au.col : hex2rgb(a.color).map(v => v / 255), dens: isGas() ? 1 : isStel() ? au.dens : a.dens == null ? au.dens : a.dens, auto: au, ph };
 }
 function coreRange() {
   const R = radiusKm(), c = st.core;
@@ -2047,6 +2378,8 @@ function hueClass(hx) {
 }
 function atmColorNote() { if (st.atm.key === 'auto') return ['ok', isGas() ? 'Color automático según los colores de las bandas.' : 'Color automático según el agua y la temperatura.']; return ATM_NOTES[st.atm.key === 'custom' ? hueClass(st.atm.color) : st.atm.key] || ['raro', 'Un color poco común para un cielo.']; }
 function realismNotes() {
+  if (isStar()) return starInteriorNotes();
+  if (isBH()) return bhNotes();
   if (isGas()) return gasNotes();
   const a = atmEff(), ph = a.ph, c = st.core, R = ph.R, moon = isMoon(), out = [], add = (lv, t) => out.push([lv, t]);
   if (c.type === 'exotico') add('irreal', 'La materia exótica no existe en la naturaleza conocida: ideal para ciencia ficción, pero dispara la densidad y la gravedad.');
@@ -2132,6 +2465,116 @@ function gasNotes() {
   add('ok', `En las nubes la gravedad es de ${nfSig(ph.g)} g. No tiene superficie sólida: más abajo el gas se vuelve líquido y la presión aplastaría cualquier nave.`);
   return sortNotes(out, 'Todo encaja: es una estructura interna creíble para este gigante.');
 }
+/* Avisos de realismo de las estrellas: se marca lo que no calza con la física, pero todo se puede usar igual. */
+function starNotes() {
+  const p = starPhys(), s = st.star, M = p.M, R = p.R, stage = p.stage, out = [], add = (lv, t) => out.push([lv, t]);
+  if (stage === 'secuencia') {
+    if (M < 0.075) add('irreal', `Con ${nfSig(M)} masas solares (≈${Math.round(M * MJ_SUN)} Júpiter) no alcanza a fusionar hidrógeno: sería una enana marrón, no una estrella.`);
+    else if (M < 0.1) add('ok', 'Justo en el límite: las estrellas más pequeñas tienen unas 0,08 masas solares (≈80 Júpiter).');
+    if (M > 300) add('irreal', 'Más de 300 masas solares: una estrella así se despedazaría con su propia luz (límite de Eddington).');
+    else if (M > 150) add('raro', 'Más de 150 masas solares: rozando el límite. La más masiva conocida, R136a1, tiene unas 200.');
+    const q = R / msR(M);
+    if (q > 4) add('irreal', 'Demasiado grande para su masa: una estrella así ya habría dejado la secuencia principal y sería una gigante (prueba la etapa «Gigante»).');
+    else if (q > 1.8) add('raro', 'Algo grande para su masa: sería una estrella que empieza a hincharse al gastar su hidrógeno (una subgigante).');
+    else if (q < 0.4) add('irreal', 'Demasiado pequeña para su masa: tanta materia en tan poco espacio no sería una estrella normal sino algo mucho más compacto.');
+    else if (q < 0.7) add('raro', 'Algo compacta para su masa.');
+    if (p.life != null && M >= 0.075) add('ok', `Vivirá unos ${yearsTxt(p.life)} fusionando hidrógeno${p.life < 1e8 ? ': muy poco tiempo para que surja vida en sus planetas' : p.life > 1.38e10 ? ', más que la edad actual del universo (13.800 millones de años)' : ''}.`);
+    if (p.T < 3900 && M >= 0.075) add('ok', 'Las enanas rojas son las estrellas más comunes: tienen manchas enormes y fulguraciones que bañan de radiación a sus planetas.');
+  } else if (stage === 'gigante') {
+    if (M < 0.5) add('irreal', 'Una estrella de menos de media masa solar tarda más que la edad del universo en volverse gigante.');
+    if (R > 2000) add('irreal', 'Más de 2.000 veces el Sol: más grande que cualquier estrella conocida; sus capas externas se escaparían al espacio.');
+    else if (R > 1200) add('raro', 'Entre las estrellas más grandes conocidas, como UY Scuti o Betelgeuse (cientos de veces el Sol).');
+    if (p.L > 1e6) add('raro', `Brilla como ${bigTxt(p.L)} de soles: cerca del máximo que una estrella puede soportar sin deshacerse.`);
+    add('ok', `Está en sus últimas etapas: ${M >= 8 ? 'terminará estallando como supernova y dejará una estrella de neutrones o un agujero negro' : 'soltará sus capas externas como una nebulosa y dejará una enana blanca'}.`);
+  } else if (stage === 'enana') {
+    if (M > 1.44) add('irreal', 'Más de 1,44 masas solares (límite de Chandrasekhar): la materia no aguanta su propio peso y colapsaría en una estrella de neutrones.');
+    const q = R / wdR(Math.min(M, 1.43));
+    if (q > 2.5 || q < 0.4) add('irreal', 'Su tamaño no calza con su masa: en las enanas blancas, cuanta más masa, más pequeñas (Sirio B pesa como el Sol y mide como la Tierra).');
+    else if (q > 1.5 || q < 0.65) add('raro', 'Tamaño algo raro para su masa: en las enanas blancas, cuanta más masa, más pequeñas.');
+    add('ok', `Es el núcleo apagado de una estrella como el Sol: una cucharadita de su materia pesaría unas ${bigTxt(p.rho * 5 / 1e6)} toneladas.`);
+  } else if (stage === 'neutrones') {
+    if (M > 2.3) add('irreal', 'Con más de unas 2,3 masas solares ni los neutrones aguantan: colapsaría en un agujero negro.');
+    else if (M < 1.1) add('raro', 'Las estrellas de neutrones conocidas tienen entre 1,1 y 2,3 masas solares.');
+    if (p.Rkm < 1.5 * p.Rs) add('irreal', 'Es más pequeña de lo que su gravedad permite: ya habría colapsado en un agujero negro.');
+    else if (p.Rkm < 9 || p.Rkm > 16) add(p.Rkm > 40 ? 'irreal' : 'raro', 'Las estrellas de neutrones miden unos 10 a 14 km de radio: el tamaño de una ciudad.');
+    add('ok', `Una cucharadita de su materia pesaría unos ${bigTxt(p.rho * 5 / 1e6)} de toneladas. Si gira y lanza haces de radiación, es un púlsar.`);
+  } else {
+    const mj = M * MJ_SUN;
+    if (M > 0.08) add('irreal', 'Con más de 80 veces la masa de Júpiter fusionaría hidrógeno: sería una enana roja, no una enana marrón.');
+    else if (mj < 13) add('raro', 'Con menos de 13 veces la masa de Júpiter no quema ni deuterio: sería más bien un planeta gigante.');
+    if (R > 0.2) add('raro', 'Las enanas marrones miden casi lo mismo que Júpiter, sin importar cuánta masa tengan.');
+    add('ok', 'Una «estrella fallida»: brilla débil, sobre todo en infrarrojo, y se va enfriando para siempre. Sus nubes pueden ser de hierro y roca fundidos.');
+  }
+  const tl = starTempLine(p); if (tl[0] !== 'ok' && tl[0] !== 'na') add(tl[0], tl[1]);
+  if ((stage === 'neutrones' || stage === 'enana') && s.spots > 0.6) add('ok', `Una ${stage === 'enana' ? 'enana blanca' : 'estrella de neutrones'} no tiene manchas como el Sol: por eso no se dibujan.`);
+  if (stage === 'secuencia' || stage === 'gigante') add('ok', `Zona habitable: de ${nfSig(p.hz[0])} a ${nfSig(p.hz[1])} UA (la Tierra está a 1 UA del Sol).`);
+  return sortNotes(out, 'Todo encaja: es una estrella creíble.');
+}
+const STAGE_HINT = {
+  secuencia: 'Fusiona hidrógeno en su centro, como el Sol: es donde las estrellas pasan el 90% de su vida.',
+  gigante: 'Una estrella vieja e hinchada: agotó el hidrógeno de su centro.',
+  enana: 'Lo que queda de una estrella como el Sol: del tamaño de la Tierra y sin fusión.',
+  neutrones: 'Lo que queda de una estrella gigante tras estallar: unos 12 km de radio.',
+  marron: 'Una «estrella fallida»: muy poca masa para encenderse.'
+};
+function starTempLine(p) {
+  p = p || starPhys();
+  if (st.star.temp == null) return ['ok', `Calculada a partir de su masa y tamaño: ${NF.format(roundK(p.T))} K, clase ${specFull(p)}.`];
+  const r = p.T / p.Ta, exp = `Lo esperable para su masa y tamaño: unos ${NF.format(roundK(p.Ta))} K.`;
+  if (p.stage === 'secuencia') return r > 1.6 || r < 0.6 ? ['irreal', exp] : r > 1.25 || r < 0.8 ? ['raro', exp] : ['ok', exp];
+  if (p.stage === 'gigante') return p.T > 40000 ? ['irreal', 'Una gigante tan caliente brillaría tanto que se desharía.'] : p.T < 2500 ? ['raro', 'Más fría que cualquier gigante conocida (las más frías rondan los 3.000 K).'] : ['ok', 'Las gigantes van de unos 3.000 K (rojas) a más de 20.000 K (azules).'];
+  if (p.stage === 'enana') return p.T > 200000 ? ['irreal', 'Las enanas blancas más calientes rondan los 200.000 K, recién nacidas.'] : p.T < 3500 ? ['raro', 'Tan fría que casi sería una «enana negra»: el universo aún no es tan viejo como para tener una.'] : ['ok', 'Las enanas blancas nacen a más de 100.000 K y se enfrían durante miles de millones de años.'];
+  if (p.stage === 'neutrones') return p.T < 1e5 ? ['raro', 'Sería una estrella de neutrones muy vieja: las jóvenes superan el millón de grados.'] : ['ok', 'Las estrellas de neutrones jóvenes superan el millón de grados y brillan en rayos X.'];
+  return p.T > 3000 ? ['irreal', 'Demasiado caliente para una enana marrón: con esa temperatura sería una estrella.'] : ['ok', 'Las enanas marrones van de unos 2.500 K a menos de 300 K, tan frías como un horno doméstico.'];
+}
+function starMassLine(p) {
+  p = p || starPhys();
+  const M = p.M, R = p.R, rng = (a, b) => `de ${sunMassTxt(a)} a ${sunMassTxt(b)}`;
+  if (p.stage === 'secuencia') { const lo = clamp(msRinv(R / 1.8), 0.08, 150), hi = clamp(msRinv(R / 0.7), 0.08, 150), q = R / msR(M), lv = M < 0.075 || M > 300 || q > 4 || q < 0.4 ? 'irreal' : M > 150 || q > 1.8 || q < 0.7 ? 'raro' : 'ok'; return [lv, `Para este tamaño, lo realista: ${rng(lo, hi)}.`]; }
+  if (p.stage === 'gigante') return [M < 0.5 ? 'irreal' : M > 60 ? 'raro' : 'ok', 'Las gigantes tienen de 0,5 a unas 60 masas solares; la etapa depende más de su edad que de su masa.'];
+  if (p.stage === 'enana') { const q = R / wdR(Math.min(M, 1.43)); return [M > 1.44 || q > 2.5 || q < 0.4 ? 'irreal' : q > 1.5 || q < 0.65 ? 'raro' : 'ok', `Para este tamaño, unas ${nfSig(wdMass(R))} masas solares (nunca más de 1,44).`]; }
+  if (p.stage === 'neutrones') return [M > 2.3 || p.Rkm < 1.5 * p.Rs ? 'irreal' : M < 1.1 ? 'raro' : 'ok', 'Las estrellas de neutrones tienen de 1,1 a 2,3 masas solares.'];
+  return [M > 0.08 ? 'irreal' : M * MJ_SUN < 13 ? 'raro' : 'ok', 'Las enanas marrones tienen de 13 a 80 veces la masa de Júpiter.'];
+}
+function starInteriorNotes() {
+  const p = starPhys(), out = [];
+  if (p.stage === 'secuencia') out.push(['ok', p.M < 0.35 ? 'Es tan pequeña que todo su interior hierve como una olla: el hidrógeno se mezcla entero y por eso vive tanto.' : p.M <= 1.5 ? 'Como el Sol: la energía sale del núcleo como luz por la zona radiativa (tarda unos 170.000 años) y luego sube hirviendo por la zona convectiva.' : 'En las estrellas grandes es al revés que en el Sol: el núcleo hierve y la envoltura deja pasar la energía como luz.']);
+  else if (p.stage === 'gigante') out.push(['ok', 'El núcleo ya no fusiona hidrógeno: lo hace una capa a su alrededor, y la estrella se infló cientos de veces.']);
+  else if (p.stage === 'enana') out.push(['ok', 'No fusiona nada: es carbono y oxígeno tan apretados que, al enfriarse, se cristalizan como un diamante gigante.']);
+  else if (p.stage === 'neutrones') out.push(['ok', 'Un núcleo atómico del tamaño de una ciudad: bajo una corteza de hierro hay un mar de neutrones superfluido.']);
+  else out.push(['ok', 'Por dentro se parece a un Júpiter muy pesado: hidrógeno metálico que se agita sin llegar a encenderse.']);
+  return out;
+}
+function megaNote(p) {
+  const t = st.mega.type, cov = st.mega.cov; p = p || starPhys();
+  if (t === 'ninguna') return ['na', 'Las estrellas no tienen anillos como los planetas, pero una civilización muy avanzada podría rodearla de colectores para captar su energía.'];
+  const d = Math.sqrt(p.L);
+  if (d * 1.496e8 < p.Rkm * 2) return ['irreal', `La estrella es tan grande que la órbita templada (≈${nfSig(d)} UA) queda casi dentro de ella: la megaestructura tendría que ir mucho más lejos.`];
+  if (p.stage === 'neutrones') return ['raro', 'Una estrella de neutrones casi no da luz visible: sus rayos X y su radiación destrozarían los paneles.'];
+  if (t === 'esfera') return ['irreal', 'Una esfera rígida no es estable: ningún material la aguantaría y bastaría un empujón para que choque con la estrella. La idea original de Freeman Dyson era un enjambre.'];
+  if (t === 'anillo') return ['ok', 'Un anillo de colectores en órbita: la física lo permite (es el primer paso de un enjambre de Dyson), aunque nadie lo ha construido.'];
+  return cov > 0.8 ? ['raro', 'Tapar casi toda la estrella exigiría desarmar planetas enteros para conseguir material.'] : ['ok', 'Un enjambre de satélites solares es la versión más creíble de una esfera de Dyson: la física lo permite, aunque nadie lo ha construido.'];
+}
+function bhNotes() {
+  const p = bhPhys(), M = p.M, a = p.a, b = st.bh, out = [], add = (lv, t) => out.push([lv, t]);
+  if (M < 2.2) add('raro', 'Ninguna estrella que colapsa deja un agujero tan liviano: solo podría ser «primordial», nacido en el Big Bang, y nunca se ha visto uno.');
+  else if (M > 50 && M < 130) add('raro', 'Está en la «brecha de masas»: las estrellas tan grandes estallan sin dejar nada. Aun así, en 2019 se detectó uno de unas 85 masas solares (GW190521).');
+  else if (M >= 130 && M < 1e5) add('raro', 'Los agujeros intermedios son escurridizos: hay pocos candidatos y ninguno confirmado del todo.');
+  if (M > 2.7e11) add('irreal', 'Más masa de la que se cree que puede reunir un agujero negro (como máximo, unos 270 mil millones de soles).');
+  else if (M > 5e10) add('raro', 'Entre los más grandes del universo: TON 618 tendría unos 66 mil millones de soles.');
+  if (a >= 0.9995) add('irreal', 'Con el giro al máximo el horizonte desaparecería y la singularidad quedaría «desnuda», algo que la física cree imposible (censura cósmica).');
+  else if (a > 0.998) add('raro', 'Gira más rápido que el límite de Thorne (0,998): la luz de su propio disco lo frena y no lo deja girar más.');
+  else if (a > 0.05) add('ok', `Gira: el disco puede acercarse hasta ${bigTxt(p.isco * p.Mg)} km del centro y convierte en luz el ${Math.round(p.eff * 100)}% de lo que traga (la fusión del Sol, apenas el 0,7%).`);
+  else add('ok', `Sin giro: el disco no puede acercarse a menos de 3 veces el horizonte sin caer en espiral, y convierte en luz el ${Math.round(p.eff * 100)}% de lo que traga.`);
+  if (b.disk > 0.01) add('ok', `El disco real brillaría sobre todo en ${M < 1000 ? 'rayos X' : 'ultravioleta'} (unos ${bigTxt(roundK(p.Tdisk))} K): los colores que ves son una versión visible.`);
+  else add('ok', 'Sin disco no hay nada que brille: así son casi todos los agujeros negros, invisibles salvo por cómo tuercen la luz de lo que está detrás.');
+  if (b.disk > 0.01) add('ok', 'El disco se dibuja plano: en realidad la gravedad doblaría su luz y verías también su parte de atrás, por encima y por debajo del agujero.');
+  if (b.jets && b.disk < 0.15) add('raro', 'Los chorros se alimentan del disco: sin un disco activo no habría chorros.');
+  else if (b.jets && a < 0.1) add('raro', 'Los chorros más potentes salen de agujeros que giran rápido: sin giro serían débiles.');
+  else if (b.jets) add('ok', 'Los chorros lanzan materia casi a la velocidad de la luz y pueden medir miles de años luz.');
+  add('ok', p.tidal > 100 ? 'Caer en él te estiraría como un fideo mucho antes de cruzar el horizonte (los astrónomos lo llaman «espaguetización»).' : 'Es tan grande que podrías cruzar el horizonte sin notar nada raro… y ya no habría vuelta atrás.');
+  return sortNotes(out, 'Todo encaja: es un agujero negro creíble.');
+}
 /* Mismos tramos que cloudNote(): «como la Tierra» entre 50% y 75% de cielo cubierto. */
 function cloudTxt(v) { return v < 0.01 ? 'despejado' : v < 0.3 ? 'pocas' : v < 0.5 ? 'algunas' : v <= 0.75 ? 'como la Tierra' : v < 0.9 ? 'muy nublado' : 'cubierta total, como Venus'; }
 function cloudNote() {
@@ -2151,7 +2594,7 @@ function cloudNote() {
 }
 function ringNote() {
   const a = st.rings.a, R = radiusKm();
-  if (a < 0.01) return ['na', 'Se ven en la vista 3D y en el modelo 3D que exportes.'];
+  if (a < 0.01 || isStel()) return ['na', 'Se ven en la vista 3D y en el modelo 3D que exportes.'];
   if (isGas()) return ['ok', 'Todos los gigantes del sistema solar tienen anillos; los de Saturno brillan tanto porque son de hielo.'];
   if (isMoon()) return ['raro', 'Una luna con anillos sería rarísima: ninguna los tiene, aunque Rea, de Saturno, quizá tuvo unos muy tenues.'];
   if (R < 1200) return ['ok', 'Algunos cuerpos pequeños tienen anillos, como el planeta enano Haumea o el centauro Cariclo.'];
@@ -2186,7 +2629,38 @@ function layerModelGas() {
   }
   return { f, inner, glow, crust: cloud, mantleTop, mantleDeep, core, innerC, layers, ph, metal: false };
 }
+/* Capas de una estrella para el corte 3D y el diagrama (mismo formato que los planetas). */
+function layerModelStar() {
+  const p = starPhys(), M = p.M, R = p.Rkm, ph = physics(), surf = starVisual(p.T), km = v => bigTxt(Math.max(1, v)) + ' km';
+  const white = [255, 248, 225], yel = [255, 214, 120], ora = [255, 150, 60], red = [214, 84, 40];
+  let f, inner, layers, mantleTop, mantleDeep, core, innerC, crust = surf;
+  if (p.stage === 'neutrones') {
+    crust = [176, 178, 190]; mantleTop = [150, 160, 200]; mantleDeep = [110, 130, 220]; core = [140, 120, 255]; innerC = [230, 200, 255]; f = 0.6; inner = 0.45;
+    layers = [['Corteza de hierro', crust, 'cerca de 1 km'], ['Corteza interna (núcleos llenos de neutrones)', mantleTop, km(R * 0.37)], ['Mar de neutrones superfluido', core, km(R * f * (1 - inner))], ['Centro (¿materia de quarks?)', innerC, 'radio ' + km(R * f * inner)]];
+  } else if (p.stage === 'enana') {
+    crust = surf; mantleTop = [210, 220, 235]; mantleDeep = [170, 190, 220]; core = [200, 235, 255]; innerC = [235, 250, 255]; f = 0.55; inner = 1;
+    layers = [['Atmósfera de hidrógeno y helio', crust, 'unos pocos km'], ['Carbono y oxígeno', mantleTop, km(R * 0.42)], ['Núcleo cristalizado', core, 'radio ' + km(R * f)]];
+  } else if (p.stage === 'marron') {
+    crust = surf; mantleTop = mixc(surf, [200, 120, 90], 0.4); mantleDeep = [150, 90, 110]; core = [120, 110, 170]; innerC = core; f = 0.5; inner = 1;
+    layers = [['Nubes de polvo y hierro', crust, 'unos cientos de km'], ['Hidrógeno y helio', mantleTop, km(R * 0.47)], ['Hidrógeno metálico', core, 'radio ' + km(R * f)]];
+  } else if (p.stage === 'gigante') {
+    mantleTop = mixc(surf, ora, 0.3); mantleDeep = yel; core = white; innerC = [255, 255, 245]; f = 0.08; inner = 0.4;
+    layers = [['Fotosfera', crust, 'unos miles de km'], ['Envoltura convectiva (hierve)', mantleTop, km(R * (0.965 - f))], ['Capa que fusiona hidrógeno', core, km(R * f * (1 - inner))], [M >= 8 ? 'Núcleo de helio y carbono' : 'Núcleo de helio', innerC, 'radio ' + km(R * f * inner)]];
+  } else if (M < 0.35) {
+    mantleTop = mixc(surf, red, 0.2); mantleDeep = ora; core = yel; innerC = core; f = 0.25; inner = 1;
+    layers = [['Fotosfera', crust, 'unos cientos de km'], ['Zona convectiva (todo hierve)', mantleTop, km(R * (0.965 - f))], ['Núcleo (fusión de hidrógeno)', core, 'radio ' + km(R * f)]];
+  } else if (M <= 1.5) {
+    mantleTop = mixc(surf, ora, 0.35); mantleDeep = ora; core = yel; innerC = white; f = clamp(0.71 + 0.12 * (1 - M), 0.6, 0.85); inner = 0.25 / f;
+    layers = [['Fotosfera', crust, 'unos 500 km'], ['Zona convectiva (hierve)', mantleTop, km(R * (0.965 - f))], ['Zona radiativa (la energía viaja como luz)', core, km(R * (f - 0.25))], ['Núcleo (fusión de hidrógeno)', innerC, 'radio ' + km(R * 0.25)]];
+  } else {
+    mantleTop = mixc(surf, white, 0.2); mantleDeep = yel; core = white; innerC = core; f = clamp(0.18 + 0.03 * Math.log10(M), 0.15, 0.3); inner = 1;
+    layers = [['Fotosfera', crust, 'unos miles de km'], ['Envoltura radiativa', mantleTop, km(R * (0.965 - f))], ['Núcleo convectivo (fusión, ciclo CNO)', core, 'radio ' + km(R * f)]];
+  }
+  return { f, inner, glow: 1, crust, mantleTop, mantleDeep, core, innerC, layers, ph, metal: false };
+}
 function layerModel() {
+  if (isStar()) return layerModelStar();
+  if (isBH()) { const z = [0, 0, 0]; return { f: 0, inner: 1, glow: 0, crust: z, mantleTop: z, mantleDeep: z, core: z, innerC: z, layers: [['Horizonte de sucesos', z, '']], ph: physics(), metal: false }; }
   if (isGas()) return layerModelGas();
   const c = st.core, ph = physics(), hot = c.heat, f = ph.f, glow = smooth(0.2, 0.75, hot), metal = c.type === 'hierro' || c.type === 'exotico';
   const inner = !metal || f === 0 ? 1 : hot < 0.2 ? 1 : hot < 0.45 ? 0.75 : hot < 0.75 ? 0.38 : 0;
@@ -2207,7 +2681,26 @@ function layerModel() {
   }
   return { f, inner, glow, crust, mantleTop, mantleDeep, core, innerC, layers, ph, metal };
 }
+/* Esquema de un agujero negro: disco, órbita estable más interna, esfera de fotones, ergosfera, horizonte y singularidad. */
+function drawInteriorBH() {
+  const g = bhGeom(), p = g.p, svg = $('intSvg'), dc = hex2rgb(st.bh.color), scale = 92 / Math.max(g.dOut, g.isco * 1.6), rr = v => (v * scale).toFixed(1), rgb = cc => `rgb(${cc.map(v => Math.round(clamp(v, 0, 255))).join(',')})`;
+  let s = `<defs><radialGradient id="gDisk" cx="50%" cy="50%" r="50%"><stop offset="${(g.isco / g.dOut * 100).toFixed(1)}%" stop-color="${rgb(mixc(dc, [255, 255, 255], 0.6))}"/><stop offset="100%" stop-color="${rgb(dc)}" stop-opacity="0"/></radialGradient></defs>`;
+  s += `<rect width="200" height="200" fill="#05070a" rx="10"/>`;
+  if (st.bh.disk > 0.01) s += `<circle cx="100" cy="100" r="${rr(g.dOut)}" fill="url(#gDisk)"/><circle cx="100" cy="100" r="${rr(g.isco)}" fill="#05070a"/>`;
+  s += `<circle cx="100" cy="100" r="${rr(g.isco)}" fill="none" stroke="#ffd27a" stroke-width="1" stroke-dasharray="2 3"/>`;
+  s += `<circle cx="100" cy="100" r="${rr(g.ph)}" fill="none" stroke="#ff9a52" stroke-width="1.2"/>`;
+  s += `<circle cx="100" cy="100" r="${rr(g.ergo)}" fill="none" stroke="#7fb2ff" stroke-width="1" stroke-dasharray="4 3"/>`;
+  s += `<circle cx="100" cy="100" r="${rr(1)}" fill="#000" stroke="#5c6670" stroke-width="1"/>`;
+  s += p.a > 0.05 ? `<circle cx="100" cy="100" r="${(Math.max(1.2, p.a * 0.5 * scale)).toFixed(1)}" fill="none" stroke="#f2f2f2" stroke-width="0.8"/>` : `<circle cx="100" cy="100" r="1.2" fill="#f2f2f2"/>`;
+  svg.innerHTML = s;
+  const km = v => bigTxt(v) + ' km', rows = [['Singularidad', [242, 242, 242], p.a > 0.05 ? 'un anillo (porque gira)' : 'un punto'], ['Horizonte de sucesos', [24, 26, 30], 'radio ' + km(p.R)], ['Ergosfera (todo gira a la fuerza)', [127, 178, 255], 'hasta ' + km(2 * p.Mg)], ['Esfera de fotones (la luz orbita)', [255, 154, 82], km(p.ph * p.Mg)], ['Órbita estable más interna', [255, 210, 122], km(p.isco * p.Mg)]];
+  if (st.bh.disk > 0.01) rows.push(['Disco de acreción', dc, 'desde ' + km(p.isco * p.Mg)]);
+  $('intLay').replaceChildren(...rows.reverse().map(([n, cc, t]) => { const li = document.createElement('li'), d = document.createElement('span'), b = document.createElement('b'), sm = document.createElement('small'); d.className = 'dot'; d.style.background = rgb(cc); b.textContent = n; sm.textContent = t; const box = document.createElement('div'); box.append(b, sm); li.append(d, box); return li; }));
+  factRows('intFacts', [['Masa', sunMassTxt(p.M)], ['Radio de Schwarzschild', km(p.Rs)], ['Temperatura de Hawking', p.TH.toExponential(1).replace('.', ',') + ' K'], ['Se evaporaría en', p.evap > 1e100 ? 'más de un gúgol de años' : `~${p.evap.toExponential(0).replace('e+', ' × 10^')} años`], ['Densidad media dentro del horizonte', nfSig(p.M * 1.989e30 / (4 / 3 * PI * Math.pow(p.R * 1000, 3)) / 1000) + ' g/cm³'], ['Velocidad de escape en el horizonte', 'la de la luz']]);
+  $('intNote').textContent = 'Lo que hay dentro del horizonte no se puede observar: la singularidad es donde la física actual deja de funcionar.';
+}
 function drawInterior() {
+  if (isBH()) { drawInteriorBH(); return; }
   const L = layerModel(), ph = L.ph, svg = $('intSvg'), rgb = cc => `rgb(${cc.map(v => Math.round(clamp(v, 0, 255))).join(',')})`, r = 96;
   let s = `<defs><radialGradient id="gMan" cx="50%" cy="50%" r="50%"><stop offset="${(L.f / 0.965 * 100).toFixed(1)}%" stop-color="${rgb(L.mantleDeep)}"/><stop offset="100%" stop-color="${rgb(L.mantleTop)}"/></radialGradient></defs>`;
   s += `<circle cx="100" cy="100" r="${r}" fill="${rgb(L.crust)}"/><circle cx="100" cy="100" r="${(r * 0.965).toFixed(1)}" fill="url(#gMan)"/>`;
@@ -2215,6 +2708,12 @@ function drawInterior() {
   if (L.f > 0 && L.inner > 0 && L.inner < 1) s += `<circle cx="100" cy="100" r="${(r * L.f * L.inner).toFixed(1)}" fill="${rgb(L.innerC)}"/>`;
   svg.innerHTML = s;
   $('intLay').replaceChildren(...L.layers.slice().reverse().map(([n, cc, t]) => { const li = document.createElement('li'), d = document.createElement('span'), b = document.createElement('b'), sm = document.createElement('small'); d.className = 'dot'; d.style.background = rgb(cc); b.textContent = n; sm.textContent = t; const box = document.createElement('div'); box.append(b, sm); li.append(d, box); return li; }));
+  if (isStar()) {
+    const p = starPhys(), Tc = p.stage === 'secuencia' ? 1.57e7 * Math.pow(p.M, 0.45) : p.stage === 'gigante' ? 1e8 : p.stage === 'enana' ? 1e7 : p.stage === 'neutrones' ? 1e9 : 3e6;
+    factRows('intFacts', [['Densidad media', nfSig(p.rho) + ' g/cm³'], ['Masa', sunMassTxt(p.M)], ['Temperatura en el centro', `~${bigTxt(roundK(Tc))} K`], ['Energía', p.stage === 'secuencia' ? (p.M > 1.3 ? 'Fusión: ciclo CNO' : 'Fusión: cadena protón-protón') : p.stage === 'gigante' ? 'Fusión en una capa' : p.stage === 'marron' ? 'Contracción (no fusiona)' : 'Calor guardado (no fusiona)'], ['Luminosidad', p.L >= 0.01 ? `${nfSig(p.L)} × Sol` : `${p.L.toExponential(1).replace('.', ',')} × Sol`], ['Gravedad en la superficie', nfSig(p.g) + ' g']]);
+    $('intNote').textContent = starNotes().filter(x => x[0] !== 'ok').length ? 'Hay avisos de realismo: míralos junto a los controles de la estrella.' : 'Sin avisos: es una estrella creíble.';
+    return;
+  }
   const facts = [['Densidad media', nf2.format(ph.rho) + ' g/cm³'], ['Masa', isGas() ? massTxt(ph.mEarth) : nfSig(ph.mEarth) + ' × Tierra'], ['Masa en el núcleo', Math.round(ph.coreMass * 100) + '%'], ['Campo magnético', magTxt(ph.B)], [isGas() ? 'Convección' : 'Actividad geológica', geoTxt(st.core.heat)], ['Calor interno', heatTxt(st.core.heat)]];
   $('intFacts').replaceChildren(...facts.map(([k, v]) => { const d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; d.append(dt, dd); return d; }));
   const n = realismNotes().filter(x => x[0] !== 'ok').length;
@@ -2244,7 +2743,23 @@ function updateReal() {
   const rn = ringNote(); realLine($('ringReal'), rn[0], rn[1]);
   const cn2 = cloudNote(); realLine($('cloudReal'), cn2[0], cn2[1]); $('cloudO').className = cn2[0] === 'na' ? '' : cn2[0];
   const sn = shapeNote(); realLine($('shapeReal'), sn[0], sn[1]);
-  const stats = [['Densidad media', nf2.format(ph.rho) + ' g/cm³'], [isGas() ? 'Gravedad en las nubes' : 'Gravedad', nfSig(ph.g) + ' g'], ['Campo magnético', magTxt(ph.B)]];
+  const noteLis = arr => arr.map(([lv, t]) => { const li = document.createElement('li'), s = document.createElement('span'); s.textContent = t; li.append(badge(lv), s); return li; });
+  if (isStar()) {
+    const p = starPhys(), ml = starMassLine(p), tl = starTempLine(p), mn = megaNote(p);
+    realLine($('sMassR'), ml[0], ml[1]); $('sMassO').className = ml[0];
+    realLine($('sTempR'), tl[0], tl[1]); $('sTempO').className = tl[0];
+    realLine($('starStageR'), 'na', st.star.stage === 'auto' ? `Elegida según el tamaño: ${STAGES.find(x => x[0] === p.stage)[1].toLowerCase()}. Elige otra para combinar a tu gusto.` : STAGE_HINT[p.stage]);
+    realLine($('megaReal'), mn[0], mn[1]);
+    $('starNotes').replaceChildren(...noteLis(starNotes()));
+  }
+  if (isBH()) {
+    const a = st.bh.spin;
+    realLine($('bSpinR'), a >= 0.9995 ? 'irreal' : a > 0.998 ? 'raro' : 'ok', a > 0.998 ? 'El máximo realista es 0,998 (límite de Thorne); 1 sería un agujero «extremo».' : 'Casi todos los agujeros negros giran: los medidos suelen pasar de 0,5.');
+    $('bSpinO').className = a >= 0.9995 ? 'irreal' : a > 0.998 ? 'raro' : 'ok';
+    realLine($('bDiskR'), st.bh.disk < 0.01 ? 'na' : 'ok', st.bh.disk < 0.01 ? 'Sin disco no se verá absolutamente nada (y eso sí es realista).' : 'Gas a millones de grados que gira casi a la velocidad de la luz: el lado que viene hacia ti se ve más brillante (efecto Doppler).');
+    $('bhNotes').replaceChildren(...noteLis(bhNotes()));
+  }
+  const stats = isStar() ? [['Densidad media', nfSig(starPhys().rho) + ' g/cm³'], ['Gravedad en la superficie', nfSig(starPhys().g) + ' g'], ['Luminosidad', nfSig(starPhys().L) + ' × Sol']] : [['Densidad media', nf2.format(ph.rho) + ' g/cm³'], [isGas() ? 'Gravedad en las nubes' : 'Gravedad', nfSig(ph.g) + ' g'], ['Campo magnético', magTxt(ph.B)]];
   $('coreStats').replaceChildren(...stats.map(([k, v]) => { const d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; d.append(dt, dd); return d; }));
   $('coreNotes').replaceChildren(...realismNotes().map(([lv, t]) => { const li = document.createElement('li'), s = document.createElement('span'); s.textContent = t; li.append(badge(lv), s); return li; }));
   drawInterior();
@@ -2253,13 +2768,21 @@ function updateReal() {
    estirarse mucho exige girar rapidísimo. Devuelve el aviso más serio. */
 function shapeNote() {
   const sh = st.shape, R = radiusKm(), gas = isGas(), ach = sh.achat * 32, alg = sh.alarg * 45, out = [];
+  if (isBH()) return ['ok', 'Un agujero negro que gira se achata un poco, pero su horizonte siempre se ve redondo.'];
+  if (isStar()) {
+    if (sh.irreg > 0.05 || sh.rel > 0.05) out.push(['irreal', 'Una estrella es una bola de gas: su gravedad la deja perfectamente redonda, sin relieve ni forma de papa.']);
+    if (ach > 25) out.push(['irreal', 'Tan achatada se desarmaría: ni las estrellas que más rápido giran pasan de un 25%.']);
+    else if (ach > 3) out.push(['raro', 'Solo las estrellas que giran rapidísimo se achatan así, como Achernar o Altair (≈20%).']);
+    if (alg > 5) out.push(['irreal', 'Una estrella sola no se estira: haría falta otra estrella muy cerca que la deforme con su gravedad.']);
+    return sortNotes(out, 'Redonda, como casi todas las estrellas.')[0];
+  }
   if (!gas && sh.irreg > autoIrreg() + 0.15 && R >= 200) out.push([R >= 600 ? 'irreal' : 'raro', 'Un cuerpo de este tamaño se redondea por su propia gravedad: las formas de papa solo se ven en cuerpos de menos de unos 200 km de radio, como Fobos o Hiperión.']);
   if (alg > 10) out.push([R > 1200 ? 'irreal' : 'raro', 'Solo un giro rapidísimo lo estiraría así, como al planeta enano Haumea, que da una vuelta cada 4 horas.']);
   if (gas ? ach > 12 : ach > 3) out.push([(gas ? ach > 22 : ach > 12) ? 'irreal' : 'raro', gas ? 'Más achatado que Saturno (≈10%), el planeta más achatado del sistema solar: tendría que girar aún más rápido.' : 'Para achatarse tanto, un mundo rocoso tendría que girar rapidísimo: la Tierra está achatada apenas un 0,3%.']);
   return sortNotes(out, 'Forma creíble para un cuerpo de este tamaño.')[0];
 }
-function autoIrreg() { const R = radiusKm(); if (isGas()) return 0; return R < 150 ? 0.6 : R < 250 ? 0.4 : R < 400 ? 0.2 : R < 700 ? 0.06 : 0; }
-function autoShape() { return isGas() ? { achat: 0.2, alarg: 0, irreg: 0, rel: 0 } : { achat: 0, alarg: 0, irreg: autoIrreg(), rel: 0.3 }; }
+function autoIrreg() { const R = radiusKm(); if (isGas() || isStel()) return 0; return R < 150 ? 0.6 : R < 250 ? 0.4 : R < 400 ? 0.2 : R < 700 ? 0.06 : 0; }
+function autoShape() { return isStel() ? { achat: 0, alarg: 0, irreg: 0, rel: 0 } : isGas() ? { achat: 0.2, alarg: 0, irreg: 0, rel: 0 } : { achat: 0, alarg: 0, irreg: autoIrreg(), rel: 0.3 }; }
 function fixShapeAuto() {
   if (typeof st.shape.auto === 'boolean') return;
   const R = radiusKm(), old = R < 300 ? 0.6 : R < 800 ? 0.35 : R < 1500 ? 0.15 : 0.04, s = st.shape, au = autoShape(), near = (x, y) => Math.abs(x - y) < 0.006;
@@ -2283,23 +2806,35 @@ paintSwatches(document);
 $('gasPresets').innerHTML = GAS_PRESETS.map(([n], i) => `<button type="button" data-g="${i}">${n}</button>`).join('');
 $('ringSw').innerHTML = RINGS.map(([k, n, c]) => `<label><input type="radio" name="ringKey" value="${k}" aria-label="${n}"><b data-c="${c}"></b>${n}</label>`).join('') +
   `<label class="cust" id="ringCustLbl"><input type="color" id="ringCustom" value="#e9dfc6" aria-label="Otro color de anillos">Otro</label>`;
+$('starStage').innerHTML = STAGES.map(([k, n]) => `<label><input type="radio" name="starStage" value="${k}"><span>${n}</span></label>`).join('');
+$('megaChips').innerHTML = MEGAS.map(([k, n]) => `<label><input type="radio" name="mega" value="${k}"><span>${n}</span></label>`).join('');
+$('diskSw').innerHTML = DISKS.map(([k, n, c]) => `<label><input type="radio" name="diskKey" value="${k}" aria-label="${n}"><b data-c="${c}"></b>${n}</label>`).join('') +
+  `<label class="cust" id="diskCustLbl"><input type="color" id="diskCustom" value="#ffa64d" aria-label="Otro color del disco">Otro</label>`;
 paintSwatches(document);
 function renderGasCols() {
   const g = st.gas.colors;
   $('gasCols').innerHTML = g.map((c, i) => `<span class="tc"><input type="color" value="${esc(safeHex(c))}" data-i="${i}" aria-label="Color de banda ${i + 1}">${g.length > 1 ? `<button type="button" data-del="${i}" aria-label="Quitar color ${i + 1}">×</button>` : ''}</span>`).join('') +
     (g.length < 5 ? `<button class="btn" type="button" id="addGasCol">+ Color</button>` : '');
 }
+function areaPresetList() {
+  if (isBH()) return BH_MASSES.map(([n, m]) => [n, bhFromMass(m, st.bh.spin)]);
+  return isStar() ? STAR_AREAS : isGas() ? GAS_AREAS : AREAS;
+}
 function applyMode() {
-  const gas = isGas();
-  document.body.classList.toggle('isgas', gas);
-  $('areaPresets').innerHTML = (gas ? GAS_AREAS : AREAS).map(([n, a]) => `<button type="button" data-a="${a}">${n}</button>`).join('');
-  $('areaR').min = gas ? '8.7' : '5'; $('areaR').max = gas ? '11.47' : '9.7';
+  const gas = isGas(), star = isStar(), bh = isBH(), stel = star || bh;
+  document.body.classList.toggle('isgas', gas); document.body.classList.toggle('isstar', star); document.body.classList.toggle('isbh', bh); document.body.classList.toggle('isstel', stel);
+  $('areaPresets').innerHTML = areaPresetList().map(([n, a]) => `<button type="button" data-a="${a}">${n}</button>`).join('');
+  if (stel) { const [lo, hi] = areaLimits(); $('areaR').min = Math.log10(lo).toFixed(2); $('areaR').max = Math.log10(hi).toFixed(2); }
+  else { $('areaR').min = gas ? '8.7' : '5'; $('areaR').max = gas ? '11.47' : '9.7'; }
+  $('areaL').textContent = bh ? 'Superficie del horizonte (km²)' : 'Superficie (km²)';
+  $('coreSum').textContent = star ? 'Interior de la estrella' : 'Núcleo e interior';
   $('nationsL').firstChild.textContent = gas ? 'Estaciones flotantes ' : 'Naciones ';
   $('citiesL').lastChild.textContent = gas ? 'Estaciones' : 'Ciudades';
   $('climaH').textContent = gas ? 'Clima' : 'Clima y relieve';
   $('natTitle').textContent = gas ? 'Estaciones flotantes' : 'Naciones y capitales';
   const rc = document.querySelector('#coreChips input[value=roca] + span'); if (rc) rc.textContent = gas ? 'Roca y hielo' : 'Roca';
-  $('shapeSum').textContent = gas ? 'Forma del gigante y 3D' : 'Forma del planeta y 3D';
+  $('shapeSum').textContent = star ? 'Forma de la estrella y 3D' : gas ? 'Forma del gigante y 3D' : 'Forma del planeta y 3D';
+  if (star) $('natTitle').textContent = 'Lugares del sistema'; else if (bh) $('natTitle').textContent = 'Alrededores del agujero';
 }
 function renderTrees() {
   $('treeList').innerHTML = st.trees.map((c, i) => `<span class="tc"><input type="color" value="${esc(safeHex(c))}" data-i="${i}" aria-label="Color de árbol ${i + 1}">${st.trees.length > 1 ? `<button type="button" data-del="${i}" aria-label="Quitar color ${i + 1}">×</button>` : ''}</span>`).join('') +
@@ -2330,8 +2865,18 @@ function syncUI() {
   $('spinBtn').setAttribute('aria-pressed', st.spin ? 'true' : 'false');
   ['gBands', 'gTurb', 'gStorms'].forEach((id, k) => $(id).value = st.gas[['bands', 'turb', 'storms'][k]]); $('gStorm').value = st.gas.storm;
   $('ringA').value = st.rings.a; $('cloudA').value = st.atm.clouds;
+  syncStellarUI();
   applyMode(); syncAtmCoreUI();
   renderTrees(); renderGasCols(); renderCoverage(); outs();
+}
+function syncStellarUI() {
+  document.querySelectorAll('input[name=starStage]').forEach(e => e.checked = e.value === st.star.stage);
+  document.querySelectorAll('input[name=mega]').forEach(e => e.checked = e.value === st.mega.type);
+  ['spots', 'gran', 'act'].forEach(k => $('s' + k[0].toUpperCase() + k.slice(1)).value = st.star[k]);
+  $('megaCov').value = st.mega.cov; $('megaCol').value = st.mega.color; $('megaOpts').hidden = st.mega.type === 'ninguna';
+  $('bSpin').value = st.bh.spin; $('bDisk').value = st.bh.disk; $('bJets').checked = !!st.bh.jets;
+  document.querySelectorAll('input[name=diskKey]').forEach(e => e.checked = e.value === st.bh.key);
+  $('diskCustLbl').classList.toggle('on', st.bh.key === 'custom'); $('diskCustom').value = st.bh.color;
 }
 function syncAtmCoreUI() {
   document.querySelectorAll('input[name=atmKey]').forEach(e => e.checked = e.value === st.atm.key);
@@ -2361,6 +2906,24 @@ function outs() {
   $('ringAO').textContent = st.rings.a < 0.01 ? 'sin anillos' : st.rings.a < 0.3 ? 'tenues' : st.rings.a < 0.7 ? 'visibles' : 'anchos y brillantes';
   $('cloudO').textContent = cloudTxt(st.atm.clouds);
   if (isGas()) { const M = gasMass(); $('gMassO').textContent = massTxt(M) + (gs.mass == null ? ' (auto)' : ''); if (document.activeElement !== $('gMass')) $('gMass').value = Math.log10(M).toFixed(3); }
+  if (isStar()) {
+    const p = starPhys(), ss = st.star, lvl = v => v < 0.05 ? 'ninguna' : v < 0.35 ? 'poca' : v < 0.7 ? 'normal' : 'mucha';
+    $('sMassO').textContent = sunMassTxt(p.M) + (ss.mass == null ? ' (auto)' : '');
+    if (document.activeElement !== $('sMass')) $('sMass').value = Math.log10(p.M).toFixed(3);
+    $('sTempO').textContent = `${NF.format(roundK(p.T))} K · ${starColorName(p.T)}` + (ss.temp == null ? ' (auto)' : '');
+    if (document.activeElement !== $('sTemp')) $('sTemp').value = Math.log10(p.T).toFixed(3);
+    $('sSpotsO').textContent = ss.spots < 0.05 ? 'ninguna' : ss.spots < 0.35 ? 'pocas, Sol tranquilo' : ss.spots < 0.7 ? 'varias' : 'muchas, Sol muy activo';
+    $('sGranO').textContent = ss.gran < 0.3 ? 'fina' : ss.gran < 0.7 ? 'normal' : 'gruesa';
+    $('sActO').textContent = lvl(ss.act);
+    $('megaCovO').textContent = st.mega.type === 'anillo' ? (st.mega.cov < 0.35 ? 'angosto' : st.mega.cov < 0.7 ? 'mediano' : 'ancho') : pctTxt(st.mega.cov);
+  }
+  if (isBH()) {
+    $('bSpinO').textContent = `a = ${nf2.format(st.bh.spin)}${st.bh.spin < 0.05 ? ' (no gira)' : st.bh.spin > 0.9 ? ' (casi al máximo)' : ''}`;
+    $('bDiskO').textContent = st.bh.disk < 0.01 ? 'ninguno (no se verá nada)' : st.bh.disk < 0.35 ? 'tenue' : st.bh.disk < 0.7 ? 'brillante' : 'devorando a full';
+  }
+  $('bhBtn').hidden = !(world && bhW());
+  $('bhBtn').textContent = st.bh.show ? 'Ocultar el agujero' : 'Ver el agujero negro';
+  $('bhBtn').setAttribute('aria-pressed', st.bh.show ? 'true' : 'false');
   $('cloudBtn').hidden = !(world && world.cloud && !gasW());
   $('cloudBtn').textContent = st.under ? 'Ver nubes' : 'Ver superficie';
   $('achatO').textContent = Math.round(st.shape.achat * 32) + '%'; $('alargO').textContent = Math.round(st.shape.alarg * 45) + '%';
@@ -2369,7 +2932,7 @@ function outs() {
   document.querySelector('#shapeQuick [data-s=sphere]').setAttribute('aria-pressed', sphere ? 'true' : 'false');
   document.querySelector('#shapeQuick [data-s=auto]').setAttribute('aria-pressed', sh.auto ? 'true' : 'false');
   $('shapeMode').textContent = sh.auto ? 'Forma automática: se ajusta sola al tamaño y al tipo de mundo.' : 'Forma elegida a mano: no cambia aunque cambies el tamaño o el tipo de cuerpo.';
-  $('cutOffBtn').hidden = !(st.cut && st.proj === '3d' && G3.ok);
+  $('cutOffBtn').hidden = !(st.cut && st.proj === '3d' && G3.ok && !isBH());
   const n = Object.values(st.biomes).filter(v => v > 0).length; $('bioCount').textContent = n ? `${n} activos` : 'ninguno';
   const ae = atmEff(); $('atmDO').textContent = densTxt(ae.dens) + (st.atm.dens == null ? ' (auto)' : '') + (ae.dens > 0.01 ? ` · ~${nfSig(pressureBar(ae.dens))} bar` : '');
   if (document.activeElement !== $('atmD')) $('atmD').value = ae.dens;
@@ -2383,16 +2946,26 @@ function ariaRanges() {
   document.querySelectorAll('input[type=range]').forEach(r => {
     const o = r.id === 'areaR' ? null : $(r.id === 'cloudA' ? 'cloudO' : r.id + 'O');
     const t = r.id === 'areaR' ? `${$('areaTxt').value} km²` : o && o.textContent;
+    if (!o && r.id !== 'areaR') return;
     if (t) r.setAttribute('aria-valuetext', t);
   });
 }
-function areaLimits() { return isGas() ? [5e8, 3e11] : [1e4, 2e10]; }
+const AREA_LIM = { gaseoso: [5e8, 3e11], estrella: [1e3, 2e19], agujero: [10, 1e24] };
+function areaLimitsFor(body) { return AREA_LIM[body] || [1e4, 2e10]; }
+function areaLimits() { return areaLimitsFor(st.body); }
+/* Las superficies enormes (estrellas, agujeros supermasivos) se escriben como 6,09e12. parseArea() las entiende. */
+function areaFmt(a) { if (a < 1e13) return NF.format(Math.round(a)); const e = Math.floor(Math.log10(a)); return `${nf2.format(a / Math.pow(10, e))}e${e}`; }
+function areaNoteTxt() {
+  const R = radiusKm();
+  if (isStar()) { const p = starPhys(); return `Radio ${bigTxt(R)} km${R > 3e4 ? ` (${nfSig(p.R)} × Sol)` : ''} · ${starClass(p)} · ${specFull(p)}`; }
+  if (isBH()) { const p = bhPhys(); return `Horizonte de ${bigTxt(R)} km de radio · ${sunMassTxt(p.M)} · ${bhClass(p)}`; }
+  return `Radio ${NF.format(Math.round(R))} km · ${classTxt()}`;
+}
 function setArea(a, silent) {
   const [lo, hi] = areaLimits(); a = Math.max(lo, Math.min(hi, a)); st.area = Math.round(a);
-  $('areaTxt').value = NF.format(st.area);
+  $('areaTxt').value = areaFmt(st.area);
   if (document.activeElement !== $('areaR')) $('areaR').value = Math.log10(a).toFixed(4);
-  const R = radiusKm();
-  $('areaNote').textContent = `Radio ${NF.format(Math.round(R))} km · ${classTxt()}`;
+  $('areaNote').textContent = areaNoteTxt();
 }
 
 /* ---------- Worker ---------- */
@@ -2422,13 +2995,15 @@ function generate(cfg) {
 function readCfg() {
   const wk = st.waterKey;
   return {
-    seed: (st.seed || '').trim() || 'mundo', area: st.area, moon: isMoon(), terrain: st.terrain,
+    seed: (st.seed || '').trim() || 'mundo', area: st.area, moon: !isStel() && isMoon(), terrain: st.terrain,
     water: st.water, temp: st.temp, hum: st.hum, cont: st.cont, relief: st.relief, craters: st.craters, volc: st.volc,
-    nations: st.nations, rivers: st.rivers, lang: st.lang, style: st.style, W: st.hq ? 2048 : 1024,
+    nations: isStel() ? 0 : st.nations, rivers: st.rivers, lang: st.lang, style: st.style, W: st.hq ? 2048 : 1024,
     biomes: Object.fromEntries(Object.entries(st.biomes).filter(([, v]) => v > 0)),
     waterKey: wk, waterColor: st.waterColor, waterFx: wk === 'lava' ? 'lava' : '', trees: st.trees.slice(),
     gas: isGas() ? { colors: st.gas.colors.slice(), storm: st.gas.storm, bands: st.gas.bands, turb: st.gas.turb, storms: st.gas.storms } : null,
-    clouds: isGas() ? 0 : st.atm.clouds
+    star: isStar() ? { stage: starStage(), T: Math.round(starPhys().T), spots: st.star.spots, gran: st.star.gran, act: st.star.act } : null,
+    bh: isBH() ? { a: st.bh.spin } : null,
+    clouds: isGas() || isStel() ? 0 : st.atm.clouds
   };
 }
 
@@ -2446,7 +3021,7 @@ function regen() {
     running = false;
     world = out; wcfg = c; prepTexture();
     if (queued) { regen(); return; }
-    meshDirty = true; bakeDirty = true; ringDirty = true;
+    meshDirty = true; bakeDirty = true; ringDirty = true; megaDirty = true; jetsDirty = true;
     render(); fillSheet(); renderCoverage(); updateDots(); saveLocal();
     busy(null);
   }).catch(err => { running = false; busy(null); console.error(err); toast('No se pudo generar el mapa'); if (queued) regen(); });
@@ -2549,6 +3124,7 @@ function render() {
   setHint();
   if (is3 && G3.ok) { cv.hidden = true; $('g3').hidden = false; show3D(); return; }
   stop3D(); paintSky(false); $('g3').hidden = true; cv.hidden = false;
+  if (bhW()) { $('view').classList.toggle('globe', is3); renderBHMap(is3); return; }
   if (is3) { $('view').classList.remove('zoom'); renderCpuGlobe(false); return; }
   const style = wcfg.style, base = wcfg.W >= 2048 ? 3200 : 2048, CW = base, CH = base / 2;
   if (cv.width !== CW || cv.height !== CH) { cv.width = CW; cv.height = CH; }
@@ -2579,7 +3155,7 @@ function renderCpuGlobe(fast) {
   ctx = cv.getContext('2d');
   const P = makeProj('globo', CW, CH), W = world.W, H = world.H, img = ctx.createImageData(CW, CH), d = img.data;
   paintBackground(d, CW, CH, style);
-  const sp0 = Math.sin(st.view3.pitch), cp0 = Math.cos(st.view3.pitch), l0 = -st.view3.yaw, shadeAmt = style === 'realista' ? 1 : 0.45;
+  const sp0 = Math.sin(st.view3.pitch), cp0 = Math.cos(st.view3.pitch), l0 = -st.view3.yaw, shadeAmt = style === 'realista' ? 1 : 0.45, star = starW() && style === 'realista';
   for (let y = 0; y < CH; y++) {
     const yy = (P.cy - (y + 0.5)) / P.rg;
     for (let x = 0; x < CW; x++) {
@@ -2589,6 +3165,7 @@ function renderCpuGlobe(fast) {
       const lat = Math.asin(Math.max(-1, Math.min(1, zz * sp0 + yy * cp0)));
       let lon = l0 + Math.atan2(xx, zz * cp0 - yy * sp0); lon = ((lon + PI) % TAU + TAU) % TAU - PI;
       sampleInto(d, o, (lon + PI) / TAU * W - 0.5, (0.5 - lat / PI) * H - 0.5);
+      if (star) { const m1 = 1 - zz; d[o] *= 1 - 0.45 * m1; d[o + 1] *= 1 - 0.58 * m1; d[o + 2] *= 1 - 0.72 * m1; continue; }
       const s = 1 - shadeAmt + shadeAmt * (0.18 + 0.95 * Math.max(0, -xx * 0.45 + yy * 0.42 + zz * 0.79));
       d[o] *= s; d[o + 1] *= s; d[o + 2] *= s;
     }
@@ -2597,6 +3174,44 @@ function renderCpuGlobe(fast) {
   const ae = style !== 'pergamino' ? atmEff() : null;
   if (ae && ae.dens > 0.01) { const c3 = ae.col.map(v => Math.round(v * 255)).join(','), sc = CW / 2048; ctx.save(); ctx.beginPath(); ctx.arc(P.cx, P.cy, P.rg, 0, TAU); ctx.shadowColor = `rgba(${c3},0.95)`; ctx.shadowBlur = (10 + 40 * ae.dens) * sc * 1.45; ctx.lineWidth = (2 + 5 * ae.dens) * sc; ctx.strokeStyle = `rgba(${c3},${0.3 + 0.45 * ae.dens})`; ctx.stroke(); ctx.restore(); }
   if (!fast) drawOverlays(P, viewOpts(), {});
+}
+/* Mapa 2D de un agujero negro: no tiene superficie que cartografiar, así que se dibuja un esquema visto desde arriba. */
+function renderBHMap(square) {
+  const style = wcfg.style, base = wcfg.W >= 2048 ? 3200 : 2048, CW = square ? Math.round(base * 0.62) : base, CH = square ? CW : base / 2;
+  if (cv.width !== CW || cv.height !== CH) { cv.width = CW; cv.height = CH; }
+  ctx = cv.getContext('2d');
+  const img = ctx.createImageData(CW, CH); paintBackground(img.data, CW, CH, style); ctx.putImageData(img, 0, 0);
+  const g = bhGeom(), p = g.p, perg = style === 'pergamino', s = CW / 2048 * (square ? 1.45 : 1);
+  const cx = square ? CW / 2 : CW * 0.4, cy = square ? CH * 0.45 : CH / 2, k = Math.min(CH * (square ? 0.3 : 0.42), CW * 0.36) / Math.max(g.dOut, g.isco * 1.5, 3);
+  const km = v => bigTxt(v) + ' km', dc = hex2rgb(st.bh.color);
+  const C = perg ? { isco: 'rgba(120,60,20,.85)', ph: 'rgba(160,70,20,.95)', ergo: 'rgba(40,60,110,.85)', hor: INK, ink: '#3a2614', soft: '#6a5236' }
+    : { isco: 'rgba(255,210,122,.9)', ph: 'rgba(255,154,82,.95)', ergo: 'rgba(127,178,255,.9)', hor: 'rgba(255,255,255,.6)', ink: '#ffffff', soft: 'rgba(220,236,245,.8)' };
+  ctx.save();
+  if (st.bh.disk >= 0.01) {
+    const n = 64, rd = ringData(n), gr = ctx.createRadialGradient(cx, cy, g.isco * k, cx, cy, g.dOut * k);
+    for (let i = 0; i < n; i++) { const a = rd[i * 4 + 3] / 255; gr.addColorStop(i / (n - 1), perg ? `rgba(130,80,36,${(a * 0.6).toFixed(3)})` : `rgba(${rd[i * 4]},${rd[i * 4 + 1]},${rd[i * 4 + 2]},${a.toFixed(3)})`); }
+    ctx.beginPath(); ctx.arc(cx, cy, g.dOut * k, 0, TAU); ctx.arc(cx, cy, g.isco * k, 0, TAU, true); ctx.fillStyle = gr; ctx.fill();
+  }
+  const circ = (r, col, w, dash) => { ctx.beginPath(); ctx.arc(cx, cy, r * k, 0, TAU); ctx.setLineDash(dash ? dash.map(v => v * s) : []); ctx.strokeStyle = col; ctx.lineWidth = w * s; ctx.stroke(); };
+  circ(g.isco, C.isco, 1.6, [3, 5]); circ(g.ph, C.ph, 2.2); circ(g.ergo, C.ergo, 1.6, [9, 5]);
+  if (st.bh.show) { ctx.beginPath(); ctx.arc(cx, cy, k, 0, TAU); ctx.fillStyle = '#000'; ctx.fill(); circ(1, C.hor, 1.6); }
+  else circ(1, C.hor, 1.4, [2, 6]);
+  ctx.setLineDash([]);
+  const rows = [];
+  if (st.bh.disk >= 0.01) rows.push([perg ? 'rgba(130,80,36,.9)' : `rgb(${dc.map(Math.round).join(',')})`, null, 'Disco de acreción', 'desde ' + km(p.isco * p.Mg)]);
+  rows.push([C.isco, [3, 5], 'Órbita estable más interna', km(p.isco * p.Mg)], [C.ph, null, 'Esfera de fotones (la luz da vueltas)', km(p.ph * p.Mg)], [C.ergo, [9, 5], 'Ergosfera (todo gira a la fuerza)', km(2 * p.Mg)], [C.hor, st.bh.show ? null : [2, 6], st.bh.show ? 'Horizonte de sucesos' : 'Horizonte (oculto)', km(p.R)]);
+  const fs = Math.round(36 * s), lh = fs * 2.4, x0 = square ? CW * 0.06 : CW * 0.64, y0 = square ? CH * 0.8 - (rows.length - 1) * lh * 0.5 : cy - (rows.length - 1) * lh / 2;
+  ctx.textBaseline = 'middle';
+  rows.forEach(([col, dash, name, val], i) => {
+    const y = y0 + i * lh * (square ? 0.5 : 1), lw = 60 * s;
+    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + lw, y); ctx.setLineDash(dash ? dash.map(v => v * s) : []); ctx.strokeStyle = col; ctx.lineWidth = (i === 0 && st.bh.disk >= 0.01 ? 8 : 2.4) * s; ctx.stroke(); ctx.setLineDash([]);
+    ctx.font = `600 ${fs}px "Barlow Condensed", "Arial Narrow", sans-serif`; ctx.fillStyle = C.ink; ctx.fillText(name, x0 + lw + 12 * s, y - (square ? 0 : fs * 0.45));
+    if (!square) { ctx.font = `${Math.round(fs * 0.85)}px "Barlow Condensed", "Arial Narrow", sans-serif`; ctx.fillStyle = C.soft; ctx.fillText(val, x0 + lw + 12 * s, y + fs * 0.6); }
+  });
+  ctx.font = `italic ${Math.round(fs * 0.9)}px "Barlow Condensed", "Arial Narrow", sans-serif`; ctx.fillStyle = C.soft; ctx.textAlign = 'center';
+  ctx.fillText('Un agujero negro no tiene superficie que cartografiar: esto es un esquema visto desde arriba.', CW / 2, CH - fs * 1.2);
+  ctx.restore();
+  if (st.title) drawTitle({ kind: square ? 'globo' : 'rect', CW, CH }, s);
 }
 const O1 = [0, 0], O2 = [0, 0];
 function strokeSegs(P, arr, stride, mask) {
@@ -2628,7 +3243,7 @@ function drawOverlays(P, v, opt) {
     for (let la = -60; la <= 60; la += 30) { let pen = false; for (let lo = -180; lo <= 180; lo += 2) { if (!P.fwd(lo * PI / 180, la * PI / 180, O1)) { pen = false; continue; } pen ? ctx.lineTo(O1[0], O1[1]) : ctx.moveTo(O1[0], O1[1]); pen = true; } }
     ctx.stroke();
   }
-  const lava = wcfg.waterFx === 'lava', gas = gasW(), cOn = cloudsOn() && !gas, cTot = cOn && world.cloudTotal, mask = cOn && !cTot ? (lo, la) => cloudAt(lo, la) > 0.5 : null;
+  const lava = wcfg.waterFx === 'lava', gas = gasW() || starW(), cOn = cloudsOn() && !gas, cTot = cOn && world.cloudTotal, mask = cOn && !cTot ? (lo, la) => cloudAt(lo, la) > 0.5 : null;
   if (world.coast.length && !cTot) {
     ctx.strokeStyle = gas ? (style === 'pergamino' ? 'rgba(52,34,18,.55)' : 'rgba(60,36,16,.38)') : style === 'pergamino' ? 'rgba(52,34,18,.92)' : style === 'atlas' ? 'rgba(48,30,12,.9)' : lava ? 'rgba(255,190,90,.55)' : 'rgba(18,40,58,.35)';
     ctx.lineWidth = (gas ? 1.1 : style === 'pergamino' ? 1.7 : style === 'atlas' ? 1.3 : 0.9) * s;
@@ -2764,7 +3379,8 @@ const KIND = {
   crater: { p: 8, sz: 0.0092 },
   ciudad: { p: 9, sz: 0.0086 },
   banda: { p: 1.5, sz: 0.0108, up: true, sp: 0.16, it: true },
-  tormenta: { p: 2.6, sz: 0.0098, it: true }
+  tormenta: { p: 2.6, sz: 0.0098, it: true },
+  mancha: { p: 2.6, sz: 0.0098, it: true }
 };
 function fontFor(style, kind, px) {
   const it = KIND[kind].it ? 'italic ' : '';
@@ -2842,7 +3458,10 @@ function drawLabels(P, v, fast, reserved) {
 }
 function drawTitle(P, s) {
   const style = wcfg.style, R = Math.sqrt(wcfg.area / (4 * PI));
-  const name = world.worldName.toLocaleUpperCase('es'), sub = `${wcfg.gas ? (isGas() ? gasClass() : 'Gigante gaseoso') : bodyClass(R, wcfg.moon)} · radio ${NF.format(Math.round(R))} km`;
+  const name = world.worldName.toLocaleUpperCase('es');
+  let sub = `${wcfg.gas ? (isGas() ? gasClass() : 'Gigante gaseoso') : bodyClass(R, wcfg.moon)} · radio ${NF.format(Math.round(R))} km`;
+  if (wcfg.star) { const p = starPhys(); sub = `${isStar() ? starClass(p) + ' · ' + specFull(p) : 'Estrella'} · radio ${bigTxt(R)} km`; }
+  if (wcfg.bh) sub = isBH() ? `${bhClass()} · ${sunMassTxt(bhPhys().M)} · horizonte de ${bigTxt(R)} km` : 'Agujero negro';
   const big = Math.round(P.CW * (P.kind === 'globo' ? 0.05 : 0.026)), small = Math.round(big * 0.46);
   const x = P.kind === 'oval' ? P.CW * 0.018 : P.CW * 0.022, y = P.kind === 'oval' ? P.CH * 0.07 : P.CH * 0.06;
   ctx.save(); ctx.textBaseline = 'alphabetic';
@@ -2897,6 +3516,8 @@ function drawCompass(P, s) {
   return [x - r * 1.3, 0, P.CW, y + r * 1.3];
 }
 function legendItems() {
+  if (starW()) return ((world.starInfo && world.starInfo.legend) || []).map(([c, n]) => [c, n, '']).concat(st.mega.type !== 'ninguna' && st.proj === '3d' ? [[st.mega.color, MEGAS.find(m => m[0] === st.mega.type)[1], '']] : []);
+  if (bhW()) return (st.bh.disk >= 0.01 ? [[st.bh.color, 'Disco de acreción', '']] : []).concat(st.bh.jets ? [['#9fc4ff', 'Chorros de materia', '']] : []).concat([['#000000', st.bh.show ? 'Horizonte de sucesos' : 'Horizonte (oculto)', '']]);
   if (gasW()) return ((world.gasInfo && world.gasInfo.legend) || []).map(([c, n]) => [c, n, '']).concat(st.rings.a >= 0.01 && st.proj === '3d' ? [[st.rings.color, 'Anillos', '']] : []);
   if (cloudsOn() && world.cloudTotal) return [[rgbHex(cloudRGB()), 'Nubes', 'todo']];
   if (wcfg.style === 'atlas' && world.nations.length) return world.nations.slice(0, 10).map((n, i) => [`rgb(${NATC[i % NATC.length]})`, n.name, '']);
@@ -3014,15 +3635,32 @@ const G3 = (() => {
     'void main(){float r=vR;vec3 c;float em=0.0;if(r>0.965){c=uCr;}else if(r>uF){float t=(r-uF)/max(0.001,0.965-uF);c=mix(uMd,uMt,t);em=uGlow*(1.0-t)*0.35;}else if(r>uF*uI){c=uCo;em=uGlow*0.9;}else{c=uIn;em=uGlow*0.6;}' +
     'float e1=(1.0-smoothstep(0.0,0.006,abs(r-uF)))*step(0.001,uF);float e2=1.0-smoothstep(0.0,0.006,abs(r-0.965));float e3=(uI>0.001&&uI<0.999)?(1.0-smoothstep(0.0,0.006,abs(r-uF*uI)))*step(0.001,uF):0.0;' +
     'float d=max(dot(normalize(vN),normalize(uL)),0.0);vec3 col=c*(0.55+0.45*d)+c*em;col*=1.0-0.35*max(max(e1,e2),e3);gl_FragColor=vec4(col,1.0);}';
-  const FS = 'precision mediump float;uniform sampler2D uTex;uniform sampler2D uWat;uniform vec3 uL;uniform vec3 uCam;uniform float uAmb;uniform float uDif;uniform float uSpec;uniform vec3 uAtm;uniform float uAtmA;uniform float uLava;uniform float uHaze;uniform float uCut;uniform sampler2D uRT;uniform vec3 uLm;uniform float uRIn;uniform float uROut;uniform float uRA;varying vec3 vN;varying vec3 vP;varying vec2 vT;varying vec3 vMP;' +
-    'void main(){if(uCut>0.5&&vMP.x>0.0&&vMP.z>0.0)discard;vec3 N=normalize(vN);vec3 V=normalize(uCam-vP);vec3 L=normalize(uL);vec3 c=texture2D(uTex,vT).rgb;float w=texture2D(uWat,vT).r;float d=max(dot(N,L),0.0);vec3 col=c*(uAmb+uDif*d);vec3 H=normalize(L+V);col+=uSpec*w*pow(max(dot(N,H),0.0),60.0)*step(0.0,dot(N,L));col+=uLava*w*c*0.55;' +
+  /* uEm = 1: superficie de una estrella, que brilla sola y se oscurece hacia el borde (más en azul que en rojo). */
+  const FS = 'precision mediump float;uniform sampler2D uTex;uniform sampler2D uWat;uniform vec3 uL;uniform vec3 uCam;uniform float uAmb;uniform float uDif;uniform float uSpec;uniform vec3 uAtm;uniform float uAtmA;uniform float uLava;uniform float uHaze;uniform float uCut;uniform float uEm;uniform sampler2D uRT;uniform vec3 uLm;uniform float uRIn;uniform float uROut;uniform float uRA;varying vec3 vN;varying vec3 vP;varying vec2 vT;varying vec3 vMP;' +
+    'void main(){if(uCut>0.5&&vMP.x>0.0&&vMP.z>0.0)discard;vec3 N=normalize(vN);vec3 V=normalize(uCam-vP);vec3 L=normalize(uL);vec3 c=texture2D(uTex,vT).rgb;' +
+    'if(uEm>0.5){float m1=1.0-max(dot(N,V),0.0);vec3 col=c*(vec3(1.0)-vec3(0.45,0.58,0.72)*m1)*1.06;gl_FragColor=vec4(col,1.0);return;}' +
+    'float w=texture2D(uWat,vT).r;float d=max(dot(N,L),0.0);vec3 col=c*(uAmb+uDif*d);vec3 H=normalize(L+V);col+=uSpec*w*pow(max(dot(N,H),0.0),60.0)*step(0.0,dot(N,L));col+=uLava*w*c*0.55;' +
     'if(uRA>0.0&&abs(uLm.y)>0.001){float s=-vMP.y/uLm.y;if(s>0.0){vec3 Q=vMP+s*uLm;float rq=length(Q.xz);if(rq>uRIn&&rq<uROut){float ra=texture2D(uRT,vec2((rq-uRIn)/(uROut-uRIn),0.5)).a*uRA;col*=1.0-0.75*ra*step(0.0,dot(N,L));}}}' +
     'col=mix(col,uAtm*(0.3+0.7*d),uHaze);float rim=pow(1.0-max(dot(N,V),0.0),2.5);col=mix(col,uAtm,rim*uAtmA);gl_FragColor=vec4(col,1.0);}';
-  const FSA = 'precision mediump float;uniform vec3 uCam;uniform vec3 uAtm;uniform float uAtmA;uniform vec3 uL;varying vec3 vN;varying vec3 vP;varying vec2 vT;' +
-    'void main(){vec3 N=normalize(vN);vec3 V=normalize(uCam-vP);float k=clamp(-dot(N,V)*1.7,0.0,1.0);float lit=0.3+0.7*max(dot(normalize(vP),normalize(uL)),0.0);float A=min(pow(k,1.3)*uAtmA*1.5,1.0);gl_FragColor=vec4(uAtm*lit*A,A);}';
-  const FSR = 'precision mediump float;uniform sampler2D uRT;uniform vec3 uL;uniform vec3 uLm;uniform float uRA;uniform float uPR;uniform float uAmb;varying vec3 vN;varying vec3 vP;varying vec2 vT;varying vec3 vMP;' +
-    'void main(){vec4 rc=texture2D(uRT,vec2(vT.x,0.5));float t=dot(vMP,uLm);float sh=1.0;if(t<0.0){vec3 pp=vMP-t*uLm;sh=smoothstep(uPR*0.97,uPR*1.03,length(pp));}float lit=0.55+0.45*abs(dot(normalize(vN),normalize(uL)));vec3 col=rc.rgb*(uAmb+(1.0-uAmb)*lit*sh);float ra=rc.a*uRA;gl_FragColor=vec4(col*ra,ra);}';
+  const FSA = 'precision mediump float;uniform vec3 uCam;uniform vec3 uAtm;uniform float uAtmA;uniform vec3 uL;uniform float uEm;varying vec3 vN;varying vec3 vP;varying vec2 vT;' +
+    'void main(){vec3 N=normalize(vN);vec3 V=normalize(uCam-vP);float k=clamp(-dot(N,V)*1.7,0.0,1.0);float lit=mix(0.3+0.7*max(dot(normalize(vP),normalize(uL)),0.0),1.0,uEm);float A=min(pow(k,mix(1.3,2.2,uEm))*uAtmA*1.5,1.0);gl_FragColor=vec4(uAtm*lit*A,A);}';
+  /* Anillos. Con uEmis = 1 es el disco de un agujero negro: brilla solo, tiene brazos en espiral y el lado que
+     se acerca a la cámara se ve más brillante (efecto Doppler relativista, ~δ³). */
+  const FSR = 'precision mediump float;uniform sampler2D uRT;uniform vec3 uL;uniform vec3 uLm;uniform float uRA;uniform float uPR;uniform float uAmb;uniform float uEmis;uniform float uBeam;uniform vec3 uCM;uniform float uRIn;varying vec3 vN;varying vec3 vP;varying vec2 vT;varying vec3 vMP;' +
+    'void main(){vec4 rc=texture2D(uRT,vec2(vT.x,0.5));float ra=rc.a*uRA;vec3 col;' +
+    'if(uEmis>0.5){float r=max(length(vMP.xz),0.001);vec3 vd=vec3(-vMP.z,0.0,vMP.x)/r;float b=uBeam*sqrt(uRIn/r);float dop=clamp(1.0+b*dot(vd,uCM),0.25,2.0);float sp=0.82+0.18*sin(vT.y*43.98+log(r)*9.0);col=rc.rgb*dop*dop*dop*sp;ra*=clamp(dop,0.6,1.3);}' +
+    'else{float t=dot(vMP,uLm);float sh=1.0;if(t<0.0){vec3 pp=vMP-t*uLm;sh=smoothstep(uPR*0.97,uPR*1.03,length(pp));}float lit=0.55+0.45*abs(dot(normalize(vN),normalize(uL)));col=rc.rgb*(uAmb+(1.0-uAmb)*lit*sh);}' +
+    'gl_FragColor=vec4(col*ra,ra);}';
+  /* Megaestructuras (paneles de Dyson): la estrella está en el centro. Si la cámara ve la cara iluminada, el panel brilla;
+     si ve la cara de atrás, se ve oscuro (como un panel que pasa por delante de la estrella). */
+  const FSM = 'precision mediump float;uniform sampler2D uMT;uniform vec3 uCam;uniform vec3 uSun;varying vec3 vN;varying vec3 vP;varying vec2 vT;varying vec3 vMP;' +
+    'void main(){vec4 t=texture2D(uMT,vT);if(t.a<0.5)discard;vec3 N=normalize(vN);vec3 S=-normalize(vP);vec3 V=normalize(uCam-vP);float sd=dot(N,S),vd=dot(N,V);float lit=sd*vd>0.0?0.4+0.6*abs(sd):0.14;gl_FragColor=vec4(t.rgb*lit+uSun*0.06*step(0.0,sd*vd),1.0);}';
+  /* Chorros de un agujero negro: brillo aditivo que se desvanece hacia la punta y en los bordes. */
+  const FSJ = 'precision mediump float;uniform vec3 uCol;uniform vec3 uCam;uniform float uA;varying vec3 vN;varying vec3 vP;varying vec2 vT;varying vec3 vMP;' +
+    'void main(){vec3 N=normalize(vN);vec3 V=normalize(uCam-vP);float e=pow(abs(dot(N,V)),1.6);float f=1.0-vT.y;float a=uA*e*f*f*smoothstep(0.0,0.06,vT.y);gl_FragColor=vec4(uCol*a,a);}';
   const cvs = $('g3gl');
+  let pM, pJ, LM, LJ, tM;
+  const EX = {};
   let gl = null, ok = false, pP, pA, pK, pR, LP, LA, LK, LR, rvbo, rnbo, rtbo, ribo, rIdx = 0, tR, vbo, nbo, tbo, ibo, nIdx = 0, avbo, anbo, atbo, aibo, aIdx = 0, kvbo, krbo, knbo, kN = 0, tC, tW, aniso = null, maxTex = 2048;
   function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
   function prog(fs, vs) { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs || VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; }
@@ -3032,15 +3670,19 @@ const G3 = (() => {
       const opts = { antialias: true, preserveDrawingBuffer: true, premultipliedAlpha: true, alpha: true };
       gl = cvs.getContext('webgl', opts) || cvs.getContext('experimental-webgl', opts);
       if (!gl) return false;
-      pP = prog(FS); pA = prog(FSA); pK = prog(FSK, VSK); pR = prog(FSR);
-      LP = locs(pP, ['aP', 'aN', 'aT', 'uMVP', 'uM', 'uR', 'uS', 'uTex', 'uWat', 'uL', 'uCam', 'uAmb', 'uDif', 'uSpec', 'uAtm', 'uAtmA', 'uLava', 'uHaze', 'uCut', 'uRT', 'uLm', 'uRIn', 'uROut', 'uRA']);
-      LR = locs(pR, ['aP', 'aN', 'aT', 'uMVP', 'uM', 'uR', 'uS', 'uRT', 'uL', 'uLm', 'uRA', 'uPR', 'uAmb']);
+      pP = prog(FS); pA = prog(FSA); pK = prog(FSK, VSK); pR = prog(FSR); pM = prog(FSM); pJ = prog(FSJ);
+      LP = locs(pP, ['aP', 'aN', 'aT', 'uMVP', 'uM', 'uR', 'uS', 'uTex', 'uWat', 'uL', 'uCam', 'uAmb', 'uDif', 'uSpec', 'uAtm', 'uAtmA', 'uLava', 'uHaze', 'uCut', 'uEm', 'uRT', 'uLm', 'uRIn', 'uROut', 'uRA']);
+      LR = locs(pR, ['aP', 'aN', 'aT', 'uMVP', 'uM', 'uR', 'uS', 'uRT', 'uL', 'uLm', 'uRA', 'uPR', 'uAmb', 'uEmis', 'uBeam', 'uCM', 'uRIn']);
+      LM = locs(pM, ['aP', 'aN', 'aT', 'uMVP', 'uM', 'uR', 'uS', 'uMT', 'uCam', 'uSun']);
+      LJ = locs(pJ, ['aP', 'aN', 'aT', 'uMVP', 'uM', 'uR', 'uS', 'uCol', 'uCam', 'uA']);
+      for (const k in EX) delete EX[k];
+      tM = gl.createTexture();
       rvbo = gl.createBuffer(); rnbo = gl.createBuffer(); rtbo = gl.createBuffer(); ribo = gl.createBuffer(); tR = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, tR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       LK = locs(pK, ['aP', 'aR', 'aN', 'uMVP', 'uR', 'uF', 'uI', 'uCr', 'uMt', 'uMd', 'uCo', 'uIn', 'uGlow', 'uL']);
-      LA = locs(pA, ['aP', 'aN', 'aT', 'uMVP', 'uM', 'uR', 'uS', 'uCam', 'uAtm', 'uAtmA', 'uL']);
+      LA = locs(pA, ['aP', 'aN', 'aT', 'uMVP', 'uM', 'uR', 'uS', 'uCam', 'uAtm', 'uAtmA', 'uL', 'uEm']);
       vbo = gl.createBuffer(); nbo = gl.createBuffer(); tbo = gl.createBuffer(); ibo = gl.createBuffer();
       avbo = gl.createBuffer(); anbo = gl.createBuffer(); atbo = gl.createBuffer(); aibo = gl.createBuffer();
       kvbo = gl.createBuffer(); krbo = gl.createBuffer(); knbo = gl.createBuffer();
@@ -3052,7 +3694,7 @@ const G3 = (() => {
     return ok;
   }
   cvs.addEventListener('webglcontextlost', e => { e.preventDefault(); ok = false; }, false);
-  cvs.addEventListener('webglcontextrestored', () => { if (init()) { meshDirty = true; bakeDirty = true; ringDirty = true; if (active3) show3D(); } }, false);
+  cvs.addEventListener('webglcontextrestored', () => { if (init()) { meshDirty = true; bakeDirty = true; ringDirty = true; megaDirty = true; jetsDirty = true; if (active3) show3D(); } }, false);
   function setMesh(m) {
     gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, m.pos, gl.STATIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, nbo); gl.bufferData(gl.ARRAY_BUFFER, m.nor, gl.STATIC_DRAW);
@@ -3080,6 +3722,30 @@ const G3 = (() => {
     gl.bindTexture(gl.TEXTURE_2D, tR); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, data); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
   }
+  /* Mallas extra (megaestructura, chorros): se guardan por nombre; null las quita. */
+  function setExtra(name, m) {
+    if (!m) { if (EX[name]) EX[name].n = 0; return; }
+    const e = EX[name] || (EX[name] = { v: gl.createBuffer(), nb: gl.createBuffer(), t: gl.createBuffer(), i: gl.createBuffer(), n: 0 });
+    gl.bindBuffer(gl.ARRAY_BUFFER, e.v); gl.bufferData(gl.ARRAY_BUFFER, m.pos, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, e.nb); gl.bufferData(gl.ARRAY_BUFFER, m.nor, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, e.t); gl.bufferData(gl.ARRAY_BUFFER, m.uv, gl.STATIC_DRAW);
+    const i16 = Uint16Array.from(m.idx); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e.i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, i16, gl.STATIC_DRAW); e.n = i16.length;
+  }
+  function setMegaTex(data, w, h) {
+    gl.bindTexture(gl.TEXTURE_2D, tM); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  }
+  function drawExtra(e, L, m) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, e.v); gl.enableVertexAttribArray(L.aP); gl.vertexAttribPointer(L.aP, 3, gl.FLOAT, false, 0, 0);
+    if (L.aN >= 0) { gl.bindBuffer(gl.ARRAY_BUFFER, e.nb); gl.enableVertexAttribArray(L.aN); gl.vertexAttribPointer(L.aN, 3, gl.FLOAT, false, 0, 0); }
+    if (L.aT >= 0) { gl.bindBuffer(gl.ARRAY_BUFFER, e.t); gl.enableVertexAttribArray(L.aT); gl.vertexAttribPointer(L.aT, 2, gl.FLOAT, false, 0, 0); }
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e.i);
+    gl.uniformMatrix4fv(L.uMVP, false, m.MVP); gl.uniformMatrix4fv(L.uM, false, m.M); gl.uniformMatrix3fv(L.uR, false, m.R3); gl.uniform1f(L.uS, 1);
+    gl.drawElements(gl.TRIANGLES, e.n, gl.UNSIGNED_SHORT, 0);
+    for (const k of ['aP', 'aN', 'aT']) if (L[k] >= 0) gl.disableVertexAttribArray(L[k]);
+  }
   function setTexture(canvas, wm, ew, eh) {
     gl.bindTexture(gl.TEXTURE_2D, tC); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas); gl.generateMipmap(gl.TEXTURE_2D);
@@ -3104,7 +3770,7 @@ const G3 = (() => {
     if (!nIdx) return;
     gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.disable(gl.BLEND);
     gl.useProgram(pP); bindAttrs(LP);
-    gl.uniformMatrix4fv(LP.uMVP, false, m.MVP); gl.uniformMatrix4fv(LP.uM, false, m.M); gl.uniformMatrix3fv(LP.uR, false, m.R3); gl.uniform1f(LP.uS, 1);
+    gl.uniformMatrix4fv(LP.uMVP, false, m.MVP); gl.uniformMatrix4fv(LP.uM, false, m.M); gl.uniformMatrix3fv(LP.uR, false, m.R3); gl.uniform1f(LP.uS, 1); gl.uniform1f(LP.uEm, look.em ? 1 : 0);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tC); gl.uniform1i(LP.uTex, 0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tW); gl.uniform1i(LP.uWat, 1);
     gl.uniform3fv(LP.uL, look.L); gl.uniform3fv(LP.uCam, [0, 0, m.dist]);
@@ -3114,8 +3780,11 @@ const G3 = (() => {
     const Lm = [R3[0] * Ln[0] + R3[1] * Ln[1] + R3[2] * Ln[2], R3[3] * Ln[0] + R3[4] * Ln[1] + R3[5] * Ln[2], R3[6] * Ln[0] + R3[7] * Ln[1] + R3[8] * Ln[2]];
     const ringOn = !!(rg && rIdx);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tR); gl.uniform1i(LP.uRT, 2);
-    gl.uniform3fv(LP.uLm, Lm); gl.uniform1f(LP.uRIn, ringOn ? rg.rIn : 1); gl.uniform1f(LP.uROut, ringOn ? rg.rOut : 2); gl.uniform1f(LP.uRA, ringOn ? rg.alpha : 0);
+    gl.uniform3fv(LP.uLm, Lm); gl.uniform1f(LP.uRIn, ringOn ? rg.rIn : 1); gl.uniform1f(LP.uROut, ringOn ? rg.rOut : 2); gl.uniform1f(LP.uRA, ringOn && !rg.emis ? rg.alpha : 0);
+    // Agujero negro oculto: el horizonte no se pinta, pero tapa lo que queda detrás (como su sombra).
+    if (look.hide) gl.colorMask(false, false, false, false);
     gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_SHORT, 0);
+    if (look.hide) gl.colorMask(true, true, true, true);
     for (const k of ['aP', 'aN', 'aT']) if (LP[k] >= 0) gl.disableVertexAttribArray(LP[k]);
     if (look.cut && kN) {
       const lm = look.layers;
@@ -3131,10 +3800,18 @@ const G3 = (() => {
       for (const k of ['aP', 'aR', 'aN']) if (LK[k] >= 0) gl.disableVertexAttribArray(LK[k]);
       gl.enable(gl.CULL_FACE);
     }
+    const mg = look.mega && EX.mega && EX.mega.n ? EX.mega : null;
+    if (mg) {
+      gl.useProgram(pM); gl.disable(gl.CULL_FACE);
+      gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tM); gl.uniform1i(LM.uMT, 3);
+      gl.uniform3fv(LM.uCam, [0, 0, m.dist]); gl.uniform3fv(LM.uSun, look.atm);
+      drawExtra(mg, LM, m);
+      gl.enable(gl.CULL_FACE);
+    }
     if (look.atmA > 0 && aIdx && !look.cut) {
       gl.useProgram(pA); bindAttrs(LA, true);
-      gl.uniformMatrix4fv(LA.uMVP, false, m.MVP); gl.uniformMatrix4fv(LA.uM, false, m.M); gl.uniformMatrix3fv(LA.uR, false, m.R3); gl.uniform1f(LA.uS, 1.09);
-      gl.uniform3fv(LA.uCam, [0, 0, m.dist]); gl.uniform3fv(LA.uAtm, look.atm); gl.uniform1f(LA.uAtmA, look.atmA); gl.uniform3fv(LA.uL, look.L);
+      gl.uniformMatrix4fv(LA.uMVP, false, m.MVP); gl.uniformMatrix4fv(LA.uM, false, m.M); gl.uniformMatrix3fv(LA.uR, false, m.R3); gl.uniform1f(LA.uS, look.atmS || 1.09);
+      gl.uniform3fv(LA.uCam, [0, 0, m.dist]); gl.uniform3fv(LA.uAtm, look.atm); gl.uniform1f(LA.uAtmA, look.atmA); gl.uniform3fv(LA.uL, look.L); gl.uniform1f(LA.uEm, look.em || look.atmS ? 1 : 0);
       gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ONE, gl.ONE); gl.depthMask(false); gl.cullFace(gl.FRONT);
       gl.drawElements(gl.TRIANGLES, aIdx, gl.UNSIGNED_SHORT, 0);
       gl.depthMask(true); gl.cullFace(gl.BACK); gl.disable(gl.BLEND);
@@ -3149,14 +3826,22 @@ const G3 = (() => {
       gl.uniformMatrix4fv(LR.uMVP, false, m.MVP); gl.uniformMatrix4fv(LR.uM, false, m.M); gl.uniformMatrix3fv(LR.uR, false, m.R3); gl.uniform1f(LR.uS, 1);
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tR); gl.uniform1i(LR.uRT, 2);
       gl.uniform3fv(LR.uL, look.L); gl.uniform3fv(LR.uLm, Lm); gl.uniform1f(LR.uRA, rg.alpha); gl.uniform1f(LR.uPR, rg.pr); gl.uniform1f(LR.uAmb, rg.amb);
+      gl.uniform1f(LR.uEmis, rg.emis ? 1 : 0); gl.uniform1f(LR.uBeam, rg.beam || 0); gl.uniform1f(LR.uRIn, rg.rIn); gl.uniform3fv(LR.uCM, [R3[2], R3[5], R3[8]]);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.CULL_FACE);
       gl.drawElements(gl.TRIANGLES, rIdx, gl.UNSIGNED_SHORT, 0);
       gl.depthMask(true); gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND);
       for (const k of ['aP', 'aN', 'aT']) if (LR[k] >= 0) gl.disableVertexAttribArray(LR[k]);
     }
+    const jt = look.jets && EX.jets && EX.jets.n ? EX.jets : null;
+    if (jt) {
+      gl.useProgram(pJ); gl.uniform3fv(LJ.uCol, look.jets.col); gl.uniform3fv(LJ.uCam, [0, 0, m.dist]); gl.uniform1f(LJ.uA, look.jets.a);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.disable(gl.CULL_FACE);
+      drawExtra(jt, LJ, m);
+      gl.depthMask(true); gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND);
+    }
     gl.activeTexture(gl.TEXTURE0);
   }
-  return { init, setMesh, setAtmMesh, setCut, setRing, setTexture, draw, get ok() { return ok; }, get maxTex() { return maxTex; }, canvas: cvs };
+  return { init, setMesh, setAtmMesh, setCut, setRing, setExtra, setMegaTex, setTexture, draw, get ok() { return ok; }, get maxTex() { return maxTex; }, canvas: cvs };
 })();
 G3.init();
 
@@ -3171,10 +3856,32 @@ function mats3(view) {
 }
 let mesh3 = null, meshDirty = true, raf3 = 0, spinT = 0, active3 = false, interacting = false, idleT = 0;
 const RING_IN = 1.24;
-function ringOut() { return RING_IN + 0.3 + 0.8 * st.rings.a; }
-function ringParams() { if (!wcfg || st.rings.a < 0.01) return null; return { rIn: RING_IN, rOut: ringOut(), alpha: 0.62 + 0.38 * st.rings.a, pr: 1, amb: wcfg.style === 'realista' ? 0.16 : 0.65 }; }
-function fitDist() { return st.rings.a >= 0.01 ? Math.min(12, ringOut() * 4.05) : DEF.view3.dist; }
+/* En un agujero negro los «anillos» son el disco de acreción: empieza en la órbita estable más interna (ISCO). */
+function ringIn() { return bhW() ? bhGeom().isco : RING_IN; }
+function ringOut() { return bhW() ? bhGeom().dOut : RING_IN + 0.3 + 0.8 * st.rings.a; }
+function ringParams() {
+  if (!wcfg) return null;
+  if (bhW()) return st.bh.disk < 0.01 ? null : { rIn: ringIn(), rOut: ringOut(), alpha: 0.7 + 0.3 * st.bh.disk, pr: 0.001, amb: 1, emis: true, beam: wcfg.style === 'realista' ? 0.55 : 0.25 };
+  if (starW() || st.rings.a < 0.01) return null;
+  return { rIn: RING_IN, rOut: ringOut(), alpha: 0.62 + 0.38 * st.rings.a, pr: 1, amb: wcfg.style === 'realista' ? 0.16 : 0.65 };
+}
+function maxDist() { return isBH() ? 40 : 12; }
+const MEGA_R = 1.55;
+function fitDist() {
+  if (isBH()) return Math.min(maxDist(), Math.max(4.2, (st.bh.disk >= 0.01 ? bhGeom().dOut : 2.5) * 3.3));
+  if (isStar()) return st.mega.type !== 'ninguna' ? 8.4 : DEF.view3.dist;
+  return st.rings.a >= 0.01 ? Math.min(12, ringOut() * 4.05) : DEF.view3.dist;
+}
 function ringData(n) {
+  if (bhW()) {
+    const base = hex2rgb(st.bh.color), out = new Uint8Array(n * 4), nz = makeNoise3(makeRng(wcfg.seed + '#disco')), hot = mixc(base, [255, 255, 255], 0.8);
+    for (let i = 0; i < n; i++) {
+      const u = (i + 0.5) / n, h = Math.pow(1 - u, 2.2), c = mixc(base, hot, h), b = (0.35 + 0.65 * Math.pow(1 - u, 1.3)) * (0.9 + 0.14 * nz(u * 60, 1.3, 0.2) + 0.06 * nz(u * 300, 4.1, 2.2));
+      const a = smooth(0, 0.035, u) * Math.pow(1 - u, 0.8) * (0.55 + 0.45 * st.bh.disk) * (0.85 + 0.2 * nz(u * 40, 9.1, 3.3));
+      out[i * 4] = clamp(c[0] * b * 1.1, 0, 255); out[i * 4 + 1] = clamp(c[1] * b * 1.1, 0, 255); out[i * 4 + 2] = clamp(c[2] * b * 1.1, 0, 255); out[i * 4 + 3] = clamp(a, 0, 1) * 255;
+    }
+    return out;
+  }
   const rr = makeRng((wcfg ? wcfg.seed : st.seed) + '#anillos'), base = hex2rgb(st.rings.color), out = new Uint8Array(n * 4), nz = makeNoise3(rr);
   const groups = [], nb = 3 + Math.floor(rr() * 3); let pos = 0;
   for (let k = 0; k < nb; k++) { const w = 0.15 + rr() * 0.3; groups.push([pos, pos + w, 0.5 + rr() * 0.5]); pos += w + (rr() < 0.5 ? 0.012 : rr() * 0.07); }
@@ -3192,7 +3899,7 @@ function ringData(n) {
   return out;
 }
 function buildRing(NS) {
-  const ri = RING_IN, ro = ringOut(), nv = (NS + 1) * 2, pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), idx = new Uint16Array(NS * 6);
+  const ri = ringIn(), ro = ringOut(), nv = (NS + 1) * 2, pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), idx = new Uint16Array(NS * 6);
   for (let i = 0; i <= NS; i++) {
     const an = i / NS * TAU, c = Math.cos(an), s = Math.sin(an);
     for (let k = 0; k < 2; k++) { const v = i * 2 + k, r = k ? ro : ri; pos[v * 3] = c * r; pos[v * 3 + 2] = s * r; nor[v * 3 + 1] = 1; uv[v * 2] = k; uv[v * 2 + 1] = i / NS; }
@@ -3200,8 +3907,70 @@ function buildRing(NS) {
   for (let i = 0; i < NS; i++) { const p = i * 2; idx.set([p, p + 1, p + 3, p, p + 3, p + 2], i * 6); }
   return { pos, nor, uv, idx, nv };
 }
-let ringDirty = true;
+let ringDirty = true, megaDirty = true, jetsDirty = true;
+/* ---------- Megaestructuras de Dyson y chorros ----------
+   Se dibujan mucho más cerca de la estrella de lo real (iría a ~1 UA, cientos de veces su radio) para que se vean. */
+function megaTexData() {
+  const t = st.mega.type, col = hex2rgb(st.mega.color), rr = makeRng((wcfg ? wcfg.seed : st.seed) + '#dyson-tex'), frame = mixc(col, [30, 30, 36], 0.55);
+  let w, h, cell = 8;
+  if (t === 'esfera') { w = 512; h = 256; } else if (t === 'anillo') { w = 16; h = 512; cell = 8; } else { w = 16; h = 16; cell = 16; }
+  const out = new Uint8Array(w * h * 4), cw = cell, chh = t === 'anillo' ? 16 : cell, open = {};
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const cx = Math.floor(x / cw), cy = Math.floor(y / chh), key = cx + ',' + cy;
+    if (!(key in open)) open[key] = t === 'esfera' ? rr() > st.mega.cov : false;
+    const ex = x % cw, ey = y % chh, edge = ex === 0 || ey === 0 || (t === 'enjambre' && (ex === cw - 1 || ey === chh - 1)), o = (y * w + x) * 4;
+    const v = 0.85 + 0.25 * hash(cx * 7919 + cy * 104729 + 17), c = edge ? frame : col.map(q => q * v);
+    out[o] = clamp(c[0], 0, 255); out[o + 1] = clamp(c[1], 0, 255); out[o + 2] = clamp(c[2], 0, 255); out[o + 3] = open[key] && !edge ? 0 : 255;
+  }
+  return { data: out, w, h };
+}
+function buildMega() {
+  const t = st.mega.type, cov = st.mega.cov, P = [], Nn = [], U = [], I = [];
+  if (t === 'esfera') {
+    const NX = 96, NY = 48;
+    for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) { const la = PI / 2 - j / NY * PI, lo = -PI + i / NX * TAU, c = Math.cos(la); const x = c * Math.sin(lo), y = Math.sin(la), z = c * Math.cos(lo); P.push(x * MEGA_R, y * MEGA_R, z * MEGA_R); Nn.push(x, y, z); U.push(i / NX, j / NY); }
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const a = j * (NX + 1) + i, b = a + 1, d = a + NX + 1, c = d + 1; I.push(a, d, c, a, c, b); }
+  } else if (t === 'anillo') {
+    const NS = 256, hh = 0.04 + 0.32 * cov;
+    for (let i = 0; i <= NS; i++) { const an = i / NS * TAU, c = Math.cos(an), s = Math.sin(an); for (let k = 0; k < 2; k++) { P.push(c * MEGA_R * 1.05, (k ? 1 : -1) * hh / 2, s * MEGA_R * 1.05); Nn.push(c, 0, s); U.push(k, i / NS); } }
+    for (let i = 0; i < NS; i++) { const q = i * 2; I.push(q, q + 1, q + 3, q, q + 3, q + 2); }
+  } else if (t === 'enjambre') {
+    const rr = makeRng((wcfg ? wcfg.seed : st.seed) + '#dyson'), n = Math.round(400 + 4200 * cov), planes = [];
+    for (let k = 0; k < 9; k++) planes.push([(rr() - 0.5) * 1.6, rr() * TAU]);
+    for (let q = 0; q < n; q++) {
+      const pl = planes[q % planes.length], inc = pl[0] + (rr() - 0.5) * 0.12, node = pl[1], an = rr() * TAU, r = MEGA_R * (0.92 + 0.3 * rr()), sz = 0.016 + 0.02 * rr();
+      let x = Math.cos(an) * r, y = 0, z = Math.sin(an) * r;
+      const y2 = y * Math.cos(inc) - z * Math.sin(inc), z2 = y * Math.sin(inc) + z * Math.cos(inc); y = y2; z = z2;
+      const x3 = x * Math.cos(node) + z * Math.sin(node), z3 = -x * Math.sin(node) + z * Math.cos(node); x = x3; z = z3;
+      const L = Math.hypot(x, y, z), nx = x / L, ny = y / L, nz = z / L;
+      let ux = -nz, uy = 0, uz = nx; const ul = Math.hypot(ux, uy, uz) || 1; ux /= ul; uz /= ul;
+      const vx = ny * uz - nz * uy, vy = nz * ux - nx * uz, vz = nx * uy - ny * ux, b = P.length / 3;
+      for (const [a1, a2] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { P.push(x + (ux * a1 + vx * a2) * sz, y + (uy * a1 + vy * a2) * sz, z + (uz * a1 + vz * a2) * sz); Nn.push(nx, ny, nz); U.push((a1 + 1) / 2, (a2 + 1) / 2); }
+      I.push(b, b + 1, b + 2, b, b + 2, b + 3);
+    }
+  } else return null;
+  return { pos: new Float32Array(P), nor: new Float32Array(Nn), uv: new Float32Array(U), idx: new Uint16Array(I), nv: P.length / 3 };
+}
+function buildJets() {
+  const L = bhGeom().dOut * 1.3 + 4, NS = 24, NL = 24, P = [], Nn = [], U = [], I = [];
+  for (const sg of [1, -1]) {
+    const b = P.length / 3;
+    for (let j = 0; j <= NL; j++) { const t = j / NL, r = 0.12 + 0.55 * t, y = sg * (0.6 + t * L); for (let i = 0; i <= NS; i++) { const an = i / NS * TAU, c = Math.cos(an), s = Math.sin(an); P.push(c * r, y, s * r); Nn.push(c, -0.3 * sg, s); U.push(i / NS, t); } }
+    for (let j = 0; j < NL; j++) for (let i = 0; i < NS; i++) { const a = b + j * (NS + 1) + i, c = a + NS + 1; I.push(a, c, a + 1, a + 1, c, c + 1); }
+  }
+  return { pos: new Float32Array(P), nor: new Float32Array(Nn), uv: new Float32Array(U), idx: new Uint16Array(I), nv: P.length / 3 };
+}
 function look3() {
+  if (starW() || bhW()) {
+    const style = wcfg.style, real = style === 'realista', ae = atmEff(), L = [-0.55, 0.45, 0.75];
+    if (bhW()) {
+      const g = bhGeom(), show = st.bh.show;
+      return { L, amb: 0, dif: 0, spec: 0, lava: 0, atm: [1, 0.6, 0.28], atmA: show ? 0.95 : 0, atmS: Math.max(1.12, g.ph * 1.02), haze: 0, em: false, hide: !show, cut: false, layers: layerModel(), ring: ringParams(),
+        jets: st.bh.jets ? { col: real ? [0.55, 0.72, 1] : [0.8, 0.85, 1], a: 0.35 + 0.4 * st.bh.disk } : null };
+    }
+    return { L, amb: 1, dif: 0, spec: 0, lava: 0, atm: ae.col, atmA: style === 'pergamino' ? 0 : real ? 0.3 + 0.55 * st.star.act : 0.18, atmS: 1.18 + 0.3 * st.star.act, haze: 0, em: real || style === 'atlas',
+      cut: !!st.cut, layers: layerModel(), ring: null, mega: st.mega.type !== 'ninguna' };
+  }
   const style = wcfg.style, lava = wcfg.waterFx === 'lava', real = style === 'realista', ae = atmEff(), d = ae.dens, gas = gasW(), cOn = cloudsOn() && !gas;
   const atmOn = style !== 'pergamino' && d > 0.01;
   return { L: [-0.55, 0.45, 0.75], amb: real ? 0.26 : 0.8, dif: real ? 0.92 : 0.28, spec: real && !lava && !gas ? 0.45 * (1 - smooth(0.6, 1, d) * 0.8) : 0, lava: real && lava && !cloudsTotalOn() ? 1 : 0,
@@ -3287,7 +4056,9 @@ function show3D() {
   size3();
   if (!mesh3 || meshDirty) setMeshes();
   if (bakeDirty) { const ts = Math.min(G3.maxTex, wcfg.W >= 2048 ? 4096 : 2048); G3.setTexture(bakeTexture(ts, false), wmaskEff(), world.EW, world.EH); bakeDirty = false; }
-  if (ringDirty) { if (st.rings.a >= 0.01) G3.setRing(buildRing(256), ringData(1024), 1024); ringDirty = false; }
+  if (ringDirty) { if (ringParams()) G3.setRing(buildRing(256), ringData(1024), 1024); ringDirty = false; }
+  if (megaDirty) { const mm = starW() ? buildMega() : null; G3.setExtra('mega', mm); if (mm) { const t = megaTexData(); G3.setMegaTex(t.data, t.w, t.h); } megaDirty = false; }
+  if (jetsDirty) { G3.setExtra('jets', bhW() && st.bh.jets ? buildJets() : null); jetsDirty = false; }
   bgDirty = true;
   req3();
 }
@@ -3311,7 +4082,7 @@ function draw3(fast) {
     const P = proj3(m, s), v = viewOpts(), sc = s / 2048 * 1.45;
     const reserved = [];
     if (v.title) reserved.push(drawTitle(P, sc));
-    if (st.cut) reserved.push(drawCutLegend(P, sc));
+    if (st.cut && !bhW()) reserved.push(drawCutLegend(P, sc));
     else if (v.legend) reserved.push(drawLegend(P, sc));
     drawLabels(P, v, fast, reserved);
   } finally { ctx = saved; }
@@ -3326,19 +4097,19 @@ ov3.addEventListener('pointermove', e => {
   if (!ptrs.has(e.pointerId)) return;
   const prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
   if (ptrs.size === 1) {
-    const k = 3.2 / (ov3.clientWidth || 360) * (st.view3.dist / 4.2);
+    const k = 3.2 / (ov3.clientWidth || 360) * Math.min(3, st.view3.dist / 4.2);
     st.view3.yaw += (e.clientX - prev[0]) * k; st.view3.pitch = Math.max(-1.45, Math.min(1.45, st.view3.pitch + (e.clientY - prev[1]) * k));
   } else if (ptrs.size === 2) {
     const [a, b] = [...ptrs.values()], dd = Math.hypot(a[0] - b[0], a[1] - b[1]);
-    if (pinch0 > 0) st.view3.dist = Math.max(1.7, Math.min(12, st.view3.dist * pinch0 / dd));
+    if (pinch0 > 0) st.view3.dist = Math.max(1.7, Math.min(maxDist(), st.view3.dist * pinch0 / dd));
     pinch0 = dd;
   }
   req3();
 });
 const endPtr = e => { ptrs.delete(e.pointerId); if (!ptrs.size) { interacting = false; pinch0 = 0; clearTimeout(idleT); idleT = setTimeout(() => { if (!interacting) { draw3(false); saveLocal(); } }, 60); } };
 ov3.addEventListener('pointerup', endPtr); ov3.addEventListener('pointercancel', endPtr);
-ov3.addEventListener('wheel', e => { e.preventDefault(); st.view3.dist = Math.max(1.7, Math.min(12, st.view3.dist * Math.exp(e.deltaY * 0.0012))); interacting = true; req3(); clearTimeout(idleT); idleT = setTimeout(() => { interacting = false; draw3(false); saveLocal(); }, 160); }, { passive: false });
-ov3.addEventListener('dblclick', () => { st.view3 = clone(DEF.view3); st.view3.dist = Math.max(DEF.view3.dist, fitDist()); req3(); });
+ov3.addEventListener('wheel', e => { e.preventDefault(); st.view3.dist = Math.max(1.7, Math.min(maxDist(), st.view3.dist * Math.exp(e.deltaY * 0.0012))); interacting = true; req3(); clearTimeout(idleT); idleT = setTimeout(() => { interacting = false; draw3(false); saveLocal(); }, 160); }, { passive: false });
+ov3.addEventListener('dblclick', () => { st.view3 = clone(DEF.view3); st.view3.dist = Math.max(DEF.view3.dist, fitDist()); if (isBH()) st.view3.pitch = 0.18; req3(); });
 if (window.ResizeObserver) new ResizeObserver(() => { if (active3) { bgDirty = true; draw3(false); } }).observe($('g3'));
 
 /* ---------- Exportación ---------- */
@@ -3371,8 +4142,10 @@ async function makeZip(files) {
   eo.setUint32(0, 0x06054b50, true); eo.setUint16(8, files.length, true); eo.setUint16(10, files.length, true); eo.setUint32(12, cdSize, true); eo.setUint32(16, off, true);
   return new Blob([...parts, ...central, eo.buffer], { type: 'application/zip' });
 }
-function buildGLB(m, png, name, ring) {
-  const parts = [[m, png]]; if (ring) parts.push([ring.mesh, ring.png]);
+/* extras: mallas adicionales con su textura PNG (anillos, disco, megaestructura): [{ mesh, png, name, file }]. */
+function buildGLB(m, png, name, extras) {
+  extras = extras || [];
+  const parts = [[m, png]]; extras.forEach(x => parts.push([x.mesh, x.png]));
   const arrs = [], bv = [], acc = [], meshes = [], nodes = [], images = [];
   let off = 0;
   parts.forEach(([mm, pg], k) => {
@@ -3385,15 +4158,16 @@ function buildGLB(m, png, name, ring) {
     const a0 = acc.length;
     acc.push({ bufferView: b0, componentType: 5126, count: mm.nv, type: 'VEC3', min: mn, max: mx }, { bufferView: b0 + 1, componentType: 5126, count: mm.nv, type: 'VEC3' },
       { bufferView: b0 + 2, componentType: 5126, count: mm.nv, type: 'VEC2' }, { bufferView: b0 + 3, componentType: useU32 ? 5125 : 5123, count: idx.length, type: 'SCALAR' });
-    meshes.push({ name: k ? 'Anillos' : name, primitives: [{ attributes: { POSITION: a0, NORMAL: a0 + 1, TEXCOORD_0: a0 + 2 }, indices: a0 + 3, material: k }] });
-    nodes.push({ name: k ? 'Anillos' : name, mesh: k });
+    meshes.push({ name: k ? extras[k - 1].name : name, primitives: [{ attributes: { POSITION: a0, NORMAL: a0 + 1, TEXCOORD_0: a0 + 2 }, indices: a0 + 3, material: k }] });
+    nodes.push({ name: k ? extras[k - 1].name : name, mesh: k });
     images.push({ bufferView: b0 + 4, mimeType: 'image/png' });
   });
   const bin = new Uint8Array(off);
   arrs.forEach((x, k) => bin.set(new Uint8Array(x.buffer, x.byteOffset, x.byteLength), bv[k].byteOffset));
   const materials = [{ name: 'Superficie', pbrMetallicRoughness: { baseColorTexture: { index: 0 }, metallicFactor: 0, roughnessFactor: 0.92 } }];
   const samplers = [{ magFilter: 9729, minFilter: 9987, wrapS: 10497, wrapT: 33071 }], textures = [{ sampler: 0, source: 0 }];
-  if (ring) { materials.push({ name: 'Anillos', pbrMetallicRoughness: { baseColorTexture: { index: 1 }, metallicFactor: 0, roughnessFactor: 1 }, alphaMode: 'BLEND', doubleSided: true }); samplers.push({ magFilter: 9729, minFilter: 9729, wrapS: 33071, wrapT: 33071 }); textures.push({ sampler: 1, source: 1 }); }
+  if (extras.length) samplers.push({ magFilter: 9729, minFilter: 9729, wrapS: 33071, wrapT: 33071 });
+  extras.forEach((x, k) => { materials.push({ name: x.name, pbrMetallicRoughness: { baseColorTexture: { index: k + 1 }, metallicFactor: 0, roughnessFactor: 1 }, alphaMode: x.mask ? 'MASK' : 'BLEND', doubleSided: true }); textures.push({ sampler: 1, source: k + 1 }); });
   const json = { asset: { version: '2.0', generator: 'Forja de Mundos' }, scene: 0, scenes: [{ name, nodes: nodes.map((_, k) => k) }], nodes, meshes, materials, textures, images, samplers, accessors: acc, bufferViews: bv, buffers: [{ byteLength: off }] };
   let js = enc.encode(JSON.stringify(json));
   const jl = (js.length + 3) & ~3, jsP = new Uint8Array(jl).fill(0x20); jsP.set(js);
@@ -3403,7 +4177,8 @@ function buildGLB(m, png, name, ring) {
   dv.setUint32(20 + jl, bin.length, true); dv.setUint32(24 + jl, 0x004E4942, true); out.set(bin, 28 + jl);
   return out;
 }
-function buildOBJ(m, base, name, ring) {
+function buildOBJ(m, base, name, extras) {
+  extras = extras || [];
   const L = [`# Forja de Mundos: ${name}`, `mtllib ${base}.mtl`], f5 = v => v.toFixed(5);
   const put = (mm, o, mat, off) => {
     L.push(`o ${o}`);
@@ -3414,10 +4189,11 @@ function buildOBJ(m, base, name, ring) {
     for (let t = 0; t < mm.idx.length; t += 3) { const a1 = mm.idx[t] + 1 + off, b1 = mm.idx[t + 1] + 1 + off, c1 = mm.idx[t + 2] + 1 + off; L.push(`f ${a1}/${a1}/${a1} ${b1}/${b1}/${b1} ${c1}/${c1}/${c1}`); }
   };
   put(m, base, 'superficie', 0);
-  if (ring) put(ring.mesh, 'anillos', 'anillos', m.nv);
+  let off = m.nv;
+  extras.forEach(x => { put(x.mesh, x.file, x.file, off); off += x.mesh.nv; });
   return L.join('\n') + '\n';
 }
-const buildMTL = (base, ring) => `# Forja de Mundos\nnewmtl superficie\nKa 1 1 1\nKd 1 1 1\nKs 0 0 0\nd 1\nillum 1\nmap_Kd ${base}_textura.png\n` + (ring ? `\nnewmtl anillos\nKa 1 1 1\nKd 1 1 1\nKs 0 0 0\nd 1\nillum 1\nmap_Kd ${base}_anillos.png\nmap_d ${base}_anillos.png\n` : '');
+const buildMTL = (base, extras) => `# Forja de Mundos\nnewmtl superficie\nKa 1 1 1\nKd 1 1 1\nKs 0 0 0\nd 1\nillum 1\nmap_Kd ${base}_textura.png\n` + (extras || []).map(x => `\nnewmtl ${x.file}\nKa 1 1 1\nKd 1 1 1\nKs 0 0 0\nd 1\nillum 1\nmap_Kd ${base}_${x.file}.png\nmap_d ${base}_${x.file}.png\n`).join('');
 function buildSTL(m, scale) {
   const n = m.idx.length / 3, out = new ArrayBuffer(84 + n * 50), dv = new DataView(out), head = enc.encode('Forja de Mundos - modelo para imprimir'.slice(0, 80));
   new Uint8Array(out).set(head, 0); dv.setUint32(80, n, true);
@@ -3450,30 +4226,39 @@ async function export3D() {
     const hq = wcfg.W >= 2048, NX = hq ? 512 : 256, m = buildMesh(NX, NX / 2, { noRelief: cloudsTotalOn() }), base = fileBase(), rg = ringParams();
     const tc = bakeTexture(hq ? 4096 : 2048, st.names || st.cities);
     const png = new Uint8Array(await (await new Promise(r => tc.toBlob(r, 'image/png'))).arrayBuffer());
-    let ring = null;
+    const toPng = async cnv => new Uint8Array(await (await new Promise(r => cnv.toBlob(r, 'image/png'))).arrayBuffer());
+    const extras = [];
     if (rg) {
       const n = 1024, rd = ringData(n), rc = document.createElement('canvas'); rc.width = n; rc.height = 4;
       const im = rc.getContext('2d').createImageData(n, 4);
       for (let y = 0; y < 4; y++) for (let i = 0; i < n; i++) { const o = (y * n + i) * 4; im.data[o] = rd[i * 4]; im.data[o + 1] = rd[i * 4 + 1]; im.data[o + 2] = rd[i * 4 + 2]; im.data[o + 3] = rd[i * 4 + 3] * rg.alpha; }
       rc.getContext('2d').putImageData(im, 0, 0);
-      ring = { mesh: buildRing(256), png: new Uint8Array(await (await new Promise(r => rc.toBlob(r, 'image/png'))).arrayBuffer()) };
+      extras.push(bhW() ? { mesh: buildRing(256), png: await toPng(rc), name: 'Disco de acreción', file: 'disco' } : { mesh: buildRing(256), png: await toPng(rc), name: 'Anillos', file: 'anillos' });
+    }
+    const mm = starW() ? buildMega() : null;
+    if (mm) {
+      const t = megaTexData(), mc = document.createElement('canvas'); mc.width = t.w; mc.height = t.h;
+      const im = mc.getContext('2d').createImageData(t.w, t.h); im.data.set(t.data); mc.getContext('2d').putImageData(im, 0, 0);
+      extras.push({ mesh: mm, png: await toPng(mc), name: 'Megaestructura', file: 'megaestructura', mask: true });
     }
     busy('Empaquetando el .zip…');
-    const sh = st.shape, R = Math.round(radiusKm());
-    const readme = `Forja de Mundos — modelo 3D de ${world.worldName} (semilla «${wcfg.seed}», radio ${NF.format(R)} km)\r\n\r\n` +
+    const sh = st.shape, R = Math.round(radiusKm()), xf = extras.map(x => `${base}_${x.file}.png`).join(' + ');
+    const readme = `Forja de Mundos — modelo 3D de ${world.worldName} (semilla «${wcfg.seed}», radio ${bigTxt(R)} km)\r\n\r\n` +
       `${base}.glb\r\n  El modelo completo con su textura en un solo archivo. Se abre en Blender (Archivo > Importar > glTF 2.0), en el Visor 3D de Windows, en Godot, Unity o en visores web de glTF.\r\n\r\n` +
-      `${base}.obj + ${base}.mtl + ${base}_textura.png${ring ? ` + ${base}_anillos.png` : ''}\r\n  El mismo modelo para programas más antiguos. Deja todos estos archivos en la misma carpeta.\r\n\r\n` +
-      `${base}_impresion3d.stl\r\n  Versión sin color para impresión 3D, con un radio de 50 mm${ring ? ' (sin los anillos)' : ''}.\r\n\r\n` +
-      (ring ? `${base}_anillos.png\r\n  Textura con transparencia de los anillos (la usa el .obj).\r\n\r\n` : '') +
+      `${base}.obj + ${base}.mtl + ${base}_textura.png${xf ? ' + ' + xf : ''}\r\n  El mismo modelo para programas más antiguos. Deja todos estos archivos en la misma carpeta.\r\n\r\n` +
+      `${base}_impresion3d.stl\r\n  Versión sin color para impresión 3D, con un radio de 50 mm${extras.length ? ' (solo el cuerpo principal)' : ''}.\r\n\r\n` +
+      extras.map(x => `${base}_${x.file}.png\r\n  Textura con transparencia de: ${x.name.toLowerCase()} (la usa el .obj).\r\n\r\n`).join('') +
       (cloudsOn() ? `Nubes: el modelo muestra las nubes. Para exportar la superficie, toca «Ver superficie» y vuelve a exportar.\r\n\r\n` : '') +
-      (gasW() ? `Forma: achatamiento ${Math.round(sh.achat * 32)} %, alargamiento ${Math.round(sh.alarg * 45)} %.\r\n` : `Forma: achatamiento ${Math.round(sh.achat * 32)} %, alargamiento ${Math.round(sh.alarg * 45)} %, irregularidad ${Math.round(sh.irreg * 100)} %, relieve exagerado ${Math.round(sh.rel * 100)} %.\r\n`) +
+      (bhW() ? `Agujero negro: la esfera negra es el horizonte de sucesos${st.bh.jets ? '; los chorros no se exportan' : ''}. El disco brilla solo: en Blender, dale un material emisivo.\r\n` : '') +
+      (mm ? `Megaestructura: va mucho más cerca de la estrella que en la realidad, para que se vea.\r\n` : '') +
+      (gasW() || starW() ? `Forma: achatamiento ${Math.round(sh.achat * 32)} %, alargamiento ${Math.round(sh.alarg * 45)} %.\r\n` : bhW() ? '' : `Forma: achatamiento ${Math.round(sh.achat * 32)} %, alargamiento ${Math.round(sh.alarg * 45)} %, irregularidad ${Math.round(sh.irreg * 100)} %, relieve exagerado ${Math.round(sh.rel * 100)} %.\r\n`) +
       `El radio del modelo mide 1 unidad (1 metro en glTF).\r\n`;
     const zip = await makeZip([
-      { name: base + '.glb', data: buildGLB(m, png, world.worldName, ring), z: true },
-      { name: base + '.obj', data: enc.encode(buildOBJ(m, base, world.worldName, ring)), z: true },
-      { name: base + '.mtl', data: enc.encode(buildMTL(base, ring)), z: true },
+      { name: base + '.glb', data: buildGLB(m, png, world.worldName, extras), z: true },
+      { name: base + '.obj', data: enc.encode(buildOBJ(m, base, world.worldName, extras)), z: true },
+      { name: base + '.mtl', data: enc.encode(buildMTL(base, extras)), z: true },
       { name: base + '_textura.png', data: png, z: false },
-      ...(ring ? [{ name: base + '_anillos.png', data: ring.png, z: false }] : []),
+      ...extras.map(x => ({ name: `${base}_${x.file}.png`, data: x.png, z: false })),
       { name: base + '_impresion3d.stl', data: buildSTL(m, 50), z: true },
       { name: 'LEEME.txt', data: enc.encode(readme), z: true }
     ]);
@@ -3493,7 +4278,7 @@ async function savePng() {
     bgDirty = true; paintBg3();
     const m = mats3(st.view3); G3.draw(m, look3());
     const ov = $('g3ov'), saved = ctx; ctx = ov.getContext('2d'); ctx.clearRect(0, 0, s, s);
-    try { const P = proj3(m, s), v = viewOpts(), sc = s / 2048 * 1.45, res = []; if (v.title) res.push(drawTitle(P, sc)); if (st.cut) res.push(drawCutLegend(P, sc)); else if (v.legend) res.push(drawLegend(P, sc)); drawLabels(P, v, false, res); } finally { ctx = saved; }
+    try { const P = proj3(m, s), v = viewOpts(), sc = s / 2048 * 1.45, res = []; if (v.title) res.push(drawTitle(P, sc)); if (st.cut && !bhW()) res.push(drawCutLegend(P, sc)); else if (v.legend) res.push(drawLegend(P, sc)); drawLabels(P, v, false, res); } finally { ctx = saved; }
     canvas = document.createElement('canvas'); canvas.width = s; canvas.height = s;
     const c2 = canvas.getContext('2d'); c2.drawImage($('g3bg'), 0, 0); c2.drawImage($('g3gl'), 0, 0); c2.drawImage($('g3ov'), 0, 0);
     g.style.width = keep; bgDirty = true; draw3(false);
@@ -3537,7 +4322,76 @@ function fillSheetGas() {
   $('codeOut').textContent = encodeCode();
   outs();
 }
+function fillSheetStar() {
+  const c = wcfg, p = starPhys(), si = world.starInfo || { groups: [], caps: [] }, R = p.Rkm;
+  let rs = 0; for (const ch of c.seed) rs = (rs * 31 + ch.charCodeAt(0)) >>> 0;
+  const rotD = p.stage === 'neutrones' ? null : p.stage === 'enana' ? 0.05 + hash(rs + 7919) * 2 : p.stage === 'gigante' ? 300 + hash(rs + 7919) * 3000 : p.stage === 'marron' ? 0.1 + hash(rs + 7919) * 0.4 : 10 + hash(rs + 7919) * 30 * Math.max(0.3, 1 / Math.sqrt(p.M));
+  const mt = st.mega.type, mName = (MEGAS.find(m => m[0] === mt) || MEGAS[0])[1];
+  const capt = mt === 'esfera' ? st.mega.cov : mt === 'enjambre' ? 0.05 + 0.6 * st.mega.cov : mt === 'anillo' ? 0.004 + 0.03 * st.mega.cov : 0;
+  $('wName').textContent = world.worldName;
+  $('wClass').textContent = `${starClass(p)} · ${specFull(p)} · semilla «${c.seed}»`;
+  factRows('facts', [
+    ['Radio', `${bigTxt(R)} km${R > 3e4 ? ` (${nfSig(p.R)} × Sol)` : ''}`], ['Masa', sunMassTxt(p.M)],
+    ['Temperatura de la superficie', `${NF.format(roundK(p.T))} K`], ['Color real', starColorName(p.T)],
+    ['Luminosidad', p.L >= 0.001 ? `${nfSig(p.L)} × Sol` : `${p.L.toExponential(1).replace('.', ',')} × Sol`], ['Clase espectral', specFull(p)],
+    ['Gravedad en la superficie', `${nfSig(p.g)} g`], ['Velocidad de escape', `${bigTxt(p.vesc)} km/s${p.vesc > 1e5 ? ` (${Math.round(p.vesc / 2997.92)}% de la luz)` : ''}`],
+    ['Rotación', rotD == null ? 'cientos de veces por segundo' : rotD < 1 ? `${nfSig(rotD * 24)} h` : `${nfSig(rotD)} días`], ['Vida fusionando hidrógeno', p.life == null ? (p.stage === 'gigante' ? 'ya la agotó' : 'no fusiona') : yearsTxt(p.life)],
+    ['Megaestructura', mt === 'ninguna' ? 'Ninguna' : mName], ['Energía captada', mt === 'ninguna' ? '—' : `${bigTxt(p.L * capt * 3.828e26 / 2e13)} × la humanidad`]
+  ]);
+  $('bioTitle').textContent = si.brown ? 'Tormentas y bandas' : p.stage === 'neutrones' ? 'Casquetes magnéticos' : 'Manchas y regiones activas'; $('bioBars').hidden = true; $('gasList').hidden = false;
+  const items = [], kmPerDeg = PI / 180 * R;
+  if (si.brown) {
+    (si.storms || []).forEach(sx => items.push(liItem(sx.col, sx.name, `${bigTxt(Math.round(2 * sx.a * kmPerDeg / 100) * 100)} km de ancho · ${latTxt(sx.lat)}`)));
+    (si.bands || []).filter(b => b.kind !== 'polar').slice(0, 10).forEach(b => items.push(liItem(b.col, b.name, `${b.kind === 'cinturon' ? 'Cinturón oscuro' : 'Zona clara'} entre ${latTxt(b.lo)} y ${latTxt(b.hi)}`)));
+  } else {
+    si.groups.forEach(g => { const w = 2 * g.a * kmPerDeg; items.push(liItem(rgbHex(starVisual(p.T * 0.62).map(v => v * 0.5)), g.name, `${g.n} ${g.n === 1 ? 'mancha' : 'manchas'} · ${bigTxt(Math.round(w / 100) * 100)} km${w > 12742 ? ', más grande que la Tierra' : ''} · ${latTxt(g.lat)}`)); });
+    si.caps.forEach(cp => items.push(liItem('#ebf5ff', cp.name, `Donde el campo magnético toca la superficie: lanza los haces del púlsar · ${latTxt(cp.lat)}`)));
+  }
+  if (!items.length) { const li = document.createElement('li'); li.style.display = 'block'; li.textContent = p.stage === 'enana' ? 'Una enana blanca es casi lisa: sin manchas ni granos.' : 'Sube «Manchas» para que aparezcan regiones activas.'; items.push(li); }
+  $('gasList').replaceChildren(...items);
+  const ul = $('natList'); ul.replaceChildren();
+  const ice = 2.7 * Math.sqrt(p.L), d1 = Math.sqrt(p.L), roche = 2.44 * R * Math.cbrt(p.rho / 5.5);
+  const near = [['#ff8a5a', 'Límite de Roche', `${bigTxt(roche)} km: un planeta como la Tierra más cerca se despedazaría`]];
+  if (p.stage === 'secuencia' || p.stage === 'gigante') near.push(['#7fd08a', 'Zona habitable', `de ${nfSig(p.hz[0])} a ${nfSig(p.hz[1])} UA: ahí podría haber agua líquida`], ['#ffd27a', 'Donde un planeta recibe lo mismo que la Tierra', `${nfSig(d1)} UA (1 UA = 150 millones de km)`], ['#bfe6ff', 'Línea de hielo', `${nfSig(ice)} UA: más allá se forman gigantes gaseosos y lunas de hielo`]);
+  else near.push(['#bfe6ff', 'Donde un planeta recibe lo mismo que la Tierra', d1 >= 0.001 ? `${nfSig(d1)} UA` : `${bigTxt(d1 * 1.496e8)} km`]);
+  if (mt !== 'ninguna') near.push([st.mega.color, mName, `en la realidad iría a unas ${nfSig(d1)} UA; en la vista 3D se dibuja mucho más cerca para que se vea`]);
+  near.forEach(([col, t, sub]) => ul.append(liItem(col, t, sub)));
+  $('codeOut').textContent = encodeCode();
+  outs();
+}
+function fillSheetBH() {
+  const c = wcfg, p = bhPhys();
+  const safe = Math.cbrt(2 * 6.674e-11 * p.M * 1.989e30 * 2 / (10 * 9.81)) / 1000;
+  $('wName').textContent = world.worldName;
+  $('wClass').textContent = `${bhClass(p)} · semilla «${c.seed}»`;
+  factRows('facts', [
+    ['Masa', sunMassTxt(p.M)], ['Radio del horizonte', bigTxt(p.R) + ' km'],
+    ['Superficie del horizonte', areaFmt(c.area) + ' km²'], ['Giro', `${nf2.format(p.a)} del máximo`],
+    ['Órbita estable más interna', bigTxt(p.isco * p.Mg) + ' km'], ['Esfera de fotones', bigTxt(p.ph * p.Mg) + ' km'],
+    ['Sombra (lo que se vería negro)', `${bigTxt(p.shadow * p.Mg)} km de radio`], ['Eficiencia del disco', `${Math.round(p.eff * 100)}% de la masa se vuelve luz`],
+    ['Temperatura del disco', st.bh.disk < 0.01 ? 'sin disco' : `~${bigTxt(roundK(p.Tdisk))} K`], ['Chorros', st.bh.jets ? 'Sí' : 'No'],
+    ['Temperatura de Hawking', p.TH.toExponential(1).replace('.', ',') + ' K'], ['Fuerza de marea en el horizonte', p.tidal > 9.81 ? `${bigTxt(p.tidal / 9.81)} g entre la cabeza y los pies` : 'ni la notarías']
+  ]);
+  $('bioTitle').textContent = 'Cómo se ve'; $('bioBars').hidden = true; $('gasList').hidden = false;
+  const it = [
+    liItem('#000000', st.bh.show ? 'Horizonte: visible' : 'Horizonte: oculto', st.bh.show ? 'Se marca con el borde brillante de la esfera de fotones.' : 'No emite ni refleja luz, así que no se dibuja (sí, también es un poco de troleo). Toca «Ver el agujero negro».'),
+    liItem(st.bh.color, 'Disco de acreción', st.bh.disk < 0.01 ? 'Apagado: no hay gas cayendo, así que no hay nada que ver.' : 'Gas que gira y se calienta antes de caer. El lado que viene hacia ti se ve más brillante.')
+  ];
+  if (st.bh.jets) it.push(liItem('#9fc4ff', 'Chorros de materia', 'Salen por los polos, casi a la velocidad de la luz, impulsados por el giro y el campo magnético.'));
+  $('gasList').replaceChildren(...it);
+  const ul = $('natList'); ul.replaceChildren();
+  [['#ffd27a', 'Órbita estable más interna (ISCO)', `${bigTxt(p.isco * p.Mg)} km: más cerca, nada puede orbitar; cae en espiral`],
+    ['#ff9a52', 'Esfera de fotones', `${bigTxt(p.ph * p.Mg)} km: la luz da vueltas alrededor; desde aquí verías tu propia nuca`],
+    ['#7fb2ff', 'Ergosfera', `hasta ${bigTxt(2 * p.Mg)} km: el espacio gira y te arrastra, aunque aún podrías escapar`],
+    ['#5c6670', 'Horizonte de sucesos', `${bigTxt(p.R)} km: el punto sin retorno`],
+    ['#c8d2da', 'Distancia «segura» para un humano', `${bigTxt(safe)} km: más cerca, la marea ya estira como 10 g`]
+  ].forEach(([col, t, sub]) => ul.append(liItem(col, t, sub)));
+  $('codeOut').textContent = encodeCode();
+  outs();
+}
 function fillSheet() {
+  if (starW()) { fillSheetStar(); return; }
+  if (bhW()) { fillSheetBH(); return; }
   if (gasW()) { fillSheetGas(); return; }
   $('bioTitle').textContent = 'Biomas de la tierra firme'; $('bioBars').hidden = false; $('gasList').hidden = true;
   const c = wcfg, R = Math.sqrt(c.area / (4 * PI)), stt = world.stats;
@@ -3581,7 +4435,7 @@ function fillSheet() {
 }
 
 /* ---------- Código del mundo y persistencia ---------- */
-const CODE_KEYS = ['seed', 'area', 'body', 'terrain', 'water', 'temp', 'hum', 'cont', 'relief', 'craters', 'volc', 'nations', 'rivers', 'lang', 'style', 'hq', 'biomes', 'waterKey', 'waterColor', 'trees', 'shape', 'atm', 'core', 'gas', 'rings'];
+const CODE_KEYS = ['seed', 'area', 'body', 'terrain', 'water', 'temp', 'hum', 'cont', 'relief', 'craters', 'volc', 'nations', 'rivers', 'lang', 'style', 'hq', 'biomes', 'waterKey', 'waterColor', 'trees', 'shape', 'atm', 'core', 'gas', 'rings', 'star', 'mega', 'bh'];
 function b64u(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function unb64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); return decodeURIComponent(escape(atob(s))); }
 function encodeCode() { return 'FM2-' + b64u(JSON.stringify(CODE_KEYS.map(k => st[k]))); }
@@ -3618,18 +4472,20 @@ function sanitize(n) {
   if (!['oval', 'rect', '3d'].includes(o.proj)) o.proj = 'oval';
   const num = (v, lo, hi, dv) => { v = +v; return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : dv; };
   o.seed = String(o.seed == null ? DEF.seed : o.seed).slice(0, 80);
-  o.area = num(o.area, 1e4, 3e11, DEF.area);
+  o.area = num(o.area, 10, 1e24, DEF.area);
   for (const [k, lo, hi] of [['water', 0, 0.97], ['temp', 0, 1], ['hum', 0, 1], ['cont', 0, 1], ['relief', 0, 1], ['craters', 0, 1], ['volc', 0, 1]]) o[k] = num(o[k], lo, hi, DEF[k]);
   o.nations = Math.round(num(o.nations, 0, 16, DEF.nations));
-  if (!['auto', 'planeta', 'luna', 'gaseoso'].includes(o.body)) o.body = 'auto';
-  if (o.body === 'gaseoso') o.area = Math.max(5e8, o.area); else o.area = Math.min(2e10, o.area);
+  if (!['auto', 'planeta', 'luna', 'gaseoso', 'estrella', 'agujero'].includes(o.body)) o.body = 'auto';
+  if (o.body === 'gaseoso') o.area = Math.min(3e11, Math.max(5e8, o.area));
+  else if (o.body === 'estrella' || o.body === 'agujero') { const [lo, hi] = areaLimitsFor(o.body); o.area = Math.min(hi, Math.max(lo, o.area)); }
+  else o.area = Math.min(2e10, Math.max(1e4, o.area));
   if (!['realista', 'atlas', 'pergamino'].includes(o.style)) o.style = 'realista';
   if (!['auto', 'hispano', 'clasico', 'nordico', 'elfico', 'rudo', 'scifi'].includes(o.lang)) o.lang = 'auto';
   const bio = {}; for (const b of BIO) { const v = num(o.biomes[b.id], 0, 100, 0); if (v > 0) bio[b.id] = Math.round(v); } o.biomes = bio;
   if (!/^#[0-9a-f]{6}$/i.test(o.waterColor)) o.waterColor = '#1e5e9e';
   if (o.waterKey !== 'custom' && !WATERS.some(w => w[0] === o.waterKey)) o.waterKey = 'azul';
   for (const k of ['achat', 'alarg', 'irreg', 'rel']) o.shape[k] = num(o.shape[k], 0, 1, DEF.shape[k]);
-  o.view3.yaw = num(o.view3.yaw, -1e4, 1e4, DEF.view3.yaw); o.view3.pitch = num(o.view3.pitch, -1.45, 1.45, DEF.view3.pitch); o.view3.dist = num(o.view3.dist, 1.7, 12, DEF.view3.dist);
+  o.view3.yaw = num(o.view3.yaw, -1e4, 1e4, DEF.view3.yaw); o.view3.pitch = num(o.view3.pitch, -1.45, 1.45, DEF.view3.pitch); o.view3.dist = num(o.view3.dist, 1.7, o.body === 'agujero' ? 40 : 12, DEF.view3.dist);
   o.atm = Object.assign(clone(DEF.atm), (n && n.atm) || {});
   if (o.atm.key !== 'custom' && !ATMS.some(x => x[0] === o.atm.key)) o.atm.key = 'auto';
   if (!/^#[0-9a-f]{6}$/i.test(o.atm.color)) o.atm.color = DEF.atm.color;
@@ -3646,6 +4502,21 @@ function sanitize(n) {
   if (o.rings.key !== 'custom' && !RINGS.some(r => r[0] === o.rings.key)) o.rings.key = 'hielo';
   if (!/^#[0-9a-f]{6}$/i.test(o.rings.color)) o.rings.color = DEF.rings.color;
   o.under = !!o.under;
+  const sub = k => Object.assign(clone(DEF[k]), (n && n[k] && typeof n[k] === 'object') ? n[k] : {});
+  o.star = sub('star');
+  if (!STAGES.some(x => x[0] === o.star.stage)) o.star.stage = 'auto';
+  o.star.mass = o.star.mass == null ? null : num(o.star.mass, 0.001, 1000, null);
+  o.star.temp = o.star.temp == null ? null : num(o.star.temp, 300, 5e6, null);
+  for (const k of ['spots', 'gran', 'act']) o.star[k] = num(o.star[k], 0, 1, DEF.star[k]);
+  o.mega = sub('mega');
+  if (!MEGAS.some(x => x[0] === o.mega.type)) o.mega.type = 'ninguna';
+  o.mega.cov = num(o.mega.cov, 0.05, 1, DEF.mega.cov);
+  if (!/^#[0-9a-f]{6}$/i.test(o.mega.color)) o.mega.color = DEF.mega.color;
+  o.bh = sub('bh');
+  o.bh.spin = num(o.bh.spin, 0, 1, DEF.bh.spin); o.bh.disk = num(o.bh.disk, 0, 1, DEF.bh.disk);
+  if (o.bh.key !== 'custom' && !DISKS.some(x => x[0] === o.bh.key)) o.bh.key = 'fuego';
+  if (!/^#[0-9a-f]{6}$/i.test(o.bh.color)) o.bh.color = DEF.bh.color;
+  o.bh.jets = !!o.bh.jets; o.bh.show = !!o.bh.show;
   o.core = Object.assign(clone(DEF.core), (n && n.core) || {});
   if (!CORE_T[o.core.type]) o.core.type = 'hierro';
   if (!MANTLE_T[o.core.mantle]) o.core.mantle = 'roca';
@@ -3672,7 +4543,7 @@ let lastClim = { temp: st.temp, hum: st.hum, volc: st.volc };
 /* Biomas que se activaron solos y que el usuario no ha tocado: si el clima vuelve atrás, se quitan solos. */
 const autoOn = new Set();
 function autoActivate() {
-  if (isGas()) { lastClim = { temp: st.temp, hum: st.hum, volc: st.volc }; return; }
+  if (isGas() || isStel()) { lastClim = { temp: st.temp, hum: st.hum, volc: st.volc }; return; }
   const prev = lastClim, on = [], whys = [], off = [], offWhys = [], lbl = b => BIO.find(x => x.id === b).label;
   for (const r of AUTO) {
     const now = r.when(st), was = r.when(prev);
@@ -3700,14 +4571,23 @@ function setCore(patch) { Object.assign(st.core, patch, { auto: false }); syncAt
 function syncShape() { $('achat').value = st.shape.achat; $('alarg').value = st.shape.alarg; $('irreg').value = st.shape.irreg; $('rel3').value = st.shape.rel; }
 function syncSliders() { ['water', 'temp', 'hum', 'cont', 'relief', 'craters', 'volc', 'nations'].forEach(k => $(k).value = st[k]); syncShape(); outs(); }
 function setBody(v) {
-  const was = isGas(); st.body = v; const gas = isGas(), msg = [];
-  if (gas && !was) {
-    if (st.area < 2e9) { st.area = 61420000000; msg.push('le di el tamaño de Júpiter'); }
-  } else if (!gas && was) {
-    if (st.area > 2e10) { st.area = 510072000; msg.push('le di el tamaño de la Tierra'); }
+  const wasGas = isGas(), wasStar = isStar(), wasBH = isBH(); st.body = v;
+  const gas = isGas(), star = isStar(), bh = isBH(), msg = [];
+  if (star && !wasStar) { st.area = 6.087e12; msg.push('le di el tamaño del Sol'); }
+  else if (bh && !wasBH) {
+    st.area = bhFromMass(4.3e6, st.bh.spin); msg.push('le di la masa de Sagitario A*, el agujero negro del centro de la Vía Láctea');
+    st.cut = false; $('cutBtn').setAttribute('aria-pressed', 'false');
+    if (st.proj !== '3d' && G3.ok) { st.proj = '3d'; const r = document.querySelector('input[name=proj][value="3d"]'); if (r) r.checked = true; $('view').classList.remove('zoom'); msg.push('lo muestro en 3D'); }
+  } else if (gas && !wasGas) {
+    if (st.area < 2e9 || st.area > 3e11) { st.area = 61420000000; msg.push('le di el tamaño de Júpiter'); }
+  } else if (!gas && !star && !bh && (wasGas || wasStar || wasBH)) {
+    if (st.area > 2e10 || st.area < 1e4) { st.area = 510072000; msg.push('le di el tamaño de la Tierra'); }
   }
+  if (bh !== wasBH || star !== wasStar) { st.view3.dist = fitDist(); st.view3.pitch = bh ? 0.18 : DEF.view3.pitch; }
   applyMode(); setArea(st.area); sizeChanged();
-  if (msg.length) toast(`Cambié a ${gas ? 'gigante gaseoso' : 'mundo sólido'} y ${msg.join(' y ')}: puedes cambiarlo arriba.`);
+  const name = star ? 'estrella' : bh ? 'agujero negro' : gas ? 'gigante gaseoso' : 'mundo sólido';
+  if (msg.length) toast(`Cambié a ${name} y ${msg.join(' y ')}: puedes cambiarlo arriba.`);
+  meshDirty = true; bakeDirty = true; ringDirty = true; megaDirty = true; jetsDirty = true;
   regen();
 }
 function updateRings() { ringDirty = true; outs(); if (st.proj === '3d' && active3) show3D(); else if (st.proj === '3d') render(); }
@@ -3725,12 +4605,12 @@ function parseArea(raw) {
 $('areaTxt').addEventListener('change', () => {
   const a = parseArea($('areaTxt').value);
   if (!(a > 0)) { setArea(st.area); toast('Escribe la superficie en km² solo con números, por ejemplo 510.072.000.'); return; }
-  const [lo, hi] = areaLimits(), de = isGas() ? ' de un gigante gaseoso' : '';
-  if (a < lo) toast(`La superficie mínima${de} es ${NF.format(lo)} km²: la dejé en ese valor.`);
-  else if (a > hi) toast(`La superficie máxima${de} es ${NF.format(hi)} km²: la dejé en ese valor.`);
+  const [lo, hi] = areaLimits(), de = isGas() ? ' de un gigante gaseoso' : isStar() ? ' de una estrella' : isBH() ? ' del horizonte' : '';
+  if (a < lo) toast(`La superficie mínima${de} es ${areaFmt(lo)} km²: la dejé en ese valor.`);
+  else if (a > hi) toast(`La superficie máxima${de} es ${areaFmt(hi)} km²: la dejé en ese valor.`);
   setArea(a); sizeChanged(); regen();
 });
-$('areaR').addEventListener('input', () => { st.area = Math.round(Math.pow(10, +$('areaR').value)); $('areaTxt').value = NF.format(st.area); const R = radiusKm(); $('areaNote').textContent = `Radio ${NF.format(Math.round(R))} km · ${classTxt()}`; });
+$('areaR').addEventListener('input', () => { st.area = Math.round(Math.pow(10, +$('areaR').value)); $('areaTxt').value = areaFmt(st.area); $('areaNote').textContent = areaNoteTxt(); });
 $('areaR').addEventListener('change', () => { setArea(Math.pow(10, +$('areaR').value)); sizeChanged(); regen(); });
 $('areaPresets').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setArea(+b.dataset.a); sizeChanged(); regen(); });
 document.querySelectorAll('input[name=body]').forEach(el => el.addEventListener('change', () => setBody(el.value)));
@@ -3750,6 +4630,52 @@ $('gMass').addEventListener('input', () => { st.gas.mass = Math.pow(10, +$('gMas
 $('gMass').addEventListener('change', () => { st.gas.mass = Math.round(Math.pow(10, +$('gMass').value) * 100) / 100; outs(); if (world) fillSheet(); refreshSoon(); saveLocal(); });
 $('gMassAuto').addEventListener('click', () => { st.gas.mass = null; outs(); if (world) fillSheet(); refreshSoon(); saveLocal(); toast('Masa calculada según el tamaño'); });
 document.querySelectorAll('input[name=env]').forEach(el => el.addEventListener('change', () => { setCore({ env: el.value }); refreshSoon(); }));
+/* ---------- Estrellas ---------- */
+function starChanged(regenToo) { outs(); if (world) fillSheet(); saveLocal(); if (regenToo) regen(); else refreshSoon(); }
+document.querySelectorAll('input[name=starStage]').forEach(el => el.addEventListener('change', () => {
+  st.star.stage = el.value; st.star.mass = null; st.star.temp = null;
+  const want = { enana: [1e7, 2e9], neutrones: [1e3, 1e4], marron: [2e10, 9e10], secuencia: [1e11, 2e15], gigante: [2e15, 2e19] }[el.value];
+  if (want && (st.area < want[0] || st.area > want[1])) { setArea(el.value === 'enana' ? 485000000 : el.value === 'neutrones' ? 1810 : el.value === 'marron' ? 5.6e10 : el.value === 'secuencia' ? 6.087e12 : 3.8e16); toast('Le cambié el tamaño para que calce con el tipo de estrella: puedes moverlo arriba.'); }
+  applyMode(); setArea(st.area); meshDirty = true; starChanged(true);
+}));
+$('sMass').addEventListener('input', () => { st.star.mass = Math.pow(10, +$('sMass').value); outs(); });
+$('sMass').addEventListener('change', () => { st.star.mass = +Math.pow(10, +$('sMass').value).toPrecision(3); starChanged(st.star.temp == null); });
+$('sTemp').addEventListener('input', () => { st.star.temp = Math.pow(10, +$('sTemp').value); outs(); });
+$('sTemp').addEventListener('change', () => { st.star.temp = Math.round(Math.pow(10, +$('sTemp').value) / 10) * 10; refreshAtm(); starChanged(true); });
+$('sAuto').addEventListener('click', () => { st.star.mass = null; st.star.temp = null; refreshAtm(); starChanged(true); toast('Masa y temperatura calculadas según el tamaño y el tipo de estrella'); });
+[['sSpots', 'spots'], ['sGran', 'gran'], ['sAct', 'act']].forEach(([id, k]) => {
+  $(id).addEventListener('input', () => { st.star[k] = +$(id).value; outs(); });
+  $(id).addEventListener('change', () => { st.star[k] = +$(id).value; if (k === 'act') refreshAtm(); starChanged(k !== 'act'); });
+});
+function refreshAtm() { if (active3) draw3(false); }
+/* ---------- Megaestructuras de Dyson ---------- */
+function megaChanged() { megaDirty = true; outs(); if (world) fillSheet(); saveLocal(); if (st.proj === '3d' && active3) show3D(); }
+document.querySelectorAll('input[name=mega]').forEach(el => el.addEventListener('change', () => {
+  const was = st.mega.type; st.mega.type = el.value; $('megaOpts').hidden = el.value === 'ninguna';
+  if (el.value !== 'ninguna' && (was === 'ninguna' || st.view3.dist < fitDist())) st.view3.dist = fitDist();
+  if (el.value === 'ninguna') st.view3.dist = Math.min(st.view3.dist, DEF.view3.dist);
+  if (el.value !== 'ninguna' && st.proj !== '3d') to3D('Cambié a la vista 3D: la megaestructura solo se ve ahí.');
+  megaChanged();
+}));
+let megaRaf = 0;
+$('megaCov').addEventListener('input', () => { st.mega.cov = +$('megaCov').value; outs(); if (!megaRaf) megaRaf = requestAnimationFrame(() => { megaRaf = 0; megaChanged(); }); });
+$('megaCov').addEventListener('change', () => { st.mega.cov = +$('megaCov').value; megaChanged(); });
+$('megaCol').addEventListener('input', () => { st.mega.color = $('megaCol').value; if (!megaRaf) megaRaf = requestAnimationFrame(() => { megaRaf = 0; megaChanged(); }); });
+/* ---------- Agujero negro ---------- */
+function bhChanged() { ringDirty = true; jetsDirty = true; outs(); if (world) fillSheet(); saveLocal(); if (st.proj === '3d' && active3) show3D(); else render(); }
+let bhRaf = 0;
+const bhSoon = () => { if (!bhRaf) bhRaf = requestAnimationFrame(() => { bhRaf = 0; bhChanged(); }); };
+// Al cambiar el giro se conserva la masa: lo que cambia es el tamaño del horizonte.
+$('bSpin').addEventListener('input', () => { const M = bhPhys().M; st.bh.spin = +$('bSpin').value; setArea(bhFromMass(M, st.bh.spin)); $('areaPresets').innerHTML = areaPresetList().map(([n, a]) => `<button type="button" data-a="${a}">${n}</button>`).join(''); bhSoon(); });
+$('bDisk').addEventListener('input', () => { st.bh.disk = +$('bDisk').value; if (st.view3.dist < fitDist()) st.view3.dist = fitDist(); bhSoon(); });
+$('diskSw').addEventListener('change', e => { if (e.target.name !== 'diskKey') return; const t = DISKS.find(x => x[0] === e.target.value); st.bh.key = t[0]; st.bh.color = t[2]; $('diskCustom').value = t[2]; $('diskCustLbl').classList.remove('on'); bhChanged(); });
+$('diskCustom').addEventListener('input', () => { st.bh.key = 'custom'; st.bh.color = $('diskCustom').value; document.querySelectorAll('input[name=diskKey]').forEach(x => x.checked = false); $('diskCustLbl').classList.add('on'); bhSoon(); });
+$('bJets').addEventListener('change', () => { st.bh.jets = $('bJets').checked; bhChanged(); });
+$('bhBtn').addEventListener('click', () => {
+  st.bh.show = !st.bh.show; setHint(); bhChanged();
+  toast(st.bh.show ? 'Ahí está: el borde que brilla es la esfera de fotones, donde la luz da vueltas. Lo de adentro es la «sombra» del agujero negro.'
+    : 'Oculto otra vez. Excusa científica: no emite ni refleja luz, así que en la realidad solo verías el disco.');
+});
 let ringRaf = 0, ringZoom = false;
 $('ringA').addEventListener('input', () => {
   const was = st.rings.a; st.rings.a = +$('ringA').value; $('ringSw').hidden = st.rings.a < 0.01;
@@ -3834,7 +4760,13 @@ $('shapeQuick').addEventListener('click', e => {
 document.querySelectorAll('input[name=proj]').forEach(el => el.addEventListener('change', () => { st.proj = el.value; $('view').classList.remove('zoom'); $('zoomBtn').textContent = 'Ampliar'; render(); outs(); saveLocal(); }));
 function setHint() {
   const zoom = $('view').classList.contains('zoom');
-  $('hint').textContent = st.proj === '3d' ? 'Arrastra para girar el planeta, pellizca o usa la rueda para acercarte, y toca dos veces para centrarlo.'
+  if (isBH()) {
+    $('hint').textContent = st.proj !== '3d' ? 'Un agujero negro no tiene superficie que cartografiar: en 2D ves un esquema visto desde arriba. Cambia a 3D para verlo de verdad.'
+      : st.bh.show ? 'Ahí está el horizonte de sucesos. Arrastra para girar, pellizca o usa la rueda para acercarte.'
+      : 'Por defecto el agujero negro no se ve: no emite ni refleja luz, así que lo único que brilla es su disco (sí, también es un poco de troleo). Toca «Ver el agujero negro» para marcarlo.';
+    return;
+  }
+  $('hint').textContent = st.proj === '3d' ? (isStar() ? 'Arrastra para girar la estrella,' : 'Arrastra para girar el planeta,') + ' pellizca o usa la rueda para acercarte, y toca dos veces para centrarlo.'
     : zoom ? 'Arrastra el mapa para recorrerlo; tócalo sin arrastrar para reducirlo.' : 'Toca el mapa para ampliarlo.';
 }
 function toggleZoom(ev) {
@@ -3893,13 +4825,14 @@ $('coreHeat').addEventListener('input', () => { st.core.heat = +$('coreHeat').va
 $('coreHeat').addEventListener('change', () => setCore({ heat: +$('coreHeat').value }));
 $('coreReal').addEventListener('click', () => { Object.assign(st.core, realCore(), { auto: true }); syncAtmCoreUI(); outs(); if (world) fillSheet(); if (st.cut && active3) draw3(false); saveLocal(); toast('Núcleo ajustado a valores realistas para este mundo'); });
 $('cutBtn').addEventListener('click', () => {
+  if (isBH()) { toast('No hay interior que cortar: lo que pasa dentro del horizonte no se puede ver. Mira el esquema en la ficha.'); return; }
   st.cut = !st.cut; $('cutBtn').setAttribute('aria-pressed', st.cut ? 'true' : 'false');
   if (st.cut) {
     if (!G3.ok) { st.cut = false; $('cutBtn').setAttribute('aria-pressed', 'false'); toast('Este navegador no puede mostrar el 3D aquí: el corte se ve en el diagrama de la ficha.'); return; }
     st.view3.yaw = -PI / 4; st.view3.pitch = 0.3;
     if (st.proj !== '3d') { st.proj = '3d'; const r = document.querySelector('input[name=proj][value="3d"]'); if (r) r.checked = true; $('view').classList.remove('zoom'); render(); }
     else draw3(false);
-    toast('Corte del interior: gira el planeta para verlo desde otros ángulos');
+    toast(`Corte del interior: gira ${isStar() ? 'la estrella' : 'el planeta'} para verlo desde otros ángulos`);
   } else if (active3) draw3(false);
   outs(); saveLocal();
 });
