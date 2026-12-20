@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Forja de Mundos</title>
 <meta name="claude:search" content="Generador procedural de mapas de planetas, lunas y gigantes gaseosos a partir de una semilla: la misma semilla siempre crea el mismo mundo. Se eligen terreno, biomas, colores del agua y la atmósfera, nubes hasta cubrirlo todo como Venus, bandas y tormentas de gigantes gaseosos, anillos, y el núcleo con avisos de realismo. Estilos realista, atlas o pergamino, vista 3D con corte del interior, y exporta PNG y modelos 3D.">
+<meta name="description" content="Crea mapas de planetas, lunas y gigantes gaseosos a partir de una semilla, para rol y ciencia ficción: la misma semilla siempre forja el mismo mundo. Vista 3D con corte del interior, avisos de realismo y exportación a PNG y modelos 3D.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forja de Mundos">
+<meta property="og:title" content="Forja de Mundos: generador de planetas">
+<meta property="og:description" content="Crea mapas de planetas, lunas y gigantes gaseosos a partir de una semilla, para rol y ciencia ficción: la misma semilla siempre forja el mismo mundo. Vista 3D con corte del interior, avisos de realismo y exportación a PNG y modelos 3D.">
+<meta property="og:url" content="https://nothngsnull.github.io/forja-de-mundos/">
+<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg">
+<meta property="og:image:alt" content="Mapa de un planeta inventado con continentes, océanos y naciones">
+<meta property="og:locale" content="es_CL">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c7480">
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:ital,wght@0,600;0,700;1,600;1,700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
@@ -27,7 +39,8 @@ header p{margin:4px 0 0;color:var(--soft);max-width:62ch}
 .stage{background:var(--well);border-radius:14px;overflow:hidden;position:relative}
 .view{overflow:auto;-webkit-overflow-scrolling:touch;max-height:78vh}
 .view>canvas{display:block;width:100%;height:auto;cursor:zoom-in}
-.view.zoom>canvas{width:260%;cursor:zoom-out}
+.view.zoom>canvas{width:260%;cursor:grab}
+.view.panning{user-select:none}.view.panning>canvas{cursor:grabbing}
 .view.globe>canvas{max-width:min(100%,78vh);margin:0 auto;cursor:grab;touch-action:none}
 .g3{position:relative;width:min(100%,78vh);aspect-ratio:1/1;margin:0 auto}
 .g3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -105,8 +118,10 @@ body:not(.isgas) .gs{display:none!important}
 .facts.mini dd{font-size:18px}
 .qa button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-style:solid}
 code#codeOut{display:block;background:var(--bg);border-radius:8px;padding:8px 10px;font-size:13px;overflow-wrap:anywhere;max-height:120px;overflow:auto}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0e2a31;color:#e4eef0;padding:10px 16px;border-radius:10px;display:none;z-index:9;max-width:min(92vw,520px);text-align:center}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0e2a31;color:#e4eef0;padding:10px 16px;border-radius:10px;display:none;z-index:9;max-width:min(92vw,520px);text-align:center;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.28)}
 .toast.on{display:block}
+/* En pantallas grandes los botones del mapa suelen quedar abajo: el aviso sale arriba para no taparlos. */
+@media(min-width:960px){.toast{bottom:auto;top:16px}}
 dialog{border:0;border-radius:14px;padding:14px;max-width:min(96vw,900px);background:var(--bg);color:var(--ink)}
 dialog img{width:100%;height:auto;display:block;border-radius:8px}
 dialog::backdrop{background:rgba(0,0,0,.6)}
@@ -207,7 +222,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     <span>Biomas <small id="bioCount"></small></span>
     <div class="chips" id="bioChips" aria-label="Biomas"></div>
     <div class="qa" id="bioQuick"><button type="button" data-q="nat">Naturales</button><button type="button" data-q="all">Todos</button><button type="button" data-q="none">Sin vida</button></div>
-    <p class="note">También se activan solos según el clima: si subes la humedad aparecen selvas y pantanos; si la bajas, desiertos.</p>
+    <p class="note">También se activan solos según el clima: si subes la humedad aparecen selvas y pantanos; si la bajas, desiertos. Si deshaces el cambio, se vuelven a quitar.</p>
   </div>
   <div class="grp rk">
     <span>Color del agua</span>
@@ -320,6 +335,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       <div class="grp"><label class="lbl" for="rel3">Relieve en 3D <output id="rel3O"></output></label><input type="range" id="rel3" min="0" max="1" step="0.01" value="0.3"></div>
       <div class="qa" id="shapeQuick"><button type="button" data-s="sphere" aria-pressed="false">Esfera perfecta</button><button type="button" data-s="auto" aria-pressed="false">Según su tamaño</button></div>
       <p class="note" id="shapeMode"></p>
+      <p class="real" id="shapeReal"></p>
       <button class="btn pri" id="exp3Btn2" type="button">Exportar modelo 3D (.zip)</button>
       <p class="note">El .zip trae el modelo .glb con su textura (Blender, visor 3D de Windows, Godot, Unity), una copia .obj con su textura .png y un .stl sin color para impresión 3D.</p>
     </div>
@@ -2063,6 +2079,7 @@ function realismNotes() {
     if (st.temp < 0.25) add('raro', 'Con tan poca atmósfera sus mares estarían congelados por fuera, como Europa, que guarda su océano bajo el hielo.');
     else add('irreal', 'Con tan poca atmósfera, el agua de la superficie hervería o se congelaría: los mares no podrían existir.');
   }
+  if (st.water > 0.004 && st.waterKey !== 'lava' && st.temp >= 0.86 && a.dens >= 0.06) add('raro', `Con ${Math.round(-55 + 140 * st.temp)} °C de media, sus mares se irían evaporando y el vapor atraparía aún más calor, hasta volverse un infierno como Venus.`);
   if (ph.g > 3) add('raro', `Con ${nf1.format(ph.g)} g, un humano no podría ni ponerse de pie.`);
   else if (ph.g < 0.02 && R > 0) add('ok', `Con ${nfSig(ph.g)} g, un buen salto te mandaría al espacio: normal en cuerpos tan chicos.`);
   else if (ph.g > 1.6) add('raro', `Gravedad alta (${nf1.format(ph.g)} g): agotadora para los humanos.`);
@@ -2115,7 +2132,8 @@ function gasNotes() {
   add('ok', `En las nubes la gravedad es de ${nfSig(ph.g)} g. No tiene superficie sólida: más abajo el gas se vuelve líquido y la presión aplastaría cualquier nave.`);
   return sortNotes(out, 'Todo encaja: es una estructura interna creíble para este gigante.');
 }
-function cloudTxt(v) { return v < 0.01 ? 'despejado' : v < 0.3 ? 'pocas' : v < 0.6 ? 'como la Tierra' : v < 0.9 ? 'muy nublado' : 'cubierta total, como Venus'; }
+/* Mismos tramos que cloudNote(): «como la Tierra» entre 50% y 75% de cielo cubierto. */
+function cloudTxt(v) { return v < 0.01 ? 'despejado' : v < 0.3 ? 'pocas' : v < 0.5 ? 'algunas' : v <= 0.75 ? 'como la Tierra' : v < 0.9 ? 'muy nublado' : 'cubierta total, como Venus'; }
 function cloudNote() {
   const v = st.atm.clouds, d = atmEff().dens;
   if (v < 0.01) return ['na', 'Sin nubes: se ve toda la superficie.'];
@@ -2225,10 +2243,20 @@ function updateReal() {
   }
   const rn = ringNote(); realLine($('ringReal'), rn[0], rn[1]);
   const cn2 = cloudNote(); realLine($('cloudReal'), cn2[0], cn2[1]); $('cloudO').className = cn2[0] === 'na' ? '' : cn2[0];
+  const sn = shapeNote(); realLine($('shapeReal'), sn[0], sn[1]);
   const stats = [['Densidad media', nf2.format(ph.rho) + ' g/cm³'], [isGas() ? 'Gravedad en las nubes' : 'Gravedad', nfSig(ph.g) + ' g'], ['Campo magnético', magTxt(ph.B)]];
   $('coreStats').replaceChildren(...stats.map(([k, v]) => { const d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; d.append(dt, dd); return d; }));
   $('coreNotes').replaceChildren(...realismNotes().map(([lv, t]) => { const li = document.createElement('li'), s = document.createElement('span'); s.textContent = t; li.append(badge(lv), s); return li; }));
   drawInterior();
+}
+/* Aviso de realismo de la forma 3D: los cuerpos grandes se redondean por su gravedad, y achatarse o
+   estirarse mucho exige girar rapidísimo. Devuelve el aviso más serio. */
+function shapeNote() {
+  const sh = st.shape, R = radiusKm(), gas = isGas(), ach = sh.achat * 32, alg = sh.alarg * 45, out = [];
+  if (!gas && sh.irreg > autoIrreg() + 0.15 && R >= 200) out.push([R >= 600 ? 'irreal' : 'raro', 'Un cuerpo de este tamaño se redondea por su propia gravedad: las formas de papa solo se ven en cuerpos de menos de unos 200 km de radio, como Fobos o Hiperión.']);
+  if (alg > 10) out.push([R > 1200 ? 'irreal' : 'raro', 'Solo un giro rapidísimo lo estiraría así, como al planeta enano Haumea, que da una vuelta cada 4 horas.']);
+  if (gas ? ach > 12 : ach > 3) out.push([(gas ? ach > 22 : ach > 12) ? 'irreal' : 'raro', gas ? 'Más achatado que Saturno (≈10%), el planeta más achatado del sistema solar: tendría que girar aún más rápido.' : 'Para achatarse tanto, un mundo rocoso tendría que girar rapidísimo: la Tierra está achatada apenas un 0,3%.']);
+  return sortNotes(out, 'Forma creíble para un cuerpo de este tamaño.')[0];
 }
 function autoIrreg() { const R = radiusKm(); if (isGas()) return 0; return R < 150 ? 0.6 : R < 250 ? 0.4 : R < 400 ? 0.2 : R < 700 ? 0.06 : 0; }
 function autoShape() { return isGas() ? { achat: 0.2, alarg: 0, irreg: 0, rel: 0 } : { achat: 0, alarg: 0, irreg: autoIrreg(), rel: 0.3 }; }
@@ -2348,9 +2376,19 @@ function outs() {
   $('coreSizeO').textContent = `${pctTxt(st.core.size)} del radio · ${NF.format(Math.round(st.core.size * radiusKm()))} km`;
   $('coreHeatO').textContent = heatTxt(st.core.heat);
   updateReal();
+  ariaRanges();
 }
+/* Los lectores de pantalla leen cada deslizador con su texto («68%», «templada») en vez del número interno. */
+function ariaRanges() {
+  document.querySelectorAll('input[type=range]').forEach(r => {
+    const o = r.id === 'areaR' ? null : $(r.id === 'cloudA' ? 'cloudO' : r.id + 'O');
+    const t = r.id === 'areaR' ? `${$('areaTxt').value} km²` : o && o.textContent;
+    if (t) r.setAttribute('aria-valuetext', t);
+  });
+}
+function areaLimits() { return isGas() ? [5e8, 3e11] : [1e4, 2e10]; }
 function setArea(a, silent) {
-  const gas = isGas(); a = Math.max(gas ? 5e8 : 1e4, Math.min(gas ? 3e11 : 2e10, a)); st.area = Math.round(a);
+  const [lo, hi] = areaLimits(); a = Math.max(lo, Math.min(hi, a)); st.area = Math.round(a);
   $('areaTxt').value = NF.format(st.area);
   if (document.activeElement !== $('areaR')) $('areaR').value = Math.log10(a).toFixed(4);
   const R = radiusKm();
@@ -2507,9 +2545,10 @@ function render() {
   if (!world) return;
   const is3 = st.proj === '3d';
   $('zoomBtn').hidden = is3; $('spinBtn').hidden = !is3 || !G3.ok; $('view').classList.toggle('globe', is3 && !G3.ok);
-  $('hint').textContent = is3 ? 'Arrastra para girar el planeta, pellizca o usa la rueda para acercarte, y toca dos veces para centrarlo.' : 'Toca el mapa para ampliarlo.';
-  if (is3 && G3.ok) { cv.hidden = true; $('g3').hidden = false; $('view').classList.remove('zoom'); show3D(); return; }
-  stop3D(); $('g3').hidden = true; cv.hidden = false;
+  if (is3) $('view').classList.remove('zoom');
+  setHint();
+  if (is3 && G3.ok) { cv.hidden = true; $('g3').hidden = false; show3D(); return; }
+  stop3D(); paintSky(false); $('g3').hidden = true; cv.hidden = false;
   if (is3) { $('view').classList.remove('zoom'); renderCpuGlobe(false); return; }
   const style = wcfg.style, base = wcfg.W >= 2048 ? 3200 : 2048, CW = base, CH = base / 2;
   if (cv.width !== CW || cv.height !== CH) { cv.width = CW; cv.height = CH; }
@@ -3198,7 +3237,25 @@ function size3() {
   return s;
 }
 let bgDirty = true;
+/* La vista 3D es cuadrada: a los lados del cuadrado se pinta el mismo cielo (color y estrellas)
+   para que no queden franjas lisas. Se aplica con CSSOM y una imagen data:, permitidas por la CSP. */
+let skyTile = '', skyStyle = '';
+function paintSky(on) {
+  const vw = $('view');
+  if (!on || !wcfg) { if (skyStyle) { vw.style.backgroundColor = ''; vw.style.backgroundImage = ''; skyStyle = ''; } return; }
+  const style = wcfg.style; if (skyStyle === style) return; skyStyle = style;
+  vw.style.backgroundColor = `rgb(${bgColor(style)})`;
+  if (style === 'realista') {
+    if (!skyTile) {
+      const n = 256, c = document.createElement('canvas'); c.width = n; c.height = n; const x = c.getContext('2d');
+      for (let i = 0; i < n * n / 2600; i++) { const b = Math.round(90 + hash(i * 3 + 7) * 165); x.fillStyle = `rgb(${b},${b},${b + 10})`; x.fillRect(Math.floor(hash(i * 3 + 1) * n), Math.floor(hash(i * 3 + 2) * n), 1.5, 1.5); }
+      skyTile = c.toDataURL('image/png');
+    }
+    vw.style.backgroundImage = `url(${skyTile})`;
+  } else vw.style.backgroundImage = '';
+}
 function paintBg3() {
+  paintSky(true);
   const c = $('g3bg'), x = c.getContext('2d'), s = c.width, style = wcfg.style;
   const bg = bgColor(style); x.fillStyle = `rgb(${bg})`; x.fillRect(0, 0, s, s);
   if (style === 'realista') for (let i = 0; i < s * s / 2600; i++) { const b = 90 + hash(i * 3 + 7) * 165; x.fillStyle = `rgb(${b},${b},${b + 10})`; x.fillRect(Math.floor(hash(i * 3 + 1) * s), Math.floor(hash(i * 3 + 2) * s), 1.5, 1.5); }
@@ -3375,7 +3432,10 @@ function buildSTL(m, scale) {
   }
   return new Uint8Array(out);
 }
-function fileBase() { return (world.worldName + ' ' + wcfg.seed).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 _-]/g, '').trim().replace(/\s+/g, '_') || 'mundo'; }
+/* Nombre base de los archivos: sin tildes ni símbolos y con un largo máximo, porque una semilla muy larga
+   daría un nombre que Windows y los navegadores no aceptan (máx. ~255 caracteres con la extensión). */
+const FILE_BASE_MAX = 80;
+function fileBase() { return (world.worldName + ' ' + wcfg.seed).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 _-]/g, '').trim().replace(/\s+/g, '_').slice(0, FILE_BASE_MAX).replace(/[_-]+$/, '') || 'mundo'; }
 /* Devuelve 'ok' | 'declined' | 'nodl' | 'error'. Cada plataforma decide cómo guardar. */
 async function saveBlob(blob, name) {
   try { return await PLATFORM.saveFile(blob, name, toast); }
@@ -3600,21 +3660,30 @@ PLATFORM.onSnapshot(() => st);
 
 /* ---------- Eventos ---------- */
 const AUTO = [
-  { b: ['hielo', 'tundra'], when: c => c.temp < 0.3, why: 'por el frío' },
-  { b: ['taiga'], when: c => c.temp < 0.42 && c.hum > 0.35, why: 'por el frío húmedo' },
-  { b: ['desierto'], when: c => c.hum < 0.32, why: 'por la sequía' },
-  { b: ['sabana'], when: c => c.temp > 0.65 && c.hum < 0.62, why: 'por el calor seco' },
-  { b: ['selva'], when: c => c.temp > 0.6 && c.hum > 0.7, why: 'por el calor húmedo' },
-  { b: ['pantano'], when: c => c.hum > 0.78, why: 'por la humedad' },
-  { b: ['volcanico'], when: c => c.volc > 0.45, why: 'por los volcanes' }
+  { b: ['hielo', 'tundra'], when: c => c.temp < 0.3, why: 'por el frío', whyOff: 'ya no hace tanto frío' },
+  { b: ['taiga'], when: c => c.temp < 0.42 && c.hum > 0.35, why: 'por el frío húmedo', whyOff: 'ya no hay frío húmedo' },
+  { b: ['desierto'], when: c => c.hum < 0.32, why: 'por la sequía', whyOff: 'ya no hay sequía' },
+  { b: ['sabana'], when: c => c.temp > 0.65 && c.hum < 0.62, why: 'por el calor seco', whyOff: 'ya no hay calor seco' },
+  { b: ['selva'], when: c => c.temp > 0.6 && c.hum > 0.7, why: 'por el calor húmedo', whyOff: 'ya no hay calor húmedo' },
+  { b: ['pantano'], when: c => c.hum > 0.78, why: 'por la humedad', whyOff: 'ya no hay tanta humedad' },
+  { b: ['volcanico'], when: c => c.volc > 0.45, why: 'por los volcanes', whyOff: 'ya no hay tantos volcanes' }
 ];
 let lastClim = { temp: st.temp, hum: st.hum, volc: st.volc };
+/* Biomas que se activaron solos y que el usuario no ha tocado: si el clima vuelve atrás, se quitan solos. */
+const autoOn = new Set();
 function autoActivate() {
   if (isGas()) { lastClim = { temp: st.temp, hum: st.hum, volc: st.volc }; return; }
-  const prev = lastClim, on = [], whys = [];
-  for (const r of AUTO) if (r.when(st) && !r.when(prev)) r.b.forEach(b => { if (!(st.biomes[b] > 0)) { st.biomes[b] = 50; on.push(BIO.find(x => x.id === b).label); if (!whys.includes(r.why)) whys.push(r.why); } });
+  const prev = lastClim, on = [], whys = [], off = [], offWhys = [], lbl = b => BIO.find(x => x.id === b).label;
+  for (const r of AUTO) {
+    const now = r.when(st), was = r.when(prev);
+    if (now && !was) r.b.forEach(b => { if (!(st.biomes[b] > 0)) { st.biomes[b] = 50; autoOn.add(b); on.push(lbl(b)); if (!whys.includes(r.why)) whys.push(r.why); } });
+    else if (!now && was) r.b.forEach(b => { if (autoOn.has(b) && st.biomes[b] > 0) { delete st.biomes[b]; autoOn.delete(b); off.push(lbl(b)); if (!offWhys.includes(r.whyOff)) offWhys.push(r.whyOff); } });
+  }
   lastClim = { temp: st.temp, hum: st.hum, volc: st.volc };
-  if (on.length) { document.querySelectorAll('#bioChips input').forEach(e => e.checked = st.biomes[e.dataset.b] > 0); renderCoverage(); outs(); toast(`Se activó solo: ${on.join(', ')} (${whys.join(', ')})`); }
+  if (on.length || off.length) {
+    document.querySelectorAll('#bioChips input').forEach(e => e.checked = st.biomes[e.dataset.b] > 0); renderCoverage(); outs();
+    toast([on.length ? `Se activó solo: ${on.join(', ')} (${whys.join(', ')})` : '', off.length ? `Se quitó solo: ${off.join(', ')} (${offWhys.join(', ')})` : ''].filter(Boolean).join('. '));
+  }
 }
 function rnd() { const A = ['Kor', 'Vel', 'Ash', 'Myr', 'Tal', 'Zen', 'Ory', 'Bel', 'Cyr', 'Dra', 'Eld', 'Fen', 'Gal', 'Hal', 'Ith', 'Jor', 'Kae', 'Lum', 'Nyx', 'Ost', 'Pra', 'Qel', 'Rho', 'Syl', 'Tor', 'Umb', 'Vas', 'Wyr', 'Xan', 'Yra']; const B = ['a', 'on', 'is', 'ar', 'eth', 'ia', 'os', 'um', 'ea', 'ir']; return A[Math.floor(Math.random() * A.length)] + B[Math.floor(Math.random() * B.length)] + '-' + Math.floor(Math.random() * 9000 + 1000); }
 function autoCoreUpdate() { if (st.core.auto) { Object.assign(st.core, realCore(), { auto: true }); syncAtmCoreUI(); } }
@@ -3645,7 +3714,22 @@ function updateRings() { ringDirty = true; outs(); if (st.proj === '3d' && activ
 $('dice').addEventListener('click', () => { st.seed = rnd(); $('seed').value = st.seed; meshDirty = true; regen(); });
 $('seed').addEventListener('change', () => { st.seed = $('seed').value; meshDirty = true; regen(); });
 $('seed').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('seed').blur(); } });
-$('areaTxt').addEventListener('change', () => { const a = +String($('areaTxt').value).replace(/[^0-9]/g, ''); if (a > 0) { setArea(a); sizeChanged(); regen(); } else setArea(st.area); });
+/* Lee la superficie escrita: acepta puntos de miles (510.072.000) y notación científica (1e9 o 1,5e9).
+   Lo que va después de una coma decimal se ignora: el mínimo ya es de miles de km². */
+function parseArea(raw) {
+  const s = String(raw).trim();
+  if (/^\d+([.,]\d+)?e\d+$/i.test(s)) return Number(s.replace(',', '.'));
+  if (s.includes('-')) return NaN;
+  return +s.split(',')[0].replace(/[^0-9]/g, '');
+}
+$('areaTxt').addEventListener('change', () => {
+  const a = parseArea($('areaTxt').value);
+  if (!(a > 0)) { setArea(st.area); toast('Escribe la superficie en km² solo con números, por ejemplo 510.072.000.'); return; }
+  const [lo, hi] = areaLimits(), de = isGas() ? ' de un gigante gaseoso' : '';
+  if (a < lo) toast(`La superficie mínima${de} es ${NF.format(lo)} km²: la dejé en ese valor.`);
+  else if (a > hi) toast(`La superficie máxima${de} es ${NF.format(hi)} km²: la dejé en ese valor.`);
+  setArea(a); sizeChanged(); regen();
+});
 $('areaR').addEventListener('input', () => { st.area = Math.round(Math.pow(10, +$('areaR').value)); $('areaTxt').value = NF.format(st.area); const R = radiusKm(); $('areaNote').textContent = `Radio ${NF.format(Math.round(R))} km · ${classTxt()}`; });
 $('areaR').addEventListener('change', () => { setArea(Math.pow(10, +$('areaR').value)); sizeChanged(); regen(); });
 $('areaPresets').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setArea(+b.dataset.a); sizeChanged(); regen(); });
@@ -3692,15 +3776,17 @@ $('terrChips').addEventListener('change', e => {
   st.craters = t.craters != null ? t.craters : autoCraters();
   autoCoreUpdate(); syncSliders(); autoActivate(); regen();
 });
-$('bioChips').addEventListener('change', e => { const b = e.target.dataset.b; if (!b) return; if (e.target.checked) st.biomes[b] = st.biomes[b] > 0 ? st.biomes[b] : 50; else delete st.biomes[b]; renderCoverage(); outs(); regen(); });
+$('bioChips').addEventListener('change', e => { const b = e.target.dataset.b; if (!b) return; autoOn.delete(b); if (e.target.checked) st.biomes[b] = st.biomes[b] > 0 ? st.biomes[b] : 50; else delete st.biomes[b]; renderCoverage(); outs(); regen(); });
 $('bioQuick').addEventListener('click', e => {
   const q = e.target.closest('button'); if (!q) return;
+  autoOn.clear();
   st.biomes = q.dataset.q === 'nat' ? natBiomes() : q.dataset.q === 'all' ? Object.fromEntries(BIO.map(b => [b.id, 50])) : {};
   document.querySelectorAll('#bioChips input').forEach(x => x.checked = st.biomes[x.dataset.b] > 0); renderCoverage(); outs(); regen();
 });
 $('covList').addEventListener('input', e => { const b = e.target.dataset.b; if (!b) return; const o = $('covo-' + b); if (o) o.textContent = +e.target.value === 0 ? 'se quitará' : 'nivel ' + e.target.value; });
 $('covList').addEventListener('change', e => {
   const b = e.target.dataset.b; if (!b) return; const v = +e.target.value;
+  autoOn.delete(b);
   if (v <= 0) { delete st.biomes[b]; document.querySelector(`#bioChips input[data-b="${b}"]`).checked = false; renderCoverage(); } else st.biomes[b] = v;
   outs(); regen();
 });
@@ -3746,6 +3832,11 @@ $('shapeQuick').addEventListener('click', e => {
   saveLocal();
 });
 document.querySelectorAll('input[name=proj]').forEach(el => el.addEventListener('change', () => { st.proj = el.value; $('view').classList.remove('zoom'); $('zoomBtn').textContent = 'Ampliar'; render(); outs(); saveLocal(); }));
+function setHint() {
+  const zoom = $('view').classList.contains('zoom');
+  $('hint').textContent = st.proj === '3d' ? 'Arrastra para girar el planeta, pellizca o usa la rueda para acercarte, y toca dos veces para centrarlo.'
+    : zoom ? 'Arrastra el mapa para recorrerlo; tócalo sin arrastrar para reducirlo.' : 'Toca el mapa para ampliarlo.';
+}
 function toggleZoom(ev) {
   const vw = $('view'); if (st.proj === '3d') return;
   const on = !vw.classList.contains('zoom');
@@ -3753,9 +3844,26 @@ function toggleZoom(ev) {
   if (ev && ev.offsetX != null && ev.target === cv) { fx = ev.offsetX / cv.clientWidth; fy = ev.offsetY / cv.clientHeight; }
   vw.classList.toggle('zoom', on); $('zoomBtn').textContent = on ? 'Reducir' : 'Ampliar';
   if (on) { vw.scrollLeft = fx * cv.clientWidth - vw.clientWidth / 2; vw.scrollTop = fy * cv.clientHeight - vw.clientHeight / 2; }
+  setHint();
 }
 $('zoomBtn').addEventListener('click', () => toggleZoom(null));
-cv.addEventListener('click', ev => toggleZoom(ev));
+/* Con el mapa ampliado, arrastrar con el ratón lo desplaza (en pantallas táctiles ya se desliza con el dedo).
+   Si hubo arrastre, el clic que llega al soltar no reduce el mapa. */
+let pan = null, panMoved = false;
+cv.addEventListener('pointerdown', e => {
+  panMoved = false;
+  if (e.pointerType !== 'mouse' || e.button !== 0 || st.proj === '3d' || !$('view').classList.contains('zoom')) return;
+  const vw = $('view'); pan = { x: e.clientX, y: e.clientY, l: vw.scrollLeft, t: vw.scrollTop, id: e.pointerId };
+});
+cv.addEventListener('pointermove', e => {
+  if (!pan || e.pointerId !== pan.id) return;
+  const dx = e.clientX - pan.x, dy = e.clientY - pan.y;
+  if (!panMoved) { if (Math.hypot(dx, dy) < 5) return; panMoved = true; cv.setPointerCapture(e.pointerId); $('view').classList.add('panning'); }
+  const vw = $('view'); vw.scrollLeft = pan.l - dx; vw.scrollTop = pan.t - dy;
+});
+const panEnd = () => { if (!pan) return; pan = null; $('view').classList.remove('panning'); };
+cv.addEventListener('pointerup', panEnd); cv.addEventListener('pointercancel', panEnd);
+cv.addEventListener('click', ev => { if (panMoved) { panMoved = false; return; } toggleZoom(ev); });
 let cdrag = null, craf = 0;
 cv.addEventListener('pointerdown', e => { if (st.proj !== '3d' || G3.ok) return; cdrag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
 cv.addEventListener('pointermove', e => {
@@ -3801,7 +3909,7 @@ $('exp3Btn').addEventListener('click', export3D);
 $('exp3Btn2').addEventListener('click', export3D);
 $('dlgClose').addEventListener('click', () => $('dlg').close());
 $('copyCode').addEventListener('click', async () => { const t = $('codeOut').textContent; try { await navigator.clipboard.writeText(t); toast('Código copiado'); } catch (e) { const r = document.createRange(); r.selectNodeContents($('codeOut')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('Selecciona y copia el código'); } });
-$('loadCode').addEventListener('click', () => { try { st = sanitize(decodeCode($('codeIn').value)); fixShapeAuto(); $('codeIn').value = ''; lastClim = { temp: st.temp, hum: st.hum, volc: st.volc }; if (st.core.auto) Object.assign(st.core, realCore(), { auto: true }); syncUI(); meshDirty = true; bakeDirty = true; regen(); toast('Mundo cargado'); } catch (e) { toast('Ese código no es válido'); } });
+$('loadCode').addEventListener('click', () => { try { st = sanitize(decodeCode($('codeIn').value)); fixShapeAuto(); $('codeIn').value = ''; lastClim = { temp: st.temp, hum: st.hum, volc: st.volc }; autoOn.clear(); if (st.core.auto) Object.assign(st.core, realCore(), { auto: true }); syncUI(); meshDirty = true; bakeDirty = true; regen(); toast('Mundo cargado'); } catch (e) { toast('Ese código no es válido'); } });
 
 /* ---------- Arranque ---------- */
 function start(d) {
