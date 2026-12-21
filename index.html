@@ -159,6 +159,23 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .lay{max-height:none}
 /* Utilidades (reemplazan estilos en línea, para cumplir la CSP) */
 .p0{padding:0}.mt10{margin-top:10px}.mb10{margin:0 0 10px}.tr{text-align:right}
+.paintBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:10px;border:1px solid var(--edge);border-radius:12px;background:var(--bg)}
+.paintBar select{min-height:40px;max-width:260px}
+.paintBar .seg span{min-height:38px;font-size:14px;padding:0 10px}
+.paintBar .bsz{display:flex;align-items:center;gap:6px;font-size:14px}
+.psw{width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.35);flex:none}
+.psw.none{background:repeating-linear-gradient(45deg,#ccc 0 4px,#fff 4px 8px)!important}
+.painting .view>canvas{cursor:crosshair;touch-action:none}
+.checks.one{grid-template-columns:1fr}
+.natEdit{display:grid;gap:10px;margin-top:8px}
+.natRow{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;padding:8px;border:1px solid var(--edge);border-radius:10px}
+.natRow input[type=color]{width:44px;height:40px;padding:2px;grid-row:span 2}
+.natRow input[type=text]{min-width:0;grid-column:2/-1}
+.natRow select{min-width:0}
+.natRow .natDel{grid-column:1/-1;justify-self:start;min-height:32px;padding:0 10px;border-radius:8px;border:1px dashed var(--edge);background:transparent;cursor:pointer}
+.natRow small{grid-column:1/-1;font-size:13px;opacity:.85}
+.natRow small.warn{color:light-dark(#9a5a00,#ffbf66);opacity:1}
+#paintBtn[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-style:solid}
 </style>
 </head>
 <body>
@@ -189,6 +206,19 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       <button class="btn pri" id="saveBtn" type="button">Guardar PNG</button>
       <button class="btn pri" id="exp3Btn" type="button">Exportar 3D</button>
     </div>
+  </div>
+  <div class="paintBar" id="paintBar" hidden>
+    <span class="psw" id="paintSw" aria-hidden="true"></span>
+    <select id="paintNat" aria-label="Nación que vas a pintar"></select>
+    <div class="seg" role="radiogroup" aria-label="Herramienta">
+      <label title="Pinta provincias sueltas"><input type="radio" name="ptool" value="pincel" checked><span>Pincel</span></label>
+      <label title="Pinta y además rellena las zonas que quedan rodeadas por la nación"><input type="radio" name="ptool" value="huecos"><span>Pincel que rellena huecos</span></label>
+      <label title="Cambia de una vez todo un territorio que se toca"><input type="radio" name="ptool" value="cubo"><span>Cubo</span></label>
+      <label title="Deja las provincias como tierra de nadie"><input type="radio" name="ptool" value="borrar"><span>Borrar</span></label>
+    </div>
+    <label class="bsz">Tamaño <input type="range" id="brush" min="1" max="5" step="1" value="2"></label>
+    <button class="btn" id="paintUndo" type="button">Deshacer</button>
+    <button class="btn pri" id="paintDone" type="button">Listo</button>
   </div>
   <p class="hint" id="hint">Toca el mapa para ampliarlo.</p>
 </section>
@@ -335,7 +365,6 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       <div class="grp rk"><label class="lbl" for="relief">Relieve <output id="reliefO"></output></label><input type="range" id="relief" min="0" max="1" step="0.01" value="0.5"></div>
       <div class="grp rk"><label class="lbl" for="craters">Cráteres <output id="cratersO"></output></label><input type="range" id="craters" min="0" max="1" step="0.01" value="0.06"></div>
       <div class="grp rk"><label class="lbl" for="volc">Volcanes <output id="volcO"></output></label><input type="range" id="volc" min="0" max="1" step="0.01" value="0"></div>
-      <div class="grp pl"><label class="lbl" for="nations" id="nationsL">Naciones <output id="nationsO"></output></label><input type="range" id="nations" min="0" max="16" step="1" value="8"></div>
       <h3 class="rk">Cuánto abarca cada bioma</h3>
       <p class="note rk">El porcentaje es la parte de la tierra firme que ocupa ahora. Llevar un bioma a 0 lo quita.</p>
       <div class="p0 adv rk" id="covList"></div>
@@ -349,6 +378,29 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
         <label><input type="checkbox" id="legend">Leyenda</label>
         <label><input type="checkbox" id="hq">Alta calidad (lento)</label>
       </div>
+    </div>
+  </details>
+  <details id="natBox" class="pl">
+    <summary id="natSum">Naciones y fronteras</summary>
+    <div class="adv">
+      <div class="grp"><label class="lbl" for="nations" id="nationsL">Naciones <output id="nationsO"></output></label><input type="range" id="nations" min="0" max="16" step="1" value="8"></div>
+      <div class="grp rk">
+        <span>Nivel tecnológico general</span>
+        <div class="chips" id="techChips" role="radiogroup" aria-label="Nivel tecnológico general">
+          <label><input type="radio" name="techG" value="-1" checked><span>Auto</span></label>
+          <label><input type="radio" name="techG" value="0"><span>Tribal</span></label>
+          <label><input type="radio" name="techG" value="1"><span>Medieval</span></label>
+          <label><input type="radio" name="techG" value="2"><span>Industrial</span></label>
+          <label><input type="radio" name="techG" value="3"><span>Moderna</span></label>
+          <label><input type="radio" name="techG" value="4"><span>Espacial</span></label>
+        </div>
+        <p class="note">La mayoría de las naciones queda cerca de este nivel. «Auto» es medieval, o espacial si los nombres son de ciencia ficción.</p>
+      </div>
+      <div class="grp rk"><label class="lbl" for="natVar">Diferencias entre naciones <output id="natVarO"></output></label><input type="range" id="natVar" min="0" max="1" step="0.01" value="0.3"></div>
+      <div class="checks one rk"><label><input type="checkbox" id="natTribes" checked>Pueden aparecer pueblos tribales aislados (a veces no aparece ninguno)</label></div>
+      <div class="qa rk"><button type="button" id="paintBtn" aria-pressed="false">Editar fronteras (pintar)</button><button type="button" id="natAdd">Nueva nación</button><button type="button" id="natReset">Restaurar fronteras</button><button type="button" id="natFree">Restaurar nombres y gobiernos</button></div>
+      <p class="note rk">Cada nación: color, nombre, forma de gobierno y nivel tecnológico. El título del país (Reino de…, República de…) sale del gobierno.</p>
+      <div class="natEdit rk" id="natEdit"></div>
     </div>
   </details>
   <details id="coreBox" class="nbh">
@@ -655,6 +707,22 @@ var POLITY = {
   fantasia: ['Reino de','Imperio de','Principado de','Ducado de','República de','Confederación de','Sultanato de','Clanes de','Teocracia de','Marca de','Liga de','Califato de'],
   scifi: ['Federación de','Colonia','Hegemonía de','Protectorado de','Consorcio','Unión de','Directorio de','Comuna de','Concordato de','Mandato de']
 };
+/* Niveles tecnológicos y formas de gobierno. GOVS: [id, nombre, prefijo del país, nivel mín, nivel máx, peso al azar]. */
+var TECHS = ['Tribal', 'Medieval', 'Revolución industrial', 'Moderna', 'Espacial'];
+var GOVS = [
+  ['clanes', 'Clanes', 'Clanes de', 0, 0, 3], ['jefatura', 'Jefatura', 'Jefatura de', 0, 0, 3], ['ancianos', 'Consejo de ancianos', 'Tierras de', 0, 0, 2],
+  ['teocracia', 'Teocracia', 'Teocracia de', 0, 4, 1], ['reino', 'Monarquía', 'Reino de', 1, 2, 5], ['feudal', 'Señorío feudal', 'Ducado de', 1, 1, 3],
+  ['principado', 'Principado', 'Principado de', 1, 2, 2], ['imperio', 'Imperio', 'Imperio de', 1, 4, 2], ['sultanato', 'Sultanato', 'Sultanato de', 1, 2, 1],
+  ['republica', 'República', 'República de', 1, 4, 3], ['liga', 'Liga mercantil', 'Liga de', 1, 2, 1], ['ciudad', 'Ciudad-estado', 'Ciudad libre de', 1, 3, 1],
+  ['confed', 'Confederación', 'Confederación de', 1, 4, 1], ['constitucional', 'Monarquía constitucional', 'Reino Unido de', 2, 4, 3],
+  ['dictadura', 'Dictadura', 'Estado de', 2, 4, 2], ['junta', 'Junta militar', 'Protectorado de', 2, 4, 1], ['comuna', 'Comuna', 'Comuna de', 2, 4, 1],
+  ['popular', 'Partido único', 'República Popular de', 3, 4, 2], ['federal', 'Democracia federal', 'Estados Federados de', 3, 4, 3],
+  ['federacion', 'Federación planetaria', 'Federación de', 4, 4, 3], ['corporacion', 'Corporatocracia', 'Consorcio', 4, 4, 2],
+  ['tecnocracia', 'Tecnocracia', 'Directorio de', 4, 4, 2], ['hegemonia', 'Hegemonía', 'Hegemonía de', 4, 4, 2], ['colonia', 'Colonia', 'Colonia', 4, 4, 2],
+  ['ia', 'Gobierno de una IA', 'Mandato de', 4, 4, 1], ['otro', 'Otro (sin título)', '', 0, 4, 0]
+];
+function govById(id) { for (var g = 0; g < GOVS.length; g++) if (GOVS[g][0] === id) return GOVS[g]; return null; }
+function govName(gov, name) { var g = govById(gov), pre = g ? g[2] : ''; return pre ? pre + ' ' + name : name; }
 function makeNamer(seed, lang, salt) {
   var r = makeRng(seed + '#n'), keys = Object.keys(LANGS);
   var pickIdx = Math.floor(r() * keys.length);
@@ -1025,7 +1093,7 @@ function stageHydro(S, c) {
     labels.push({ lon: cr.lon, lat: cr.lat, text: 'Cráter ' + namer.word(), kind: 'crater', w: cr.r }); nCr++;
   }
   // ---- naciones y ciudades ----
-  var owner = null, nations = [], cities = [], borders = [];
+  var owner = null, nations = [], cities = [], seeds = [];
   if (c.nations > 0 && landFrac > 0.003) {
     var pr = makeRng(c.seed + '#p' + c.nations + '|' + c.water.toFixed(3));
     var scifi = namer.lang === 'scifi';
@@ -1045,7 +1113,6 @@ function stageHydro(S, c) {
     }
     cands.sort(function (p1, p2) { return p2.s - p1.s; });
     var nWant = Math.round(c.nations), ster = 4 * PI * landFrac, sepRad = Math.sqrt(ster / nWant) * 0.72;
-    var seeds = [];
     for (k = 0; k < cands.length && seeds.length < nWant; k++) if (sepOK(seeds, [cands[k].lon, cands[k].lat], sepRad)) seeds.push(cands[k]);
     owner = new Int16Array(N).fill(-1);
     var landN = 0; for (i = 0; i < N; i++) landN += land[i];
@@ -1079,7 +1146,6 @@ function stageHydro(S, c) {
       var py2 = clamp(Math.round((0.5 - mlat / PI) * H - 0.5), 0, H - 1), px2 = ((Math.round((mlon + PI) / TAU * W - 0.5) % W) + W) % W;
       if (owner[py2 * W + px2] !== k) { mlon = seeds[k].lon; mlat = seeds[k].lat + 0.035; }
       nations.push({ name: full, short: base2, area: q3.a * pixA, lon: mlon, lat: mlat, cities: [] });
-      labels.push({ lon: mlon, lat: mlat, text: full, kind: 'nacion', w: q3.a / tot, nation: k });
     }
     // ciudades
     var cityCount = new Int32Array(seeds.length), sepCity = sepRad * 0.3, all = [];
@@ -1095,23 +1161,74 @@ function stageHydro(S, c) {
       var cn2 = namer.word(), cobj2 = { lon: cd.lon, lat: cd.lat, name: cn2, capital: false, nation: ow2 };
       cities.push(cobj2); all.push(cobj2); cityCount[ow2]++; nations[ow2].cities.push(cn2);
     }
-    // fronteras (método de puntos medios sobre etiquetas múltiples)
-    var lab = function (ix) { return land[ix] ? owner[ix] : -2; };
-    var mpx = [], mpy = [];
-    for (y = 0; y < H - 1; y++) for (x = 0; x < W; x++) {
-      var xr = x + 1 < W ? x + 1 : 0;
-      var A1 = lab(y * W + x), B1 = lab(y * W + xr), C1 = lab((y + 1) * W + xr), D1 = lab((y + 1) * W + x);
-      if (A1 === B1 && B1 === C1 && C1 === D1) continue;
-      mpx.length = 0; mpy.length = 0;
-      var cross = function (p, q4) { return p !== q4 && p !== -2 && q4 !== -2 && (p >= 0 || q4 >= 0); };
-      if (cross(A1, B1)) { mpx.push(x + 0.5); mpy.push(y); }
-      if (cross(B1, C1)) { mpx.push(x + 1); mpy.push(y + 0.5); }
-      if (cross(D1, C1)) { mpx.push(x + 0.5); mpy.push(y + 1); }
-      if (cross(A1, D1)) { mpx.push(x); mpy.push(y + 0.5); }
-      if (mpx.length === 0) continue;
-      if (mpx.length === 2) borders.push(lonOf(mpx[0], W), latOf(mpy[0], H), lonOf(mpx[1], W), latOf(mpy[1], H));
-      else for (var m = 0; m < mpx.length; m++) borders.push(lonOf(mpx[m], W), latOf(mpy[m], H), lonOf(x + 0.5, W), latOf(y + 0.5, H));
+  }
+  // ---- provincias: piezas pequeñas de tierra que siguen el relieve. Las naciones son grupos de provincias
+  // y el usuario las reasigna pintando. Las semillas se eligen en longitud/latitud, así que casi no dependen de la resolución.
+  var prov = null, provs = null;
+  if (landFrac > 0.003) {
+    var nP = Math.round(clamp(140 + 1300 * landFrac, 60, 1200)), pp = makeRng(c.seed + '#prov|' + c.water.toFixed(3));
+    var sepP = Math.cos(Math.sqrt(4 * PI * landFrac / nP) * 0.7), pS = [], pX = [], pY = [], pZ = [];
+    for (k = 0; k < nP * 14 && pS.length < nP; k++) {
+      var pla = Math.asin(2 * pp() - 1), plo = pp() * TAU - PI;
+      var pyy = clamp(Math.round((0.5 - pla / PI) * H - 0.5), 0, H - 1), pxx = ((Math.round((plo + PI) / TAU * W - 0.5) % W) + W) % W, pi0 = pyy * W + pxx;
+      if (!land[pi0]) continue;
+      var vx = Math.cos(pla) * Math.cos(plo), vy = Math.sin(pla), vz = Math.cos(pla) * Math.sin(plo), okP = true;
+      for (var q5 = 0; q5 < pS.length; q5++) if (vx * pX[q5] + vy * pY[q5] + vz * pZ[q5] > sepP) { okP = false; break; }
+      if (!okP) continue;
+      pS.push(pi0); pX.push(vx); pY.push(vy); pZ.push(vz);
     }
+    prov = new Int16Array(N).fill(-1);
+    for (k = 0; k < pS.length; k++) prov[pS[k]] = k;
+    // islas sin semilla: cada pedazo de tierra recibe al menos una provincia
+    if (lc) {
+      var seen = new Uint8Array(lc.list.length);
+      for (k = 0; k < pS.length; k++) seen[lc.comp[pS[k]]] = 1;
+      for (i = 0; i < N && pS.length < 3000; i++) { var cmp = lc.comp[i]; if (cmp >= 0 && !seen[cmp]) { seen[cmp] = 1; prov[i] = pS.length; pS.push(i); } }
+    }
+    var landN2 = 0; for (i = 0; i < N; i++) landN2 += land[i];
+    var pd = new Float32Array(N).fill(1e30), ph = makeHeap(landN2 * 4 + 64), pops2 = 0;
+    for (k = 0; k < pS.length; k++) { pd[pS[k]] = 0; ph.push(pS[k], 0); }
+    while (ph.size() && pops2++ < landN2 * 10 + 1000) {
+      var pc = ph.pop(), py0 = (pc / W) | 0, px0 = pc - py0 * W, pd0 = pd[pc], po = prov[pc];
+      for (var pa = -1; pa <= 1; pa++) {
+        var py1 = py0 + pa; if (py1 < 0 || py1 >= H) continue;
+        for (var pb = -1; pb <= 1; pb++) {
+          if (!pa && !pb) continue;
+          var px1 = px0 + pb; if (px1 < 0) px1 += W; else if (px1 >= W) px1 -= W;
+          var pn = py1 * W + px1; if (!land[pn]) continue;
+          var phx = pb ? cw[py1] : 0, pev = e[pn] > 0 ? e[pn] : 0;
+          var pnd = pd0 + Math.sqrt(phx * phx + (pa ? 1 : 0)) * (1 + 1.6 * pev * Math.sqrt(pev) + (acc && acc[pn] > rthr * 3 ? 0.6 : 0));
+          if (pnd < pd[pn] - 1e-6 && ph.size() < landN2 * 4 + 60) { pd[pn] = pnd; prov[pn] = po; ph.push(pn, pnd); }
+        }
+      }
+    }
+    var nPr = pS.length, pArea = new Float64Array(nPr), pCoast = new Uint8Array(nPr), adjS = {}, adjL = [];
+    for (k = 0; k < nPr; k++) adjL.push([]);
+    var seaComp = null;
+    if (hasWater) { seaComp = new Uint8Array(wc.list.length); for (k = 0; k < wc.list.length; k++) seaComp[k] = wc.list[k].area / totalSter > 0.003 ? 1 : 0; }
+    var isSea = function (ix) { return wat[ix] && seaComp[wc.comp[ix]]; };
+    var addAdj = function (p1, p2) { if (p1 === p2 || p1 < 0 || p2 < 0) return; var kk = p1 < p2 ? p1 * 4096 + p2 : p2 * 4096 + p1; if (adjS[kk]) return; adjS[kk] = 1; adjL[p1].push(p2); adjL[p2].push(p1); };
+    for (y = 0; y < H; y++) for (x = 0, i = y * W; x < W; x++, i++) {
+      var pv = prov[i]; if (pv < 0) continue;
+      pArea[pv] += cw[y] * pixA;
+      var xr2 = x + 1 < W ? i + 1 : i + 1 - W, xl2 = x > 0 ? i - 1 : i - 1 + W, dn = y + 1 < H ? i + W : -1, upi = y > 0 ? i - W : -1;
+      addAdj(pv, prov[xr2]); if (dn >= 0) addAdj(pv, prov[dn]);
+      if (seaComp && !pCoast[pv] && (isSea(xr2) || isSea(xl2) || (dn >= 0 && isSea(dn)) || (upi >= 0 && isSea(upi)))) pCoast[pv] = 1;
+    }
+    // nación de cada provincia: la que ocupa la mayor parte de ella (o tierra de nadie)
+    var own0 = new Int16Array(nPr).fill(-1);
+    if (owner) {
+      var nNat = nations.length, cnt = new Float32Array(nPr * (nNat + 1));
+      for (y = 0; y < H; y++) for (x = 0, i = y * W; x < W; x++, i++) { var pv2 = prov[i]; if (pv2 >= 0) cnt[pv2 * (nNat + 1) + owner[i] + 1] += cw[y]; }
+      for (k = 0; k < nPr; k++) { var best = -1, bv2 = -1; for (var nn = 0; nn <= nNat; nn++) { var cv2 = cnt[k * (nNat + 1) + nn]; if (cv2 > bv2) { bv2 = cv2; best = nn - 1; } } own0[k] = best; }
+      for (k = 0; k < nNat; k++) if (prov[seeds[k].i] >= 0) own0[prov[seeds[k].i]] = k;
+    }
+    var adjOff = new Int32Array(nPr + 1), adjAll = [];
+    for (k = 0; k < nPr; k++) { adjOff[k] = adjAll.length; for (var q6 = 0; q6 < adjL[k].length; q6++) adjAll.push(adjL[k][q6]); }
+    adjOff[nPr] = adjAll.length;
+    var pLon = new Float32Array(nPr), pLat = new Float32Array(nPr);
+    for (k = 0; k < nPr; k++) { var sy = (pS[k] / W) | 0; pLon[k] = lonOf(pS[k] - sy * W, W); pLat[k] = latOf(sy, H); }
+    provs = { n: nPr, own0: own0, area: new Float32Array(pArea), coast: pCoast, adjOff: adjOff, adj: new Int16Array(adjAll), lon: pLon, lat: pLat };
   }
   // volcanes con nombre
   var nVo = 0;
@@ -1132,12 +1249,126 @@ function stageHydro(S, c) {
   var coast = [];
   if (hasWater) contour(e, W, H, 0, coast);
   return {
-    e: e, wat: wat, land: land, Tm: Tm, Mo: Mo, waterDist: waterDist, landDist: landDist, owner: owner,
-    coast: new Float32Array(coast), rivers: new Float32Array(riv), borders: new Float32Array(borders),
+    e: e, wat: wat, land: land, Tm: Tm, Mo: Mo, waterDist: waterDist, landDist: landDist, owner: owner, prov: prov, provs: provs, pixA: pixA, scifi: namer.lang === 'scifi',
+    coast: new Float32Array(coast), rivers: new Float32Array(riv),
     labels: labels, cities: cities, nations: nations, worldName: worldName, lang: namer.lang,
     dryLo: dryLo, dryHi: dryHi, hEff: h, elev: elev, wmask: wmask3, EW: EW, EH: EH,
     stats: { landFrac: landFrac, landArea: landFrac * c.area, continents: continents, hasWater: hasWater }
   };
+}
+
+/* ============ ETAPA N: naciones (rápida) ============
+   Aplica lo que el usuario pintó (c.nat.edits: [longitud×10, latitud×10, nación] en grados; -1 = tierra de nadie),
+   reparte gobiernos y niveles tecnológicos, y traza fronteras y etiquetas. Se rehace sin tocar el relieve. */
+function natCfg(c) {
+  var n = c.nat || {};
+  return { tech: typeof n.tech === 'number' ? n.tech : -1, vari: typeof n.vari === 'number' ? n.vari : 0.3, tribes: n.tribes !== false,
+    extra: Math.max(0, Math.min(8, n.extra | 0)), list: Array.isArray(n.list) ? n.list : [], edits: Array.isArray(n.edits) ? n.edits : [] };
+}
+function stageNations(S, Hd, c) {
+  var W = S.W, H = S.H, N = W * H, cw = S.cw, land = Hd.land, prov = Hd.prov, P = Hd.provs, nc = natCfg(c), i, k, x, y;
+  var nGen = Hd.nations.length, nAll = P ? nGen + nc.extra : nGen;
+  var out = { owner: null, borders: new Float32Array(0), labels: [], nations: [], cities: [], provOwn: null };
+  if (!P || !nAll) { out.cities = Hd.cities.map(function (q) { return { lon: q.lon, lat: q.lat, name: q.name, capital: q.capital, nation: -1 }; }); return out; }
+  var own = new Int16Array(P.own0);
+  for (k = 0; k < nc.edits.length; k++) {
+    var ed = nc.edits[k]; if (!ed || ed.length < 3) continue;
+    var elo = +ed[0] / 10 * PI / 180, ela = +ed[1] / 10 * PI / 180, en = ed[2] | 0;
+    if (!isFinite(elo) || !isFinite(ela) || en < -1 || en >= nAll) continue;
+    var ey = clamp(Math.round((0.5 - ela / PI) * H - 0.5), 0, H - 1), ex = ((Math.round((elo + PI) / TAU * W - 0.5) % W) + W) % W, ep = prov[ey * W + ex];
+    if (ep >= 0) own[ep] = en;
+  }
+  out.provOwn = own;
+  var owner = new Int16Array(N).fill(-1);
+  for (i = 0; i < N; i++) { var pv = prov[i]; if (pv >= 0) owner[i] = own[pv]; }
+  out.owner = owner;
+  // nivel tecnológico y gobierno de cada nación (al azar según la semilla, con el nivel general como centro)
+  var T0 = nc.tech >= 0 ? Math.min(4, nc.tech) : (Hd.scifi ? 4 : 1), tr = makeRng(c.seed + '#tec|' + T0 + '|' + nc.vari.toFixed(2) + '|' + nc.tribes);
+  var xn = nc.extra ? makeNamer(c.seed, c.lang, '#extra') : null;
+  // centroides para las etiquetas
+  var acc = []; for (k = 0; k < nAll; k++) acc.push({ x: 0, y: 0, z: 0, a: 0 });
+  for (y = 0; y < H; y++) { var la = latOf(y, H), cla = Math.cos(la), sla = Math.sin(la); for (x = 0, i = y * W; x < W; x++, i++) { var ow = owner[i]; if (ow < 0) continue; var lo = lonOf(x, W), q = acc[ow]; q.x += cla * Math.cos(lo) * cla; q.y += sla * cla; q.z += cla * Math.sin(lo) * cla; q.a += cla; } }
+  var tot = 0; for (y = 0; y < H; y++) tot += cw[y] * W;
+  var pixA = Hd.pixA;
+  for (k = 0; k < nAll; k++) {
+    var r1 = tr(), r2 = tr(), r3 = tr(), r4 = tr(), t = T0;
+    if (r1 < nc.vari * 0.6) t += r2 < 0.5 ? -1 : 1;
+    if (nc.tribes && T0 >= 2 && r3 < 0.08 + 0.12 * nc.vari) t = 0;
+    t = Math.max(0, Math.min(4, t));
+    var gen = k < nGen ? Hd.nations[k] : null, cus = nc.list[k] || {};
+    if (typeof cus.tech === 'number' && cus.tech >= 0 && cus.tech <= 4) t = cus.tech | 0;
+    var opts = [], wsum = 0;
+    for (var g = 0; g < GOVS.length; g++) if (GOVS[g][5] > 0 && t >= GOVS[g][3] && t <= GOVS[g][4]) { opts.push(GOVS[g]); wsum += GOVS[g][5]; }
+    var pick = r4 * wsum, gov = opts[0][0];
+    for (g = 0; g < opts.length; g++) { pick -= opts[g][5]; if (pick <= 0) { gov = opts[g][0]; break; } }
+    if (typeof cus.gov === 'string' && govById(cus.gov)) gov = cus.gov;
+    var short = typeof cus.name === 'string' && cus.name.trim() ? cus.name.trim().slice(0, 40) : gen ? gen.short : xn.word();
+    var col = typeof cus.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(cus.color) ? hex2rgb(cus.color) : NATC[k % NATC.length];
+    var q3 = acc[k], area = q3.a * pixA, mlat = Math.atan2(q3.y, Math.sqrt(q3.x * q3.x + q3.z * q3.z)), mlon = Math.atan2(q3.z, q3.x);
+    var py2 = clamp(Math.round((0.5 - mlat / PI) * H - 0.5), 0, H - 1), px2 = ((Math.round((mlon + PI) / TAU * W - 0.5) % W) + W) % W;
+    if (owner[py2 * W + px2] !== k) {
+      // si el centro cae fuera (forma de media luna), la etiqueta va en su provincia más grande
+      var bp = -1, ba = 0; for (var p2 = 0; p2 < P.n; p2++) if (own[p2] === k && P.area[p2] > ba) { ba = P.area[p2]; bp = p2; }
+      if (bp >= 0) { mlon = P.lon[bp]; mlat = P.lat[bp]; }
+    }
+    var full = govName(gov, short);
+    out.nations.push({ name: full, short: short, gov: gov, tech: t, color: col, area: area, lon: mlon, lat: mlat, capital: '', cities: [], user: k >= nGen });
+    if (area > 0) out.labels.push({ lon: mlon, lat: mlat, text: full, kind: 'nacion', w: q3.a / tot, nation: k });
+  }
+  // ciudades: pertenecen a la nación donde quedaron; una capital conquistada pasa a ser ciudad común
+  var hasCap = [];
+  out.cities = Hd.cities.map(function (q) {
+    var cy = clamp(Math.round((0.5 - q.lat / PI) * H - 0.5), 0, H - 1), cx = ((Math.round((q.lon + PI) / TAU * W - 0.5) % W) + W) % W, o = owner[cy * W + cx];
+    var cap = q.capital && o === q.nation;
+    if (cap) hasCap[o] = 1;
+    return { lon: q.lon, lat: q.lat, name: q.name, capital: cap, nation: o };
+  });
+  out.cities.forEach(function (q) { if (q.nation >= 0 && !q.capital && !hasCap[q.nation]) { q.capital = true; hasCap[q.nation] = 1; } });
+  out.cities.forEach(function (q) { if (q.nation < 0) return; var nt = out.nations[q.nation]; if (q.capital) { nt.capital = q.name; nt.cities.unshift(q.name); } else nt.cities.push(q.name); });
+  // fronteras (método de puntos medios sobre etiquetas múltiples)
+  var borders = [], mpx = [], mpy = [];
+  var lab = function (ix) { return land[ix] ? owner[ix] : -2; };
+  var cross = function (p, q4) { return p !== q4 && p !== -2 && q4 !== -2 && (p >= 0 || q4 >= 0); };
+  for (y = 0; y < H - 1; y++) for (x = 0; x < W; x++) {
+    var xr = x + 1 < W ? x + 1 : 0;
+    var A1 = lab(y * W + x), B1 = lab(y * W + xr), C1 = lab((y + 1) * W + xr), D1 = lab((y + 1) * W + x);
+    if (A1 === B1 && B1 === C1 && C1 === D1) continue;
+    mpx.length = 0; mpy.length = 0;
+    if (cross(A1, B1)) { mpx.push(x + 0.5); mpy.push(y); }
+    if (cross(B1, C1)) { mpx.push(x + 1); mpy.push(y + 0.5); }
+    if (cross(D1, C1)) { mpx.push(x + 0.5); mpy.push(y + 1); }
+    if (cross(A1, D1)) { mpx.push(x); mpy.push(y + 0.5); }
+    if (mpx.length === 0) continue;
+    if (mpx.length === 2) borders.push(lonOf(mpx[0], W), latOf(mpy[0], H), lonOf(mpx[1], W), latOf(mpy[1], H));
+    else for (var m = 0; m < mpx.length; m++) borders.push(lonOf(mpx[m], W), latOf(mpy[m], H), lonOf(x + 0.5, W), latOf(y + 0.5, H));
+  }
+  out.borders = new Float32Array(borders);
+  return out;
+}
+
+/* Herramientas de provincias para el pincel (la interfaz las usa; son puras para poder probarlas).
+   provFlood: todas las provincias unidas por tierra a p0 que tienen el mismo dueño.
+   provFillHoles: las zonas que quedaron rodeadas por la nación n (sin tocar el mar y más chicas que ella) pasan a ser suyas. */
+function provFlood(P, own, p0) {
+  var t = own[p0], seen = new Uint8Array(P.n), out = [p0], h, j;
+  seen[p0] = 1;
+  for (h = 0; h < out.length; h++) { var p = out[h]; for (j = P.adjOff[p]; j < P.adjOff[p + 1]; j++) { var q = P.adj[j]; if (!seen[q] && own[q] === t) { seen[q] = 1; out.push(q); } } }
+  return out;
+}
+function provFillHoles(P, own, n) {
+  var seen = new Uint8Array(P.n), areaN = 0, p, s0, h, j, filled = 0;
+  for (p = 0; p < P.n; p++) if (own[p] === n) areaN += P.area[p];
+  for (s0 = 0; s0 < P.n; s0++) {
+    if (seen[s0] || own[s0] === n) continue;
+    var comp = [s0], coast = false, touch = false, area = 0;
+    seen[s0] = 1;
+    for (h = 0; h < comp.length; h++) {
+      p = comp[h]; area += P.area[p]; if (P.coast[p]) coast = true;
+      for (j = P.adjOff[p]; j < P.adjOff[p + 1]; j++) { var q = P.adj[j]; if (own[q] === n) touch = true; else if (!seen[q]) { seen[q] = 1; comp.push(q); } }
+    }
+    if (touch && !coast && area < areaN) for (h = 0; h < comp.length; h++) { own[comp[h]] = n; filled++; }
+  }
+  return filled;
 }
 
 /* ============ ETAPA B: biomas ============ */
@@ -1265,9 +1496,9 @@ function hex2rgb(hx) {
 function mixc(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
 function hash01(i) { var t = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b); t ^= t >>> 13; t = Math.imul(t, 0xc2b2ae35); t ^= t >>> 16; return (t >>> 0) / 4294967296; }
 function rgbHex(c) { return '#' + c.map(function (v) { var s = Math.round(clamp(v, 0, 255)).toString(16); return s.length < 2 ? '0' + s : s; }).join(''); }
-function stageColor(S, Hd, Bd, c) {
+function stageColor(S, Hd, Bd, c, Nd) {
   var W = S.W, H = S.H, N = W * H, tex = new Uint8ClampedArray(N * 4), h = Hd.hEff || S.h, cw = S.cw, cany = S.cany;
-  var e = Hd.e, wat = Hd.wat, Tm = Hd.Tm, rm = S.rm, own = Hd.owner, bio = Bd.bio, bio2 = Bd.bio2, bmix = Bd.bmix;
+  var e = Hd.e, wat = Hd.wat, Tm = Hd.Tm, rm = S.rm, own = Nd && Nd.nations.length ? Nd.owner : null, bio = Bd.bio, bio2 = Bd.bio2, bmix = Bd.bmix;
   var rv = upl(S, 'rv'), bv = Bd.cov[10] > 0 ? upl(S, 'bv') : null, bxn = Bd.cov[13] > 0 ? upl(S, 'bx') : null;
   var vr = makeRng(c.seed + '#v'), variant = Math.floor(vr() * 4), barren = BARREN[variant];
   var style = c.style, cfgB = c.biomes || {}, iceOn = (+cfgB.hielo || 0) > 0;
@@ -1329,7 +1560,7 @@ function stageColor(S, Hd, Bd, c) {
         if (isW) { r = atlasSea[0]; g = atlasSea[1]; b = atlasSea[2]; if (iceOn && !lava && T < -0.05) { var ia = smooth(-0.05, -0.12, T) * 0.7; r = lerp(r, 236, ia); g = lerp(g, 244, ia); b = lerp(b, 246, ia); } }
         else if (own) {
           r = 201; g = 141; b = 26;
-          if (own[i] >= 0) { var nc = NATC[own[i] % NATC.length]; r = lerp(r, nc[0], 0.85); g = lerp(g, nc[1], 0.85); b = lerp(b, nc[2], 0.85); }
+          if (own[i] >= 0) { var nc = Nd.nations[own[i]].color; r = lerp(r, nc[0], 0.85); g = lerp(g, nc[1], 0.85); b = lerp(b, nc[2], 0.85); }
           if (iceOn) { var ib = smooth(0.0, -0.06, T); r = lerp(r, 236, ib); g = lerp(g, 234, ib); b = lerp(b, 222, ib); }
         } else {
           if (bmix[i] < 128) bcol(bio2[i], i, cA); else bcol(k1, i, cA);
@@ -1935,7 +2166,7 @@ function stageClouds(c) {
 }
 
 /* ============ Pipeline con caché por etapas ============ */
-var CACHE = { k1: null, s1: null, k2: null, s2: null, kB: null, sB: null, k3: null, s3: null, kG: null, sG: null, kC: null, sC: null, kS: null, sS: null };
+var CACHE = { k1: null, s1: null, k2: null, s2: null, kN: null, sN: null, kB: null, sB: null, k3: null, s3: null, kG: null, sG: null, kC: null, sC: null, kS: null, sS: null };
 function runPipeline(c, prog) {
   prog = prog || function () {};
   var t0 = Date.now(), times = {}, key;
@@ -1964,22 +2195,25 @@ function runPipeline(c, prog) {
   var k1 = [c.seed, c.area, c.moon, c.terrain, c.cont, c.relief, c.craters, c.volc, c.W].join('|');
   if (CACHE.k1 !== k1) { prog('Esculpiendo el relieve…'); CACHE.s1 = CACHE.s2 = CACHE.sB = CACHE.s3 = null; CACHE.s1 = stageTerrain(c); CACHE.k1 = k1; CACHE.k2 = null; times.t1 = Date.now() - t0; }
   var k2 = [c.water, c.temp, c.hum, c.rivers, c.nations, c.lang].join('|');
-  if (CACHE.k2 !== k2) { prog('Llenando mares y trazando ríos…'); CACHE.s2 = stageHydro(CACHE.s1, c); CACHE.k2 = k2; CACHE.kB = null; times.t2 = Date.now() - t0; }
+  if (CACHE.k2 !== k2) { prog('Llenando mares y trazando ríos…'); CACHE.s2 = stageHydro(CACHE.s1, c); CACHE.k2 = k2; CACHE.kB = null; CACHE.kN = null; times.t2 = Date.now() - t0; }
+  var kN = JSON.stringify(natCfg(c)) + '|' + c.lang;
+  if (CACHE.kN !== kN) { prog('Trazando fronteras…'); CACHE.sN = stageNations(CACHE.s1, CACHE.s2, c); CACHE.kN = kN; CACHE.k3 = null; times.tN = Date.now() - t0; }
   var kB = JSON.stringify(c.biomes || {});
   if (CACHE.kB !== kB) { prog('Repartiendo los biomas…'); CACHE.sB = stageBiomes(CACHE.s1, CACHE.s2, c); CACHE.kB = kB; CACHE.k3 = null; times.tB = Date.now() - t0; }
-  var k3 = [c.style, c.waterKey, c.waterColor, c.waterFx, (c.trees || []).join(','), c.relief].join('|');
-  if (CACHE.k3 !== k3) { prog('Pintando el mapa…'); CACHE.s3 = stageColor(CACHE.s1, CACHE.s2, CACHE.sB, c); CACHE.k3 = k3; times.t3 = Date.now() - t0; }
+  var k3 = [c.style, c.waterKey, c.waterColor, c.waterFx, (c.trees || []).join(','), c.relief, c.style === 'atlas' ? kN : ''].join('|');
+  if (CACHE.k3 !== k3) { prog('Pintando el mapa…'); CACHE.s3 = stageColor(CACHE.s1, CACHE.s2, CACHE.sB, c, CACHE.sN); CACHE.k3 = k3; times.t3 = Date.now() - t0; }
   var Cd = null;
   if (c.clouds > 0.004) {
     var kC = [c.seed, c.W, c.clouds].join('|');
     if (CACHE.kC !== kC) { prog('Formando las nubes…'); CACHE.sC = null; CACHE.sC = stageClouds(c); CACHE.kC = kC; times.tC = Date.now() - t0; }
     Cd = CACHE.sC;
   }
-  var S = CACHE.s1, Hd = CACHE.s2, Bd = CACHE.sB, Cl = CACHE.s3;
+  var S = CACHE.s1, Hd = CACHE.s2, Bd = CACHE.sB, Cl = CACHE.s3, Nd = CACHE.sN, Pv = Hd.provs;
   return {
     W: S.W, H: S.H, tex: Cl.tex.slice(), symbols: Cl.symbols, ripples: Cl.ripples,
-    coast: Hd.coast, rivers: Hd.rivers, borders: Hd.borders, labels: Hd.labels.concat(Bd.labels), cities: Hd.cities,
-    nations: Hd.nations.map(function (n) { return { name: n.name, capital: n.capital, area: n.area, cities: n.cities }; }),
+    coast: Hd.coast, rivers: Hd.rivers, borders: Nd.borders, labels: Hd.labels.concat(Nd.labels, Bd.labels), cities: Nd.cities,
+    nations: Nd.nations, nGen: Hd.nations.length,
+    prov: Hd.prov, provs: Pv ? { n: Pv.n, own0: Pv.own0, own: Nd.provOwn || Pv.own0, area: Pv.area, coast: Pv.coast, adjOff: Pv.adjOff, adj: Pv.adj, lon: Pv.lon, lat: Pv.lat } : null,
     worldName: Hd.worldName, lang: Hd.lang, stats: Hd.stats, bcov: Bd.cov, bcol: Cl.bcol,
     elev: Hd.elev, wmask: Hd.wmask, EW: Hd.EW, EH: Hd.EH, gasInfo: null,
     cloud: Cd ? Cd.cl.slice() : null, cloudA: Cd ? Cd.ah : null, cloudLines: Cd ? Cd.lines : null, cloudTotal: !!(Cd && Cd.total),
@@ -2162,7 +2396,8 @@ const DEF = {
   rings: { a: 0, key: 'hielo', color: '#e9dfc6' }, under: false,
   star: { stage: 'auto', mass: null, temp: null, spots: 0.35, gran: 0.6, act: 0.4 },
   mega: { type: 'ninguna', cov: 0.5, color: '#c9a961' },
-  bh: { spin: 0.7, disk: 0.6, key: 'fuego', color: '#ffa64d', jets: false, show: false }
+  bh: { spin: 0.7, disk: 0.6, key: 'fuego', color: '#ffa64d', jets: false, show: false },
+  nat: { tech: -1, vari: 0.3, tribes: true, extra: 0, list: [], edits: [] }
 };
 const clone = o => JSON.parse(JSON.stringify(o));
 let st = clone(DEF);
@@ -2829,6 +3064,8 @@ function applyMode() {
   $('areaL').textContent = bh ? 'Superficie del horizonte (km²)' : 'Superficie (km²)';
   $('coreSum').textContent = star ? 'Interior de la estrella' : 'Núcleo e interior';
   $('nationsL').firstChild.textContent = gas ? 'Estaciones flotantes ' : 'Naciones ';
+  $('natSum').textContent = gas ? 'Estaciones flotantes' : 'Naciones y fronteras';
+  if (painting && (gas || stel)) exitPaint();
   $('citiesL').lastChild.textContent = gas ? 'Estaciones' : 'Ciudades';
   $('climaH').textContent = gas ? 'Clima' : 'Clima y relieve';
   $('natTitle').textContent = gas ? 'Estaciones flotantes' : 'Naciones y capitales';
@@ -2866,6 +3103,8 @@ function syncUI() {
   ['gBands', 'gTurb', 'gStorms'].forEach((id, k) => $(id).value = st.gas[['bands', 'turb', 'storms'][k]]); $('gStorm').value = st.gas.storm;
   $('ringA').value = st.rings.a; $('cloudA').value = st.atm.clouds;
   syncStellarUI();
+  document.querySelectorAll('input[name=techG]').forEach(e => e.checked = +e.value === st.nat.tech);
+  $('natVar').value = st.nat.vari; $('natTribes').checked = st.nat.tribes;
   applyMode(); syncAtmCoreUI();
   renderTrees(); renderGasCols(); renderCoverage(); outs();
 }
@@ -2899,6 +3138,7 @@ function outs() {
   $('reliefO').textContent = pct(st.relief); $('cratersO').textContent = pct(st.craters);
   $('volcO').textContent = st.volc < 0.01 ? 'ninguno' : pct(st.volc);
   $('nationsO').textContent = st.nations ? String(st.nations) : 'ninguna';
+  $('natVarO').textContent = st.nat.vari < 0.1 ? 'todas iguales' : st.nat.vari < 0.4 ? 'pocas' : st.nat.vari < 0.7 ? 'bastantes' : 'muy dispares';
   const gs = st.gas;
   $('gBandsO').textContent = gs.bands < 0.3 ? 'pocas y anchas' : gs.bands < 0.7 ? 'normales' : 'muchas y finas';
   $('gTurbO').textContent = gs.turb < 0.25 ? 'suave, como Saturno' : gs.turb < 0.65 ? 'moderada' : 'caótica, como Júpiter';
@@ -3003,6 +3243,7 @@ function readCfg() {
     gas: isGas() ? { colors: st.gas.colors.slice(), storm: st.gas.storm, bands: st.gas.bands, turb: st.gas.turb, storms: st.gas.storms } : null,
     star: isStar() ? { stage: starStage(), T: Math.round(starPhys().T), spots: st.star.spots, gran: st.star.gran, act: st.star.act } : null,
     bh: isBH() ? { a: st.bh.spin } : null,
+    nat: isStel() || isGas() ? null : { tech: st.nat.tech, vari: st.nat.vari, tribes: st.nat.tribes, extra: st.nat.extra, list: st.nat.list, edits: st.nat.edits },
     clouds: isGas() || isStel() ? 0 : st.atm.clouds
   };
 }
@@ -3022,7 +3263,7 @@ function regen() {
     world = out; wcfg = c; prepTexture();
     if (queued) { regen(); return; }
     meshDirty = true; bakeDirty = true; ringDirty = true; megaDirty = true; jetsDirty = true;
-    render(); fillSheet(); renderCoverage(); updateDots(); saveLocal();
+    render(); fillSheet(); renderNatEdit(); renderCoverage(); updateDots(); afterWorld(); saveLocal();
     busy(null);
   }).catch(err => { running = false; busy(null); console.error(err); toast('No se pudo generar el mapa'); if (queued) regen(); });
 }
@@ -3054,6 +3295,15 @@ function prepTexture() {
     }
     texPix = out;
   } else texPix = world.tex;
+  // En el modo pintura cada nación se tiñe con su color, para ver bien qué territorio es de quién.
+  if (painting && world.prov && world.provs && world.nations.length) {
+    const out = new Uint8ClampedArray(texPix), pr = world.prov, own = world.provs.own, cols = world.nations.map(n => n.color);
+    for (let i = 0; i < N; i++) {
+      const p = pr[i]; if (p < 0) continue; const n = own[p]; if (n < 0) continue;
+      const c = cols[n], o = i * 4; out[o] += (c[0] - out[o]) * 0.5; out[o + 1] += (c[1] - out[o + 1]) * 0.5; out[o + 2] += (c[2] - out[o + 2]) * 0.5;
+    }
+    texPix = out;
+  }
   texCanvas = document.createElement('canvas'); texCanvas.width = W; texCanvas.height = H;
   texCanvas.getContext('2d').putImageData(new ImageData(texPix, W, H), 0, 0);
 }
@@ -3271,6 +3521,10 @@ function drawOverlays(P, v, opt) {
     strokeSegs(P, world.borders, 4, mask);
     ctx.setLineDash([]);
   }
+  if (painting && !opt.bake && world.prov) {
+    ctx.strokeStyle = style === 'pergamino' ? 'rgba(90,60,30,.28)' : style === 'atlas' ? 'rgba(40,20,5,.3)' : 'rgba(255,255,255,.22)';
+    ctx.lineWidth = 0.7 * s; strokeSegs(P, getProvSegs(), 4, null);
+  }
   if (style === 'pergamino' && world.symbols.length && !cTot) drawSymbols(P, s, mask);
   ctx.restore();
   if (opt.bake) { if (opt.labels) drawLabels(P, v, false, []); return; }
@@ -3404,7 +3658,7 @@ function drawLabels(P, v, fast, reserved) {
   if (cOn && world.cloudTotal) return;
   const style = wcfg.style, dry = !world.stats.hasWater, items = [];
   if (v.names) for (const L of world.labels) items.push(L);
-  if (v.cities) for (const c of world.cities) items.push({ lon: c.lon, lat: c.lat, text: c.name, kind: c.capital ? 'capital' : 'ciudad', city: true, w: 0 });
+  if (v.cities) for (const c of world.cities) { const nt = c.nation >= 0 && world.nations[c.nation]; items.push({ lon: c.lon, lat: c.lat, text: c.name, kind: c.capital ? 'capital' : 'ciudad', city: true, w: 0, tech: nt ? nt.tech : 1 }); }
   items.sort((a, b) => KIND[a.kind].p - KIND[b.kind].p || b.w - a.w);
   const placed = (reserved || []).slice(), CW = P.CW, CH = P.CH, scale = P.kind === 'globo' ? 1.45 : 1;
   ctx.save(); ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
@@ -3443,10 +3697,19 @@ function drawLabels(P, v, fast, reserved) {
     placed.push(box);
     const [fill, halo] = colorsFor(style, L.kind, dry);
     if (L.city) {
-      const r = px * (L.kind === 'capital' ? 0.34 : 0.24);
-      ctx.beginPath(); ctx.arc(x, y, r, 0, TAU);
+      // El símbolo cambia con el nivel tecnológico: triángulo (aldea tribal), círculo, cuadrado (industrial),
+      // círculo con anillo (moderna) y círculo con órbita (espacial).
+      const r = px * (L.kind === 'capital' ? 0.34 : 0.24), tk = L.tech == null ? 1 : L.tech;
+      ctx.beginPath();
+      if (tk === 0) { ctx.moveTo(x, y - r * 1.2); ctx.lineTo(x + r * 1.1, y + r * 0.8); ctx.lineTo(x - r * 1.1, y + r * 0.8); ctx.closePath(); }
+      else if (tk === 2) ctx.rect(x - r * 0.9, y - r * 0.9, r * 1.8, r * 1.8);
+      else ctx.arc(x, y, r, 0, TAU);
       ctx.fillStyle = style === 'realista' ? '#fff' : style === 'atlas' ? '#2a1404' : '#3a2614'; ctx.fill();
       ctx.lineWidth = Math.max(1, px * 0.12); ctx.strokeStyle = style === 'realista' ? 'rgba(8,18,22,.8)' : style === 'atlas' ? '#fff6e0' : 'rgba(242,230,198,.9)'; ctx.stroke();
+      if (tk >= 3) {
+        ctx.beginPath(); if (tk === 3) ctx.arc(x, y, r * 1.6, 0, TAU); else ctx.ellipse(x, y, r * 2.1, r * 0.75, -0.45, 0, TAU);
+        ctx.lineWidth = Math.max(1, px * 0.08); ctx.strokeStyle = style === 'realista' ? 'rgba(255,255,255,.85)' : style === 'atlas' ? '#2a1404' : '#3a2614'; ctx.stroke();
+      }
       if (L.kind === 'capital') { ctx.beginPath(); ctx.arc(x, y, r * 0.42, 0, TAU); ctx.fillStyle = style === 'realista' ? '#c03030' : '#fff6e0'; ctx.fill(); }
     }
     ctx.lineWidth = Math.max(2, px * (style === 'atlas' ? 0.16 : 0.24));
@@ -3520,7 +3783,7 @@ function legendItems() {
   if (bhW()) return (st.bh.disk >= 0.01 ? [[st.bh.color, 'Disco de acreción', '']] : []).concat(st.bh.jets ? [['#9fc4ff', 'Chorros de materia', '']] : []).concat([['#000000', st.bh.show ? 'Horizonte de sucesos' : 'Horizonte (oculto)', '']]);
   if (gasW()) return ((world.gasInfo && world.gasInfo.legend) || []).map(([c, n]) => [c, n, '']).concat(st.rings.a >= 0.01 && st.proj === '3d' ? [[st.rings.color, 'Anillos', '']] : []);
   if (cloudsOn() && world.cloudTotal) return [[rgbHex(cloudRGB()), 'Nubes', 'todo']];
-  if (wcfg.style === 'atlas' && world.nations.length) return world.nations.slice(0, 10).map((n, i) => [`rgb(${NATC[i % NATC.length]})`, n.name, '']);
+  if (wcfg.style === 'atlas' && world.nations.length) return world.nations.filter(n => n.area > 0).slice(0, 12).map(n => [natCol(n), n.name, '']);
   const items = [];
   const lava = wcfg.waterFx === 'lava', wsw = lava ? '#e0521b' : wcfg.style === 'atlas' ? (wcfg.waterKey === 'azul' ? '#68dadc' : rgbHex(mixc(hex2rgb(wcfg.waterColor), [255, 255, 255], 0.45))) : wcfg.waterColor;
   if (world.stats.hasWater) items.push([wsw, lava ? 'Lava' : 'Agua', Math.round((1 - world.stats.landFrac) * 100) + '%']);
@@ -4424,10 +4687,13 @@ function fillSheet() {
   }));
   const ul = $('natList'); ul.replaceChildren();
   if (!world.nations.length) { const li = document.createElement('li'); li.style.display = 'block'; li.textContent = c.nations > 0 ? 'No hay tierra habitable suficiente para naciones.' : 'Sube «Naciones» en los ajustes avanzados para repartir el mundo en reinos.'; ul.append(li); }
-  world.nations.forEach((n, i) => {
+  world.nations.forEach(n => {
     const li = document.createElement('li'), sw = document.createElement('span'), box = document.createElement('div'), b = document.createElement('b'), sm = document.createElement('small');
-    sw.className = 'dot'; sw.style.background = `rgb(${NATC[i % NATC.length]})`; b.textContent = n.name;
-    sm.textContent = `Capital: ${n.capital} · ${NF.format(Math.round(n.area))} km²` + (n.cities.length > 1 ? ` · Ciudades: ${n.cities.slice(1).join(', ')}` : '');
+    const g = govById(n.gov);
+    sw.className = 'dot'; sw.style.background = natCol(n); b.textContent = n.name;
+    sm.textContent = `${g ? g[1] : 'Gobierno propio'} · tecnología ${TECHS[n.tech].toLowerCase()} · ` + (n.area > 0
+      ? `${n.capital ? 'Capital: ' + n.capital + ' · ' : 'Sin capital · '}${NF.format(Math.round(n.area))} km²` + (n.cities.length > 1 ? ` · Ciudades: ${n.cities.slice(1).join(', ')}` : '')
+      : 'sin territorio todavía');
     box.append(b, sm); li.append(sw, box); ul.append(li);
   });
   $('codeOut').textContent = encodeCode();
@@ -4435,7 +4701,7 @@ function fillSheet() {
 }
 
 /* ---------- Código del mundo y persistencia ---------- */
-const CODE_KEYS = ['seed', 'area', 'body', 'terrain', 'water', 'temp', 'hum', 'cont', 'relief', 'craters', 'volc', 'nations', 'rivers', 'lang', 'style', 'hq', 'biomes', 'waterKey', 'waterColor', 'trees', 'shape', 'atm', 'core', 'gas', 'rings', 'star', 'mega', 'bh'];
+const CODE_KEYS = ['seed', 'area', 'body', 'terrain', 'water', 'temp', 'hum', 'cont', 'relief', 'craters', 'volc', 'nations', 'rivers', 'lang', 'style', 'hq', 'biomes', 'waterKey', 'waterColor', 'trees', 'shape', 'atm', 'core', 'gas', 'rings', 'star', 'mega', 'bh', 'nat'];
 function b64u(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function unb64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); return decodeURIComponent(escape(atob(s))); }
 function encodeCode() { return 'FM2-' + b64u(JSON.stringify(CODE_KEYS.map(k => st[k]))); }
@@ -4517,6 +4783,21 @@ function sanitize(n) {
   if (o.bh.key !== 'custom' && !DISKS.some(x => x[0] === o.bh.key)) o.bh.key = 'fuego';
   if (!/^#[0-9a-f]{6}$/i.test(o.bh.color)) o.bh.color = DEF.bh.color;
   o.bh.jets = !!o.bh.jets; o.bh.show = !!o.bh.show;
+  o.nat = sub('nat');
+  o.nat.tech = Math.round(num(o.nat.tech, -1, 4, -1)); o.nat.vari = num(o.nat.vari, 0, 1, DEF.nat.vari); o.nat.tribes = o.nat.tribes !== false;
+  o.nat.extra = Math.round(num(o.nat.extra, 0, 8, 0));
+  const cleanNat = x => {
+    if (!x || typeof x !== 'object') return null;
+    const r = {};
+    if (typeof x.name === 'string' && x.name.trim()) r.name = x.name.trim().slice(0, 40);
+    if (typeof x.gov === 'string' && govById(x.gov)) r.gov = x.gov;
+    if (Number.isInteger(x.tech) && x.tech >= 0 && x.tech <= 4) r.tech = x.tech;
+    if (typeof x.color === 'string' && /^#[0-9a-f]{6}$/i.test(x.color)) r.color = x.color;
+    return Object.keys(r).length ? r : null;
+  };
+  o.nat.list = Array.isArray(o.nat.list) ? o.nat.list.slice(0, 24).map(cleanNat) : [];
+  o.nat.edits = Array.isArray(o.nat.edits) ? o.nat.edits.filter(e => Array.isArray(e) && e.length === 3 && e.every(v => Number.isFinite(+v))).slice(0, 6000)
+    .map(e => [Math.round(num(e[0], -1800, 1800, 0)), Math.round(num(e[1], -900, 900, 0)), Math.round(num(e[2], -1, 23, -1))]) : [];
   o.core = Object.assign(clone(DEF.core), (n && n.core) || {});
   if (!CORE_T[o.core.type]) o.core.type = 'hierro';
   if (!MANTLE_T[o.core.mantle]) o.core.mantle = 'roca';
@@ -4757,9 +5038,10 @@ $('shapeQuick').addEventListener('click', e => {
   if (st.proj !== '3d') to3D(null); else rebuildMeshSoon();
   saveLocal();
 });
-document.querySelectorAll('input[name=proj]').forEach(el => el.addEventListener('change', () => { st.proj = el.value; $('view').classList.remove('zoom'); $('zoomBtn').textContent = 'Ampliar'; render(); outs(); saveLocal(); }));
+document.querySelectorAll('input[name=proj]').forEach(el => el.addEventListener('change', () => { st.proj = el.value; if (el.value === '3d') exitPaint(); $('view').classList.remove('zoom'); $('zoomBtn').textContent = 'Ampliar'; render(); outs(); saveLocal(); }));
 function setHint() {
   const zoom = $('view').classList.contains('zoom');
+  if (painting) { $('hint').textContent = 'Pinta sobre el mapa para darle provincias a la nación elegida (las líneas finas son las provincias). Ctrl+Z deshace; Esc termina.'; return; }
   if (isBH()) {
     $('hint').textContent = st.proj !== '3d' ? 'Un agujero negro no tiene superficie que cartografiar: en 2D ves un esquema visto desde arriba. Cambia a 3D para verlo de verdad.'
       : st.bh.show ? 'Ahí está el horizonte de sucesos. Arrastra para girar, pellizca o usa la rueda para acercarte.'
@@ -4784,7 +5066,7 @@ $('zoomBtn').addEventListener('click', () => toggleZoom(null));
 let pan = null, panMoved = false;
 cv.addEventListener('pointerdown', e => {
   panMoved = false;
-  if (e.pointerType !== 'mouse' || e.button !== 0 || st.proj === '3d' || !$('view').classList.contains('zoom')) return;
+  if (painting || e.pointerType !== 'mouse' || e.button !== 0 || st.proj === '3d' || !$('view').classList.contains('zoom')) return;
   const vw = $('view'); pan = { x: e.clientX, y: e.clientY, l: vw.scrollLeft, t: vw.scrollTop, id: e.pointerId };
 });
 cv.addEventListener('pointermove', e => {
@@ -4795,7 +5077,175 @@ cv.addEventListener('pointermove', e => {
 });
 const panEnd = () => { if (!pan) return; pan = null; $('view').classList.remove('panning'); };
 cv.addEventListener('pointerup', panEnd); cv.addEventListener('pointercancel', panEnd);
-cv.addEventListener('click', ev => { if (panMoved) { panMoved = false; return; } toggleZoom(ev); });
+cv.addEventListener('click', ev => { if (painting) return; if (panMoved) { panMoved = false; return; } toggleZoom(ev); });
+/* ---------- Naciones: editor y modo pintura ----------
+   Las fronteras se pintan por provincias (piezas que genera el motor). Lo pintado se guarda como puntos
+   [longitud×10, latitud×10, nación] en st.nat.edits, así cabe en el código del mundo y no depende de la resolución. */
+const TECH_SHORT = ['Tribal', 'Medieval', 'Industrial', 'Moderna', 'Espacial'];
+const BRUSH = [0, 3, 9, 16, 26, 40];
+let painting = false, paintTool = 'pincel', paintNat = 0, brush = 2, stroke = null, provSegs = null;
+const paintUndo = [];
+const natCol = n => `rgb(${n.color.map(Math.round).join(',')})`;
+function canPaint() { return !!(world && world.provs && !gasW() && !starW() && !bhW()); }
+function provAt(lon, lat) {
+  const W = world.W, H = world.H, x = ((Math.floor((lon + PI) / TAU * W) % W) + W) % W, y = Math.max(0, Math.min(H - 1, Math.floor((PI / 2 - lat) / PI * H)));
+  return world.prov[y * W + x];
+}
+function canvasLonLat(x, y) {
+  if (st.proj === 'rect') return [x / cv.width * TAU - PI, PI / 2 - y / cv.height * PI];
+  const m = 0.975, rx = cv.width / 2 * m, ry = cv.height / 2 * m, cx = cv.width / 2, cy = cv.height / 2, sy = (cy - y) / ry;
+  if (Math.abs(sy) >= 1) return null;
+  const th = Math.asin(sy), ct = Math.cos(th), lon = PI * (x - cx) / (rx * ct);
+  if (Math.abs(lon) > PI) return null;
+  return [lon, Math.asin((2 * th + Math.sin(2 * th)) / PI)];
+}
+// Líneas finas entre provincias, para ver qué pinta el pincel (solo en el modo pintura).
+function getProvSegs() {
+  if (provSegs && provSegs.w === world) return provSegs.a;
+  const W = world.W, H = world.H, pr = world.prov, a = [], lonE = px => px / W * TAU - PI, latE = py => PI / 2 - py / H * PI;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x, p = pr[i]; if (p < 0) continue;
+    const r = pr[x + 1 < W ? i + 1 : i + 1 - W];
+    if (r >= 0 && r !== p) a.push(lonE(x + 1), latE(y), lonE(x + 1), latE(y + 1));
+    if (y + 1 < H) { const d = pr[i + W]; if (d >= 0 && d !== p) a.push(lonE(x), latE(y + 1), lonE(x + 1), latE(y + 1)); }
+  }
+  provSegs = { w: world, a: new Float32Array(a) };
+  return provSegs.a;
+}
+function fillPaintNat() {
+  const sel = $('paintNat'), cur = paintNat;
+  sel.replaceChildren(...world.nations.map((n, i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = n.name + (n.area > 0 ? '' : ' (sin territorio)'); return o; }));
+  const o = document.createElement('option'); o.value = '-1'; o.textContent = 'Tierra de nadie'; sel.append(o);
+  paintNat = cur >= world.nations.length ? 0 : cur; sel.value = String(paintNat); paintSwatch();
+}
+function paintSwatch() { const n = world && world.nations[paintNat]; $('paintSw').style.background = n ? natCol(n) : 'transparent'; $('paintSw').classList.toggle('none', !n); }
+function enterPaint() {
+  if (!canPaint()) { toast('Las fronteras se pintan en planetas y lunas con tierra firme.'); return; }
+  if (!world.nations.length) { toast('No hay naciones: sube «Naciones» o toca «Nueva nación».'); return; }
+  painting = true; document.body.classList.add('painting'); $('paintBar').hidden = false; $('paintBtn').setAttribute('aria-pressed', 'true');
+  if (st.proj === '3d') { st.proj = 'rect'; const r = document.querySelector('input[name=proj][value=rect]'); if (r) r.checked = true; toast('Las fronteras se pintan sobre el mapa plano: cambié a la vista rectangular.'); }
+  fillPaintNat(); prepTexture(); render(); outs(); $('paintBar').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function exitPaint() {
+  if (!painting) return;
+  painting = false; stroke = null; document.body.classList.remove('painting'); $('paintBar').hidden = true; $('paintBtn').setAttribute('aria-pressed', 'false');
+  if (world) { prepTexture(); bakeDirty = true; render(); } outs(); saveLocal();
+}
+function brushProvs(x, y, rc, set) {
+  const pts = [[x, y]];
+  for (const f of [0.5, 1]) for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; pts.push([x + Math.cos(a) * rc * f, y + Math.sin(a) * rc * f]); }
+  for (const [px, py] of pts) { const ll = canvasLonLat(px, py); if (!ll) continue; const p = provAt(ll[0], ll[1]); if (p >= 0) set.add(p); }
+}
+function evCanvas(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height, cv.width / r.width]; }
+function strokeAt(e) {
+  const [x, y, k] = evCanvas(e), rc = BRUSH[brush] * k, last = stroke.last;
+  const steps = last ? Math.max(1, Math.ceil(Math.hypot(x - last[0], y - last[1]) / Math.max(2 * k, rc * 0.6))) : 1;
+  const ctx2 = cv.getContext('2d'), n = paintTool === 'borrar' ? null : world.nations[paintNat];
+  ctx2.save(); ctx2.fillStyle = n ? natCol(n) : 'rgba(240,240,240,1)'; ctx2.globalAlpha = 0.5;
+  for (let s = 1; s <= steps; s++) {
+    const t = s / steps, px = last ? last[0] + (x - last[0]) * t : x, py = last ? last[1] + (y - last[1]) * t : y;
+    brushProvs(px, py, rc, stroke.set);
+    ctx2.beginPath(); ctx2.arc(px, py, Math.max(rc, 3 * k), 0, TAU); ctx2.fill();
+  }
+  ctx2.restore(); stroke.last = [x, y];
+}
+function setEdits(own) {
+  const P = world.provs, changed = new Set();
+  for (let p = 0; p < P.n; p++) if (own[p] !== P.own[p]) changed.add(p);
+  if (!changed.size) return false;
+  paintUndo.push(clone(st.nat.edits)); if (paintUndo.length > 40) paintUndo.shift();
+  const keep = st.nat.edits.filter(ed => { const p = provAt(ed[0] / 1800 * PI, ed[1] / 1800 * PI); return !(p >= 0 && changed.has(p)); });
+  for (const p of changed) if (own[p] !== P.own0[p]) keep.push([Math.round(P.lon[p] * 1800 / PI), Math.round(P.lat[p] * 1800 / PI), own[p]]);
+  st.nat.edits = keep;
+  return true;
+}
+function commitStroke() {
+  const sk = stroke; stroke = null;
+  if (!sk || !sk.set.size) { render(); return; }
+  const own = Int16Array.from(world.provs.own), n = paintTool === 'borrar' ? -1 : paintNat;
+  if (paintTool === 'cubo') { for (const p of provFlood(world.provs, own, sk.first)) own[p] = n; }
+  else for (const p of sk.set) own[p] = n;
+  if (paintTool === 'huecos' && n >= 0) provFillHoles(world.provs, own, n);
+  if (setEdits(own)) regen(); else render();
+}
+cv.addEventListener('pointerdown', e => {
+  if (!painting || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (err) { /* sin captura el trazo sigue funcionando */ }
+  stroke = { set: new Set(), last: null, id: e.pointerId };
+  if (paintTool === 'cubo') { const [x, y] = evCanvas(e), ll = canvasLonLat(x, y), p = ll ? provAt(ll[0], ll[1]) : -1; if (p >= 0) { stroke.set.add(p); stroke.first = p; } commitStroke(); return; }
+  strokeAt(e);
+});
+cv.addEventListener('pointermove', e => { if (painting && stroke && e.pointerId === stroke.id) strokeAt(e); });
+cv.addEventListener('pointerup', e => { if (painting && stroke && e.pointerId === stroke.id) commitStroke(); });
+cv.addEventListener('pointercancel', () => { if (painting && stroke) { stroke = null; render(); } });
+$('paintBtn').addEventListener('click', () => painting ? exitPaint() : enterPaint());
+$('paintDone').addEventListener('click', exitPaint);
+$('paintNat').addEventListener('change', () => { paintNat = +$('paintNat').value; if (paintNat < 0 && paintTool !== 'cubo') { paintTool = 'borrar'; document.querySelector('input[name=ptool][value=borrar]').checked = true; } paintSwatch(); });
+document.querySelectorAll('input[name=ptool]').forEach(el => el.addEventListener('change', () => { paintTool = el.value; }));
+$('brush').addEventListener('input', () => { brush = +$('brush').value; });
+function undoPaint() { if (!paintUndo.length) { toast('No hay nada que deshacer.'); return; } st.nat.edits = paintUndo.pop(); regen(); }
+$('paintUndo').addEventListener('click', undoPaint);
+document.addEventListener('keydown', e => { if (painting && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); undoPaint(); } else if (painting && e.key === 'Escape') exitPaint(); });
+$('natReset').addEventListener('click', () => {
+  if (!st.nat.edits.length) { toast('Las fronteras ya son las originales.'); return; }
+  paintUndo.push(clone(st.nat.edits)); st.nat.edits = []; regen(); toast('Volví a las fronteras originales (puedes deshacerlo con «Deshacer» del pincel).');
+});
+$('natAdd').addEventListener('click', () => {
+  if (!world || !world.provs || gasW()) { toast('Las naciones nuevas se pintan en planetas y lunas con tierra firme.'); return; }
+  if (st.nat.extra >= 8 || world.nations.length >= 24) { toast('Llegaste al máximo de naciones nuevas.'); return; }
+  st.nat.extra++; paintNat = world.nations.length; paintTool = 'pincel'; document.querySelector('input[name=ptool][value=pincel]').checked = true;
+  regen(); toast('Nueva nación creada: pinta su territorio sobre el mapa.');
+  if (!painting) enterPaintSoon = true;
+});
+let enterPaintSoon = false;
+function afterWorld() { if (enterPaintSoon && world && world.nations.length) { enterPaintSoon = false; enterPaint(); } if (painting) { if (!canPaint()) exitPaint(); else fillPaintNat(); } }
+function removeNation(k) {
+  const nGen = world.nGen; if (k < nGen) return;
+  paintUndo.length = 0;
+  st.nat.extra = Math.max(0, st.nat.extra - 1); st.nat.list.splice(k, 1);
+  st.nat.edits = st.nat.edits.map(ed => ed[2] === k ? [ed[0], ed[1], -1] : ed[2] > k ? [ed[0], ed[1], ed[2] - 1] : ed);
+  if (paintNat >= k) paintNat = Math.max(0, paintNat - 1);
+  regen(); toast('Nación quitada: su territorio quedó como tierra de nadie.');
+}
+function setNat(k, patch) { const cur = st.nat.list[k] || {}; for (let i = st.nat.list.length; i < k; i++) st.nat.list[i] = null; st.nat.list[k] = Object.assign({}, cur, patch); regen(); }
+function govWarn(n) { const g = govById(n.gov); return g && (n.tech < g[3] || n.tech > g[4]) ? `Poco común: «${g[1]}» suele darse con tecnología ${g[3] === g[4] ? TECH_SHORT[g[3]].toLowerCase() : TECH_SHORT[g[3]].toLowerCase() + ' a ' + TECH_SHORT[g[4]].toLowerCase()}.` : ''; }
+function renderNatEdit() {
+  const box = $('natEdit');
+  if (!world || !world.nations || !world.nations.length || gasW() || starW() || bhW()) { box.replaceChildren(); return; }
+  box.replaceChildren(...world.nations.map((n, k) => {
+    const row = document.createElement('div'); row.className = 'natRow'; row.dataset.n = String(k);
+    const col = document.createElement('input'); col.type = 'color'; col.value = rgbHex(n.color); col.dataset.f = 'color'; col.setAttribute('aria-label', `Color de ${n.name}`);
+    const nm = document.createElement('input'); nm.type = 'text'; nm.value = n.short; nm.maxLength = 40; nm.dataset.f = 'name'; nm.setAttribute('aria-label', 'Nombre de la nación'); nm.spellcheck = false; nm.autocomplete = 'off';
+    const gv = document.createElement('select'); gv.dataset.f = 'gov'; gv.setAttribute('aria-label', `Gobierno de ${n.name}`);
+    GOVS.forEach(g => { const o = document.createElement('option'); o.value = g[0]; o.textContent = g[1]; gv.append(o); }); gv.value = n.gov;
+    const tc = document.createElement('select'); tc.dataset.f = 'tech'; tc.setAttribute('aria-label', `Nivel tecnológico de ${n.name}`);
+    TECHS.forEach((t, i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = t; tc.append(o); }); tc.value = String(n.tech);
+    const info = document.createElement('small'), w = govWarn(n);
+    info.textContent = (n.area > 0 ? `${n.name} · ${NF.format(Math.round(n.area))} km²${n.capital ? ' · capital ' + n.capital : ''}` : `${n.name} · sin territorio: elígela en «Editar fronteras» y pinta`) + (w ? ' · ' + w : '');
+    if (w) info.className = 'warn';
+    row.append(col, nm, gv, tc);
+    if (n.user) { const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'natDel'; rm.dataset.f = 'del'; rm.textContent = 'Quitar'; rm.setAttribute('aria-label', `Quitar ${n.name}`); row.append(rm); }
+    row.append(info);
+    return row;
+  }));
+}
+$('natEdit').addEventListener('change', e => {
+  const row = e.target.closest('[data-n]'); if (!row) return; const k = +row.dataset.n, f = e.target.dataset.f;
+  if (f === 'color') setNat(k, { color: e.target.value });
+  else if (f === 'name') setNat(k, { name: e.target.value.trim().slice(0, 40) || undefined });
+  else if (f === 'gov') setNat(k, { gov: e.target.value });
+  else if (f === 'tech') setNat(k, { tech: +e.target.value });
+});
+$('natEdit').addEventListener('click', e => { const b = e.target.closest('button[data-f=del]'); if (b) removeNation(+b.closest('[data-n]').dataset.n); });
+document.querySelectorAll('input[name=techG]').forEach(el => el.addEventListener('change', () => { st.nat.tech = +el.value; regen(); }));
+$('natVar').addEventListener('input', () => { st.nat.vari = +$('natVar').value; outs(); });
+$('natVar').addEventListener('change', () => { st.nat.vari = +$('natVar').value; regen(); });
+$('natTribes').addEventListener('change', () => { st.nat.tribes = $('natTribes').checked; regen(); });
+$('natFree').addEventListener('click', () => {
+  if (!st.nat.list.some(Boolean)) { toast('No hay cambios de nombre, color, gobierno ni tecnología que deshacer.'); return; }
+  st.nat.list = []; regen(); toast('Nombres, colores, gobiernos y tecnología vuelven a ser los de la semilla.');
+});
+
 let cdrag = null, craf = 0;
 cv.addEventListener('pointerdown', e => { if (st.proj !== '3d' || G3.ok) return; cdrag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
 cv.addEventListener('pointermove', e => {
