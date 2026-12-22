@@ -15,10 +15,10 @@ Pensado para roleplay de ciencia ficción y fantasía.
 
 Todo funciona en el navegador, en un solo archivo `index.html`, sin instalar nada.
 
-## Novedades de la versión 1.2.1
+## Novedades de la versión 1.2.2
 
-- Cada planeta tiene sus propias naciones: al cambiar la semilla empiezas con fronteras limpias, y lo anterior queda guardado para cuando vuelvas.
-- Tus naciones ya no se desarman al mover el deslizador «Naciones».
-- «Alta calidad» ya no cambia el mapa político: los países son siempre los de la calidad normal. Por eso, si guardaste un mundo en alta calidad con una versión anterior, sus países y varios nombres cambian esta vez. El terreno y las fronteras que pintaste se mantienen.
-- Al pintar en el celular puedes recorrer el mapa ampliado con dos dedos o con «Mover». También se puede pintar con el teclado.
-- El disco de los agujeros negros y la corona de las estrellas ya no salen cortados, y Rigel tiene su color azul.
+- «Copiar código» incluye siempre tu último cambio. Antes no lo hacía si lo último que habías movido era la forma 3D o el color de los anillos: si compartiste un código así, vuelve a copiarlo.
+- Estrellas: al mover la actividad, las zonas brillantes del mapa cambian enseguida, y el texto bajo el tamaño dice qué estrella estás viendo aunque cambies su masa o su temperatura.
+- Agujeros negros: al cambiar el giro, el título y la ficha muestran el nuevo tamaño del horizonte.
+- Al volver a abrir un gigante gaseoso, una estrella o un agujero negro, el deslizador del tamaño queda en su lugar.
+- Desde la versión 1.2.1, «Alta calidad» no cambia el mapa político. Por eso, si guardaste un mundo en alta calidad con una versión más antigua, sus países y varios nombres cambian al abrirlo. El terreno y las fronteras que pintaste se mantienen.
