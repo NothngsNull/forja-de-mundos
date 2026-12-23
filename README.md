@@ -13,12 +13,12 @@ Pensado para roleplay de ciencia ficción y fantasía.
 - Estilos realista, atlas o pergamino, y vista 3D con corte del interior.
 - Exporta el mapa en PNG y el modelo 3D (.glb, .obj y .stl para impresión 3D).
 
-Todo funciona en el navegador, en un solo archivo `index.html`, sin instalar nada.
+Todo funciona en el navegador, sin instalar nada: `index.html` es la portada, `crear.html` pregunta qué quieres crear y `editor.html` es el editor.
 
-## Novedades de la versión 1.2.2
+## Novedades de la versión 1.3.0
 
-- «Copiar código» incluye siempre tu último cambio. Antes no lo hacía si lo último que habías movido era la forma 3D o el color de los anillos: si compartiste un código así, vuelve a copiarlo.
-- Estrellas: al mover la actividad, las zonas brillantes del mapa cambian enseguida, y el texto bajo el tamaño dice qué estrella estás viendo aunque cambies su masa o su temperatura.
-- Agujeros negros: al cambiar el giro, el título y la ficha muestran el nuevo tamaño del horizonte.
-- Al volver a abrir un gigante gaseoso, una estrella o un agujero negro, el deslizador del tamaño queda en su lugar.
+- Página de inicio nueva, que explica qué se puede hacer con la app.
+- El botón «Crear» te pregunta primero qué quieres crear: un planeta o una luna, una estrella o un agujero negro. Antes, las estrellas y los agujeros negros se elegían dentro del editor.
+- La app recuerda el último planeta, la última estrella y el último agujero negro por separado, para que sigas con cualquiera. Si creas otro, un botón bajo la semilla te devuelve al anterior.
+- Desde la versión 1.2.2, «Copiar código» incluye siempre tu último cambio. Antes no lo hacía si lo último que habías movido era la forma 3D o el color de los anillos: si compartiste un código así, vuelve a copiarlo.
 - Desde la versión 1.2.1, «Alta calidad» no cambia el mapa político. Por eso, si guardaste un mundo en alta calidad con una versión más antigua, sus países y varios nombres cambian al abrirlo. El terreno y las fronteras que pintaste se mantienen.
