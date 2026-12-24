@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Pn+7HPAd60A+je+uQqlaxaCdPg0NGb5NcNdssnqmoYA=' 'sha256-Q/CibV1UNVfBFJSFPFjkXXIYcQUi00gxp5BafpCQYew=' 'sha256-aj/5WaK+1AmXptpDhbyfIkiVXHkv/sF1USJQ+sq68Wo=' 'sha256-RET/19Y89oAaDdZw8A3p7cq9hYOa/cKHZweZMZcqr5o='; style-src 'sha256-pEKGZMbL3gh8h9oBlwhFwizB4E25YEPOgqCuP6BNncw=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; worker-src blob:; child-src blob:; img-src blob: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ho2p2Soe6EPqd30uqaDkjxu1408bcOqhhp2Cqzf2xUc=' 'sha256-hnzHzV99tVZM/BoTfD9t8A31uoVUgS64fbk/U0fT2Ys=' 'sha256-aj/5WaK+1AmXptpDhbyfIkiVXHkv/sF1USJQ+sq68Wo=' 'sha256-wYYZ+Rip5llgBkDKHfSuhQu0c6JVM5rwFL/UlYF1CmM='; style-src 'sha256-nMdn7LbG9tbDRqnTkHhGRojuBxbcoBMhYFqMR6ZUUoQ=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; worker-src blob:; child-src blob:; img-src blob: data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Editor · Forja de Mundos</title>
 <meta name="description" content="Forja un planeta, una luna, una estrella o un agujero negro a partir de una semilla: míralo en mapa o en 3D, cámbiale lo que quieras y expórtalo.">
@@ -11,7 +11,7 @@
 <meta property="og:title" content="Editor de mundos · Forja de Mundos">
 <meta property="og:description" content="Forja un planeta, una luna, una estrella o un agujero negro a partir de una semilla: míralo en mapa o en 3D, cámbiale lo que quieras y expórtalo.">
 <meta property="og:url" content="https://nothngsnull.github.io/forja-de-mundos/editor.html">
-<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.3.0">
+<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.4.0">
 <meta property="og:image:alt" content="Mapa de un planeta inventado con continentes, océanos y naciones">
 <meta property="og:locale" content="es_CL">
 <meta name="twitter:card" content="summary_large_image">
@@ -66,6 +66,19 @@ summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:
 @keyframes spin{to{transform:rotate(1turn)}}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;background:light-dark(#e3eded,#10202a)}
 .bar .grow{flex:1 1 auto}
+/* Qué mapa se ve (normal, naciones…) y la leyenda del que se eligió */
+.maps{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.maps>span{font-weight:600}
+.maps .seg{flex-wrap:wrap}
+.maps .seg span{padding:0 clamp(7px,2.2vw,13px)}
+@media(max-width:350px){.maps>span{display:none}}
+.key{margin-top:12px;padding:0 4px}
+.key h2{font-size:20px}
+.key small{color:var(--soft);font:400 14px Barlow,sans-serif}
+.key ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 18px}
+.key li{display:flex;gap:7px;font-size:15px;line-height:1.35}
+.key li b{font-weight:400;margin-right:2px}
+.key p{margin:6px 0 0;color:var(--soft);font-size:14px}
 .hint{color:var(--soft);font-size:14px;padding:0 4px;margin:8px 0 0}
 .seg{display:inline-flex;border:1px solid var(--edge);border-radius:10px;overflow:hidden;background:var(--bg)}
 .seg label{position:relative}
@@ -201,6 +214,15 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <p id="kindP"></p>
 </div>
 <section class="mapSec" aria-label="Mapa">
+  <div class="maps rk">
+    <span id="mapL">Mapa</span>
+    <div class="seg" role="radiogroup" aria-labelledby="mapL">
+      <label title="El mundo como se vería, en el estilo que elijas"><input type="radio" name="map" value="normal" checked><span>Normal</span></label>
+      <label title="Cada nación con su color, sus fronteras y sus ciudades"><input type="radio" name="map" value="naciones"><span>Naciones</span></label>
+      <label title="Dónde hay bosques, desiertos, hielo y los demás biomas"><input type="radio" name="map" value="biomas"><span>Biomas</span></label>
+      <label title="Qué tan alto es cada lugar, de las costas a las cumbres"><input type="radio" name="map" value="relieve"><span>Relieve</span></label>
+    </div>
+  </div>
   <div class="stage">
     <div class="view" id="view">
       <canvas id="map" width="2048" height="1024" role="img" aria-label="Mapa generado del mundo"></canvas>
@@ -238,6 +260,11 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     <button class="btn" id="paintUndo" type="button">Deshacer</button>
     <button class="btn pri" id="paintDone" type="button">Listo</button>
     <span class="vh" id="paintSay" role="status"></span>
+  </div>
+  <div class="key" id="mapKey" hidden>
+    <h2><span id="mapKeyT"></span> <small>porcentaje de la tierra firme</small></h2>
+    <ul id="mapKeyL"></ul>
+    <p id="mapKeyN"></p>
   </div>
   <p class="hint" id="hint">Toca el mapa para ampliarlo.</p>
 </section>
@@ -955,6 +982,8 @@ function stageHydro(S, c) {
   var landDist = hasWater ? edt(wat, W, H) : new Float32Array(N).fill(1e6);
   // clima
   var Tm = new Float32Array(N), Mo = new Float32Array(N), rt = S.rt, rm = S.rm, coastScale = W * 0.03;
+  // altura de cada punto de la tierra firme, para el mapa de relieve: 0 es la costa (sin agua, las cuencas) y 200, las cumbres
+  var high = new Uint8Array(N);
   for (y = 0; y < H; y++) {
     var lat = latOf(y, H), u = Math.abs(lat) / (PI / 2);
     var base = 1 - 1.08 * smooth(0.12, 0.98, u) + (c.temp - 0.5) * 1.3;
@@ -962,6 +991,7 @@ function stageHydro(S, c) {
     for (x = 0, i = y * W; x < W; x++, i++) {
       var ee = e[i];
       Tm[i] = base - (ee > 0 ? 0.75 * ee : 0) + 0.09 * rt[i] + (wat[i] ? 0.16 * rm[i] : 0);
+      if (land[i]) high[i] = clamp(Math.round(200 * (ee - dryLo) / (1 - dryLo)), 0, 255);
       if (wat[i]) Mo[i] = 1;
       else {
         var coastK = hasWater ? Math.exp(-landDist[i] / coastScale) : 0;
@@ -1024,7 +1054,7 @@ function stageHydro(S, c) {
   return {
     e: e, wat: wat, land: land, Tm: Tm, Mo: Mo, waterDist: waterDist, landDist: landDist, acc: acc, rthr: rthr, pixA: pixA,
     tot: tot, quant: quant, landFrac: landFrac, hasWater: hasWater, dryLo: dryLo, dryHi: dryHi, hEff: h,
-    coast: new Float32Array(coast), rivers: new Float32Array(riv), elev: elev, wmask: wmask3, EW: EW, EH: EH
+    coast: new Float32Array(coast), rivers: new Float32Array(riv), high: high, elev: elev, wmask: wmask3, EW: EW, EH: EH
   };
 }
 
@@ -1640,6 +1670,7 @@ function hash01(i) { var t = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b); t ^= t >>> 1
 function rgbHex(c) { return '#' + c.map(function (v) { var s = Math.round(clamp(v, 0, 255)).toString(16); return s.length < 2 ? '0' + s : s; }).join(''); }
 function stageColor(S, Hd, Bd, c, Nd) {
   var W = S.W, H = S.H, N = W * H, tex = new Uint8ClampedArray(N * 4), h = Hd.hEff || S.h, cw = S.cw, cany = S.cany;
+  var light = new Uint8Array(N); // cómo le da la luz a cada ladera (128 = terreno plano): los mapas temáticos la usan para que se note el relieve
   var e = Hd.e, wat = Hd.wat, Tm = Hd.Tm, rm = S.rm, own = Nd && Nd.nations.length ? Nd.owner : null, bio = Bd.bio, bio2 = Bd.bio2, bmix = Bd.bmix;
   var rv = upl(S, 'rv'), bv = Bd.cov[10] > 0 ? upl(S, 'bv') : null, bxn = Bd.cov[13] > 0 ? upl(S, 'bx') : null;
   var vr = makeRng(c.seed + '#v'), variant = Math.floor(vr() * 4), barren = BARREN[variant];
@@ -1649,8 +1680,8 @@ function stageColor(S, Hd, Bd, c, Nd) {
   var wSh = lava ? [255, 176, 52] : mixc(Wc, [235, 250, 255], 0.3), wMd = lava ? [214, 70, 16] : Wc, wDp = lava ? [104, 18, 6] : [Wc[0] * 0.45, Wc[1] * 0.45, Wc[2] * 0.55];
   var barrenWorld = Bd.cov[9] > 0.5, hasW = Hd.hasWater, rLo = hasW ? 0.05 : Hd.dryLo, rHi = hasW ? 0.9 : Hd.dryHi;
   var grassT = mixc(t0, [255, 255, 255], 0.3);
-  var FIX = [[236, 241, 246], [150, 156, 122], null, null, mixc([160, 174, 96], grassT, 0.22), [222, 202, 150], mixc([190, 180, 104], grassT, 0.12), null, null, null, [58, 48, 46], [166, 90, 176], [146, 220, 230], [74, 40, 76]];
-  var cA = [0, 0, 0], cB = [0, 0, 0], tA = [0, 0, 0];
+  var FIX = [[236, 241, 246], [150, 156, 122], t0, t0, mixc([160, 174, 96], grassT, 0.22), [222, 202, 150], mixc([190, 180, 104], grassT, 0.12), t0, t0, [134, 124, 111], [58, 48, 46], [166, 90, 176], [146, 220, 230], [74, 40, 76]];
+  var cA = [0, 0, 0], cB = [0, 0, 0];
   function treeAt(i, o) {
     if (nT === 1) { o[0] = t0[0]; o[1] = t0[1]; o[2] = t0[2]; }
     else {
@@ -1659,12 +1690,15 @@ function stageColor(S, Hd, Bd, c, Nd) {
     }
     var j = 1 + rm[i] * 0.18; o[0] *= j; o[1] *= j; o[2] *= j;
   }
+  /* Lleva el color de los árboles (o) al de su bioma: taiga, selva o pantano. El bosque lo deja igual. */
+  function wood(k, o) {
+    if (k === 2) { o[0] = o[0] * 0.8 + (64 - o[0] * 0.8) * 0.28; o[1] = o[1] * 0.8 + (92 - o[1] * 0.8) * 0.28; o[2] = o[2] * 0.8 + (78 - o[2] * 0.8) * 0.28; }
+    else if (k === 7) { var m = (o[0] + o[1] + o[2]) / 3 * 0.74; o[0] = m + (o[0] * 0.74 - m) * 1.18; o[1] = m + (o[1] * 0.74 - m) * 1.18; o[2] = m + (o[2] * 0.74 - m) * 1.18; }
+    else if (k === 8) { o[0] = o[0] * 0.78 + (90 - o[0] * 0.78) * 0.45; o[1] = o[1] * 0.78 + (96 - o[1] * 0.78) * 0.45; o[2] = o[2] * 0.78 + (62 - o[2] * 0.78) * 0.45; }
+  }
   function bcol(k, i, o) {
     var f;
-    if (k === 3) treeAt(i, o);
-    else if (k === 2) { treeAt(i, o); o[0] = o[0] * 0.8 + (64 - o[0] * 0.8) * 0.28; o[1] = o[1] * 0.8 + (92 - o[1] * 0.8) * 0.28; o[2] = o[2] * 0.8 + (78 - o[2] * 0.8) * 0.28; }
-    else if (k === 7) { treeAt(i, o); var m = (o[0] + o[1] + o[2]) / 3 * 0.74; o[0] = m + (o[0] * 0.74 - m) * 1.18; o[1] = m + (o[1] * 0.74 - m) * 1.18; o[2] = m + (o[2] * 0.74 - m) * 1.18; }
-    else if (k === 8) { treeAt(i, o); o[0] = o[0] * 0.78 + (90 - o[0] * 0.78) * 0.45; o[1] = o[1] * 0.78 + (96 - o[1] * 0.78) * 0.45; o[2] = o[2] * 0.78 + (62 - o[2] * 0.78) * 0.45; }
+    if (k === 2 || k === 3 || k === 7 || k === 8) { treeAt(i, o); wood(k, o); }
     else if (k === 9) {
       if (barrenWorld) { f = clamp(0.04 + smooth(rLo, rHi, e[i]) * 0.92 + rm[i] * 0.14, 0, 1); o[0] = barren.lo[0] + (barren.hi[0] - barren.lo[0]) * f; o[1] = barren.lo[1] + (barren.hi[1] - barren.lo[1]) * f; o[2] = barren.lo[2] + (barren.hi[2] - barren.lo[2]) * f; }
       else { f = smooth(0.5, 1.1, e[i]); o[0] = 112 + 44 * f; o[1] = 102 + 44 * f; o[2] = 90 + 42 * f; }
@@ -1683,6 +1717,7 @@ function stageColor(S, Hd, Bd, c, Nd) {
       var dx = (h[y * W + xp] - h[y * W + xm]) * 0.5 * inv, dy = (h[ym * W + x] - h[yp * W + x]) * 0.5;
       var slope = (-dx * 0.7 + dy * 0.7) * shK * 60;
       var ee = e[i], T = Tm[i], isW = wat[i], k1 = bio[i], glow = 0;
+      light[i] = 128 + Math.round(127 * Math.tanh(slope * 1.1));
       if (!isW) {
         bcol(k1, i, cA);
         var mx = bmix[i];
@@ -1743,10 +1778,12 @@ function stageColor(S, Hd, Bd, c, Nd) {
       var o = i * 4; tex[o] = r; tex[o + 1] = g; tex[o + 2] = b; tex[o + 3] = 255;
     }
   }
+  // el color de cada bioma, para la leyenda, la ficha y los controles: el promedio de lo pintado o, si no hay o casi no se ve, el que tendría
   var bcolHex = [];
   for (var kk = 0; kk < 14; kk++) {
-    if (sumN[kk] > 0) bcolHex.push(rgbHex([sumC[kk * 3] / sumN[kk], sumC[kk * 3 + 1] / sumN[kk], sumC[kk * 3 + 2] / sumN[kk]]));
-    else { tA[0] = tA[1] = tA[2] = 0; if (kk === 2 || kk === 3 || kk === 7 || kk === 8 || kk === 9) bcolHex.push(null); else bcolHex.push(rgbHex(FIX[kk])); }
+    var mean = FIX[kk].slice();
+    if (sumN[kk] > 0) { mean[0] = sumC[kk * 3] / sumN[kk]; mean[1] = sumC[kk * 3 + 1] / sumN[kk]; mean[2] = sumC[kk * 3 + 2] / sumN[kk]; } else wood(kk, mean);
+    bcolHex.push(rgbHex(mean));
   }
   // símbolos y ondas para el pergamino
   var symbols = [], ripples = [];
@@ -1788,7 +1825,7 @@ function stageColor(S, Hd, Bd, c, Nd) {
       for (var qq = 0; qq < lv.length; qq++) { var arr = []; contour(Hd.waterDist, W, H, lv[qq] * s2, arr); ripples.push(new Float32Array(arr)); }
     }
   }
-  return { tex: tex, symbols: new Float32Array(symbols), ripples: ripples, bcol: bcolHex };
+  return { tex: tex, light: light, symbols: new Float32Array(symbols), ripples: ripples, bcol: bcolHex };
 }
 
 /* ============ Utilidades a media resolución ============ */
@@ -2347,6 +2384,8 @@ function runSolid(c, prog) {
     // prov: provincia de cada píxel del mapa; provs.grid: lo mismo en la rejilla base, donde se buscan los puntos pintados
     prov: Pg.prov, provs: P ? { n: P.n, own0: P.own0, own: Nd.own || P.own0, area: P.area, coast: P.coast, adjOff: P.adjOff, adj: P.adj, lon: P.lon, lat: P.lat, grid: Pl.prov, W: A.S.W, H: A.S.H } : null,
     worldName: Pl.worldName, lang: Pl.lang, stats: Pl.stats, bcov: A.Bd.cov, bcol: Cl.bcol,
+    // de cada píxel del mapa: su bioma (255 = agua), su altura y su luz (ver stageHydro y stageColor)
+    bio: G.Bd.bio, high: G.Hd.high, light: Cl.light,
     elev: G.Hd.elev, wmask: G.Hd.wmask, EW: G.Hd.EW, EH: G.Hd.EH, gasInfo: null
   };
 }
@@ -2472,7 +2511,7 @@ const BH_MASSES = [['Estelar (10 soles)', 10], ['Cygnus X-1', 21], ['Intermedio'
 const STAGES = [['auto', 'Auto'], ['secuencia', 'Secuencia principal'], ['gigante', 'Gigante'], ['enana', 'Enana blanca'], ['neutrones', 'Estrella de neutrones'], ['marron', 'Enana marrón']];
 const MEGAS = [['ninguna', 'Ninguna'], ['anillo', 'Anillo de Dyson'], ['enjambre', 'Enjambre de Dyson'], ['esfera', 'Esfera de Dyson']];
 const DISKS = [['fuego', 'Fuego', '#ffa64d'], ['dorado', 'Dorado', '#ffd27a'], ['blanco', 'Blanco', '#eaf0ff'], ['azul', 'Azul', '#7fb2ff'], ['rojo', 'Rojo', '#ff5a36']];
-const BODIES = ['auto', 'planeta', 'luna', 'gaseoso', 'estrella', 'agujero'], PROJS = ['oval', 'rect', '3d'], STYLES = ['realista', 'atlas', 'pergamino'];
+const BODIES = ['auto', 'planeta', 'luna', 'gaseoso', 'estrella', 'agujero'], PROJS = ['oval', 'rect', '3d'], MAPS = ['normal', 'naciones', 'biomas', 'relieve'], STYLES = ['realista', 'atlas', 'pergamino'];
 const LANG_IDS = ['auto', 'hispano', 'clasico', 'nordico', 'elfico', 'rudo', 'scifi'];
 
 /* ---------- Valores por defecto ---------- */
@@ -2484,7 +2523,7 @@ const DEF = {
   water: 0.68, temp: 0.5, hum: 0.55, cont: 0.5, relief: 0.5, craters: 0.06, volc: 0, nations: 8, rivers: true,
   lang: 'auto', style: 'realista', hq: false, biomes: natBiomes(),
   waterKey: 'azul', waterColor: '#1e5e9e', trees: ['#58843c'],
-  proj: 'oval', names: true, cities: true, grid: false, title: true, legend: false,
+  proj: 'oval', map: 'normal', names: true, cities: true, grid: false, title: true, legend: false,
   shape: { achat: 0, alarg: 0, irreg: 0, rel: 0.3, auto: true }, view3: { yaw: -0.5, pitch: 0.35, dist: 4.2 }, spin: false,
   atm: { key: 'auto', color: '#6fa8ff', dens: null, clouds: 0 }, core: { type: 'hierro', size: 0.55, heat: 0.6, mantle: 'roca', env: 'hidrogeno', auto: true }, cut: false,
   gas: { colors: ['#f1e6d0', '#d9b98c', '#b88457', '#8c5a3c', '#6b4a3a'], storm: '#c0563a', bands: 0.55, turb: 0.6, storms: 0.45, mass: null },
@@ -2663,7 +2702,7 @@ function sanitize(raw) {
   o.v = DEF.v;
   o.seed = cleanSeed(o.seed);
   o.body = oneOf(o.body, BODIES, 'auto'); o.terrain = own(TERR, o.terrain) ? o.terrain : DEF.terrain;
-  o.proj = oneOf(o.proj, PROJS, DEF.proj); o.style = oneOf(o.style, STYLES, DEF.style); o.lang = oneOf(o.lang, LANG_IDS, DEF.lang);
+  o.proj = oneOf(o.proj, PROJS, DEF.proj); o.map = oneOf(o.map, MAPS, DEF.map); o.style = oneOf(o.style, STYLES, DEF.style); o.lang = oneOf(o.lang, LANG_IDS, DEF.lang);
   const [lo, hi] = areaLimitsFor(o.body); o.area = num(o.area, lo, hi, clamp(DEF.area, lo, hi));
   for (const [k, max] of [['water', 0.97], ['temp', 1], ['hum', 1], ['cont', 1], ['relief', 1], ['craters', 1], ['volc', 1]]) o[k] = num(o[k], 0, max, DEF[k]);
   o.nations = Math.round(num(o.nations, 0, NAT_GEN, DEF.nations));
@@ -2846,6 +2885,7 @@ const MSUN_E = 332946;
 const RE = 6371, MJ = 317.8;
 function hash(i) { let t = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b); t ^= t >>> 13; t = Math.imul(t, 0xc2b2ae35); t ^= t >>> 16; return (t >>> 0) / 4294967296; }
 const pctTxt = v => Math.round(v * 100) + '%';
+const shareTxt = v => (v > 0 && v < 0.01 ? '<1%' : pctTxt(v)); // qué parte ocupa algo: lo que casi no se ve también cuenta
 const latTxt = la => `${Math.round(Math.abs(la))}° ${la >= 0 ? 'N' : 'S'}`;
 const natCol = n => `rgb(${n.color.map(Math.round).join(',')})`;
 const rgbTxt = c => `rgb(${c.map(v => Math.round(clamp(v, 0, 255))).join(',')})`;
@@ -3060,7 +3100,7 @@ function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add(
 /* Marca en un grupo de opciones la que tiene ese valor y desmarca las demás. */
 function setRadio(name, value) { document.querySelectorAll(`input[name=${name}]`).forEach(e => { e.checked = e.value === String(value); }); }
 function factRows(id, rows) { $(id).replaceChildren(...rows.map(([k, v]) => { const d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; d.append(dt, dd); return d; })); }
-function liItem(col, title, sub) { const li = document.createElement('li'), sw = document.createElement('span'), box = document.createElement('div'), b = document.createElement('b'), sm = document.createElement('small'); sw.className = 'dot'; sw.style.background = col; b.textContent = title; sm.textContent = sub; box.append(b, sm); li.append(sw, box); return li; }
+function liItem(col, title, sub) { const li = document.createElement('li'), sw = document.createElement('span'), box = document.createElement('div'), b = document.createElement('b'), sm = document.createElement('small'); sw.className = 'dot'; sw.style.background = col; b.textContent = title; sm.textContent = sub; box.append(b, ' ', sm); li.append(sw, box); return li; }
 function plainLi(text) { const li = document.createElement('li'); li.style.display = 'block'; li.textContent = text; return li; }
 const BADGE = { ok: 'Realista', raro: 'Inusual', irreal: 'Poco realista' };
 function badge(lv) { const b = document.createElement('b'); b.className = 'bd ' + lv; b.textContent = BADGE[lv]; return b; }
@@ -3151,11 +3191,77 @@ function layerModel() {
   return { f, inner, glow, crust, mantleTop, mantleDeep, core, innerC, layers, ph, metal };
 }
 
-/* ===== texture.mjs ===== */
-/* El dibujo del mundo en una sola imagen: lo que pintó el motor, con las nubes encima y, al pintar fronteras, con los colores de las naciones. */
+/* ===== maps.mjs ===== */
+/* Los mapas que se pueden ver de un mismo mundo. El normal lo pinta el motor. Los demás son temáticos: el mar queda como lo dibuja el
+   estilo y la tierra toma el color de su nación, de su bioma o de su altura; van sin nubes y con luz pareja, para que cada color se
+   reconozca. Cambiar de mapa no genera otro mundo: el motor ya dijo la provincia, el bioma y la altura de cada píxel. */
 
-let texCanvas = null, texPix = null, tint = null;
-function cloudsOn() { return !!(world && world.cloud && !st.under); }
+const mapPick = () => (paint.on ? 'naciones' : st.map); // el que está elegido: las fronteras siempre se pintan sobre el de naciones
+const mapNow = () => (gasW() || starW() || bhW() ? 'normal' : mapPick()); // el que se ve: los cuerpos sin tierra firme solo tienen el normal
+
+/* Un color por bioma, en el orden de BIO. No se eligieron a ojo: se midió que cada uno se distinga de todos los demás, también con
+   daltonismo (lo comprueba app-calc.test.js). En el mapa normal no se puede: bosque, taiga, selva y pantano salen del color de los árboles. */
+const BIO_COLORS = ['#f5f8fc', '#a1b9ef', '#1e7a81', '#7faf47', '#c4e465', '#e7b489', '#c3690b', '#044d3a', '#715e0a', '#958d94', '#590c0a', '#d35aca', '#35eae0', '#572780'];
+/* Alturas: desde dónde empieza cada una (0 es la costa y 200, las cumbres: ver stageHydro en gen.js). Más oscuro es más alto. */
+const HEIGHTS = [[0, 'Tierras bajas', '#e9edc4'], [30, 'Colinas', '#dcc583'], [70, 'Tierras altas', '#c09453'], [120, 'Montañas', '#8f5c32'], [170, 'Cumbres', '#54301c']];
+const HEIGHT_OF = Uint8Array.from({ length: 256 }, (_, h) => HEIGHTS.filter(([from]) => h >= from).length - 1);
+const NOBODY = '#c3c0b7';
+
+let heights = { w: null, share: [] }; // qué parte de la tierra firme hay de cada altura: se cuenta una sola vez por mundo
+function heightShare(k) {
+  if (heights.w !== world) {
+    const { W, H, bio, high } = world, sum = HEIGHTS.map(() => 0); let all = 0;
+    for (let y = 0, i = 0; y < H; y++) { const w = Math.cos((0.5 - (y + 0.5) / H) * PI); for (let x = 0; x < W; x++, i++) if (bio[i] !== 255) { sum[HEIGHT_OF[high[i]]] += w; all += w; } }
+    heights = { w: world, share: sum.map(v => v / all) };
+  }
+  return heights.share[k];
+}
+/* De cada mapa: rows, sus colores con su nombre y qué parte de la tierra firme ocupan; row(i), cuál le toca al píxel i, y shows, lo que
+   se dibuja encima además de mares, lagos e islas. En el de naciones no van los continentes, para que no se confundan con un país. */
+const BASE = ['oceano', 'mar', 'lago', 'isla'];
+const THEMES = {
+  naciones: {
+    title: 'Naciones', shows: ['nacion', 'capital', 'ciudad', 'fronteras'],
+    rows() {
+      const all = world.stats.landArea, mine = world.nations.map(n => [rgbHex(n.color), n.name, n.area / all]);
+      return [...mine, [NOBODY, 'Tierra de nadie', 1 - mine.reduce((sum, r) => sum + r[2], 0)]];
+    },
+    row(i) { const P = world.provs, p = P ? world.prov[i] : -1, n = p < 0 ? -1 : P.own[p]; return n < 0 ? world.nations.length : n; } // donde no se puede vivir no hay provincias
+  },
+  biomas: { title: 'Biomas', shows: ['continente', 'region'], rows: () => BIO.map((b, k) => [BIO_COLORS[k], b.label, world.bcov[k]]), row: i => world.bio[i] },
+  relieve: { title: 'Relieve', shows: ['continente', 'montes', 'volcan', 'crater'], rows: () => HEIGHTS.map(([, name, color], k) => [color, name, heightShare(k)]), row: i => HEIGHT_OF[world.high[i]] }
+};
+const theme = () => THEMES[mapNow()];
+/* Si en el mapa que se ve va ese tipo de nombre o de línea. */
+function mapShows(what) { const t = theme(); return !t || BASE.includes(what) || t.shows.includes(what); }
+/* El realismo de la luz (lado oscuro, brillo del mar, bruma) es solo del mapa normal: en los demás cambiaría los colores. */
+const realLight = () => wcfg.style === 'realista' && !theme();
+/* Por qué un mundo no tiene naciones, para decirlo donde uno esperaría verlas. */
+const noNations = () => (wcfg.nations > 0 ? 'No hay tierra habitable suficiente para naciones.' : 'Sube «Naciones» en los ajustes avanzados para repartir el mundo en reinos.');
+/* La leyenda del mapa que se ve: su título, qué es cada color y, si hace falta, una nota. El mapa normal no tiene. */
+function mapKey() {
+  const t = theme(); if (!t) return null;
+  const note = t === THEMES.naciones && !world.nations.length ? noNations() : world.cloud ? 'Las nubes solo se dibujan en el mapa normal.' : '';
+  return { title: t.title, rows: t.rows().filter(r => r[2] > 0.0005), note };
+}
+/* El color de un bioma en la ficha y los controles: el mismo que tiene en el mapa elegido. */
+const bioColor = k => (st.map === 'biomas' ? BIO_COLORS[k] : (world && world.bcol[k]) || BIO[k].dot);
+/* Los píxeles de un mapa temático. La luz de cada ladera se nota apenas, para que se vea la forma del terreno sin confundir los colores. */
+function themePixels() {
+  const t = theme(), shade = (t === THEMES.relieve ? 0.2 : 0.09) / 127, cols = t.rows().map(r => hex2rgb(r[0])), { bio, light } = world, pix = new Uint8ClampedArray(world.tex);
+  for (let i = 0, o = 0; i < bio.length; i++, o += 4) {
+    if (bio[i] === 255) continue;
+    const c = cols[t.row(i)], g = 1 + shade * (light[i] - 128);
+    pix[o] = c[0] * g; pix[o + 1] = c[1] * g; pix[o + 2] = c[2] * g;
+  }
+  return pix;
+}
+
+/* ===== texture.mjs ===== */
+/* El dibujo del mundo en una sola imagen: lo que pintó el motor, con las nubes encima, o el mapa temático que se eligió. */
+
+let texCanvas = null, texPix = null;
+function cloudsOn() { return !!(world && world.cloud && !st.under) && mapNow() === 'normal'; }
 function cloudsTotalOn() { return cloudsOn() && !!world.cloudTotal; }
 function cloudRGB() {
   const d = atmEff().dens;
@@ -3170,7 +3276,8 @@ function cloudAt(lon, lat) {
 }
 function prepTexture() {
   const W = world.W, H = world.H, N = W * H;
-  if (cloudsOn()) {
+  if (mapNow() !== 'normal') texPix = themePixels();
+  else if (cloudsOn()) {
     const src = world.tex, cl = world.cloud, out = new Uint8ClampedArray(N * 4), style = wcfg.style, flat = style !== 'realista', tot = world.cloudTotal;
     let cc = cloudRGB();
     if (style === 'atlas') cc = mixc(cc, [255, 255, 255], 0.35); else if (style === 'pergamino') cc = mixc([238, 226, 194], cc, 0.08);
@@ -3183,21 +3290,7 @@ function prepTexture() {
     }
     texPix = out;
   } else texPix = world.tex;
-  texCanvas = toCanvas(texPix, W, H);
-  prepTint();
-}
-function toCanvas(pix, W, H) { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').putImageData(new ImageData(pix, W, H), 0, 0); return c; }
-/* Mapa que se ve mientras se pinta: el terreno pasa a grises y cada nación se tiñe con su color, así se distinguen aunque
-   el color se parezca al del bosque o el desierto. Es solo para la pantalla: el PNG y el modelo 3D usan texCanvas. */
-function prepTint() {
-  tint = null; if (!paint.on || !canPaint()) return;
-  const W = world.W, H = world.H, pix = new Uint8ClampedArray(texPix), pr = world.prov, own = world.provs.own, cols = world.nations.map(n => n.color), none = [150, 150, 146];
-  for (let i = 0, N = W * H; i < N; i++) {
-    const p = pr[i]; if (p < 0) continue;
-    const o = i * 4, c = own[p] < 0 ? none : cols[own[p]], g = 0.62 + 0.5 * (0.3 * pix[o] + 0.59 * pix[o + 1] + 0.11 * pix[o + 2]) / 255;
-    pix[o] = c[0] * g; pix[o + 1] = c[1] * g; pix[o + 2] = c[2] * g;
-  }
-  tint = { pix, canvas: toCanvas(pix, W, H) };
+  texCanvas = document.createElement('canvas'); texCanvas.width = W; texCanvas.height = H; texCanvas.getContext('2d').putImageData(new ImageData(texPix, W, H), 0, 0);
 }
 function wmaskEff() {
   if (!cloudsOn()) return world.wmask;
@@ -3256,6 +3349,8 @@ function fontFor(style, kind, px) {
 }
 function colorsFor(style, kind, dry) {
   const w = KIND[kind].water && !dry;
+  // los mapas temáticos tienen de todos los colores, claros y oscuros: la tinta café del atlas necesita ahí un borde bien claro
+  if (style === 'atlas' && !w && mapNow() !== 'normal') return ['#34190a', 'rgba(255,250,236,.86)'];
   if (style === 'pergamino') return [w ? '#2f3f4c' : kind === 'region' ? '#5a3418' : '#3a2614', 'rgba(242,230,198,.75)'];
   if (style === 'atlas') return kind === 'nacion' ? ['#3c1d06', 'rgba(255,248,230,.5)'] : kind === 'region' ? ['#4e2c0c', 'rgba(255,244,214,.5)'] : [w ? '#17707a' : '#7a3a05', w ? 'rgba(220,255,255,.45)' : 'rgba(255,240,200,.35)'];
   if (kind === 'region') return ['#f6eccb', 'rgba(16,20,8,.62)'];
@@ -3316,23 +3411,26 @@ function drawLabels(ctx, P, v, fast, reserved) {
   const cOn = cloudsOn() && !gasW();
   if (cOn && world.cloudTotal) return;
   const style = wcfg.style, dry = !world.stats.hasWater, items = [], dots = [];
-  if (v.names) for (const L of world.labels) items.push(L);
-  if (v.cities) for (const c of world.cities) {
+  if (v.names) for (const L of world.labels) if (mapShows(L.kind)) items.push(L);
+  if (v.cities && mapShows('ciudad')) for (const c of world.cities) {
     const nt = c.nation >= 0 && world.nations[c.nation]; items.push({ lon: c.lon, lat: c.lat, text: c.name, kind: c.capital ? 'capital' : 'ciudad', city: true, w: 0, tech: nt ? nt.tech : 1 });
     if (c.capital && P.fwd(c.lon, c.lat, O1)) dots.push([O1[0], O1[1]]);
   }
-  items.sort((a, b) => KIND[a.kind].p - KIND[b.kind].p || b.w - a.w);
+  // en el mapa de naciones las capitales se ubican antes que los nombres de los países, que si no taparían la mitad, y se ven también al girar
+  const political = mapNow() === 'naciones', first = L => political && L.kind === 'capital', rank = L => (first(L) ? 1.9 : KIND[L.kind].p);
+  items.sort((a, b) => rank(a) - rank(b) || b.w - a.w);
   // en la vista 3D el tamaño de la letra sale del alto: así no crece si la vista es muy ancha
   const placed = (reserved || []).slice(), unit = P.kind === 'globo' ? P.CH * 1.45 : P.CW;
   const free = box => !placed.some(b => b[0] < box[2] && b[2] > box[0] && b[1] < box[3] && b[3] > box[1]), clear = (lon, lat) => !cOn || cloudAt(lon, lat) <= 0.6;
   ctx.save(); ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
   for (const L of items) {
-    if (fast && (L.city || L.kind === 'lago' || L.kind === 'crater' || L.kind === 'isla' || L.kind === 'volcan')) continue;
+    if (fast && !first(L) && (L.city || L.kind === 'lago' || L.kind === 'crater' || L.kind === 'isla' || L.kind === 'volcan')) continue;
     const K = KIND[L.kind];
     let sz = K.sz, at = null;
     if (L.kind === 'continente') sz *= 0.8 + Math.min(0.55, L.w * 6);
     if (L.kind === 'oceano') sz *= 0.85 + Math.min(0.4, L.w * 4);
     if (dry && L.kind === 'mar') sz *= 1.3;
+    if (political && L.kind === 'nacion') sz *= 1.25;
     const px = Math.max(9, Math.round(unit * sz));
     if (L.kind === 'nacion' && L.nation != null) at = placeNation(ctx, P, L, style, px, free, clear, dots);
     else if (clear(L.lon, L.lat)) {
@@ -3521,14 +3619,20 @@ function legendItems() {
   const lava = wcfg.waterFx === 'lava', wsw = lava ? '#e0521b' : wcfg.style === 'atlas' ? (wcfg.waterKey === 'azul' ? '#68dadc' : rgbHex(mixc(hex2rgb(wcfg.waterColor), [255, 255, 255], 0.45))) : wcfg.waterColor;
   if (world.stats.hasWater) items.push([wsw, lava ? 'Lava' : 'Agua', Math.round((1 - world.stats.landFrac) * 100) + '%']);
   BIO.map((b, k) => [k, world.bcov[k]]).filter(([, c]) => c >= 0.01).sort((a, b) => b[1] - a[1]).slice(0, 10)
-    .forEach(([k, c]) => items.push([world.bcol[k] || BIO[k].dot, BIO[k].label, Math.round(c * 100 * (world.stats.hasWater ? world.stats.landFrac : 1)) + '%']));
+    .forEach(([k, c]) => items.push([bioColor(k), BIO[k].label, Math.round(c * 100 * (world.stats.hasWater ? world.stats.landFrac : 1)) + '%']));
   if (cloudsOn()) items.unshift([rgbHex(cloudRGB()), 'Nubes', Math.round(st.atm.clouds * 100) + '%']);
   return items;
 }
+/* Las filas que caben: [color, nombre, cuánto]; las que no son de un color llevan null. La leyenda de un mapa temático tiene título y puede
+   ocupar la mitad del alto, porque debería nombrar todos sus colores. */
+function legendRows(P, lh) {
+  const key = mapKey(); if (!key) return legendItems().slice(0, P.kind === 'globo' ? 8 : 12);
+  const rows = key.rows.map(([color, name, share]) => [color, name, shareTxt(share)]), max = Math.floor(P.CH * 0.5 / lh) - 1;
+  return [[null, key.title, ''], ...(rows.length <= max ? rows : [...rows.slice(0, max - 1), [null, `y ${rows.length - max + 1} más`, '']])];
+}
 function drawLegend(ctx, P, s) {
-  const style = wcfg.style, items = legendItems().slice(0, P.kind === 'globo' ? 8 : 12);
+  const style = wcfg.style, fs = Math.round(P.kind === 'globo' ? Math.max(11, P.CH * 0.022) : 20 * s), lh = fs * 1.45, pad = fs * 0.7, items = legendRows(P, lh);
   if (!items.length) return [0, 0, 0, 0];
-  const fs = Math.round(P.kind === 'globo' ? Math.max(11, P.CH * 0.022) : 20 * s), lh = fs * 1.45, pad = fs * 0.7;
   ctx.save();
   ctx.font = `600 ${fs}px ${style === 'pergamino' ? '"IM Fell English", Georgia, serif' : '"Barlow Condensed", "Arial Narrow", sans-serif'}`;
   const tw = Math.max(...items.map(i => ctx.measureText(i[1] + '  ' + i[2]).width));
@@ -3540,10 +3644,12 @@ function drawLegend(ctx, P, s) {
   ctx.textBaseline = 'middle';
   items.forEach((it, i) => {
     const yy = y + pad + lh * i + lh / 2;
-    ctx.fillStyle = it[0]; ctx.fillRect(x + pad, yy - fs * 0.38, fs * 0.76, fs * 0.76);
-    ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 1; ctx.strokeRect(x + pad, yy - fs * 0.38, fs * 0.76, fs * 0.76);
+    if (it[0]) {
+      ctx.fillStyle = it[0]; ctx.fillRect(x + pad, yy - fs * 0.38, fs * 0.76, fs * 0.76);
+      ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 1; ctx.strokeRect(x + pad, yy - fs * 0.38, fs * 0.76, fs * 0.76);
+    }
     ctx.fillStyle = style === 'pergamino' ? '#3a2614' : '#ffffff';
-    ctx.fillText(it[1], x + pad + fs * 1.15, yy);
+    ctx.fillText(it[1], x + pad + (it[0] ? fs * 1.15 : 0), yy);
     if (it[2]) { ctx.fillStyle = style === 'pergamino' ? '#6a5236' : 'rgba(220,236,245,.75)'; ctx.fillText(it[2], x + bw - pad - ctx.measureText(it[2]).width, yy); }
   });
   ctx.restore();
@@ -3567,7 +3673,8 @@ function drawCutLegend(ctx, P) {
 /* ===== overlays.mjs ===== */
 /* Lo que va encima de la textura: costas, ríos, fronteras, cuadrícula, símbolos, nombres y adornos. */
 
-function viewOpts() { return { names: st.names, cities: st.cities, grid: st.grid, title: st.title, legend: st.legend }; }
+/* Qué se muestra sobre el mapa. Al guardar un mapa temático (saving) la leyenda va siempre: sin ella, sus colores no dicen nada. */
+function viewOpts(saving) { return { names: st.names, cities: st.cities, grid: st.grid, title: st.title, legend: st.legend || (!!saving && mapNow() !== 'normal') }; }
 function strokeSegs(ctx, P, arr, stride, mask) {
   ctx.beginPath();
   const lim = P.CW * 0.25;
@@ -3632,17 +3739,20 @@ function drawOverlays(ctx, P, v, opt) {
       ctx.stroke();
     });
   }
-  if (world.borders.length && !cTot) {
-    ctx.setLineDash([5 * s, 3.5 * s]);
-    ctx.strokeStyle = style === 'pergamino' ? 'rgba(140,40,30,.8)' : style === 'atlas' ? 'rgba(70,30,10,.7)' : 'rgba(255,255,255,.62)';
-    ctx.lineWidth = (style === 'realista' ? 1.1 : 1.3) * s;
+  if (world.borders.length && !cTot && mapShows('fronteras')) {
+    if (mapNow() === 'naciones') { ctx.strokeStyle = style === 'pergamino' ? 'rgba(110,28,20,.9)' : 'rgba(30,22,18,.82)'; ctx.lineWidth = 1.7 * s; } // aquí las fronteras son lo principal
+    else {
+      ctx.setLineDash([5 * s, 3.5 * s]);
+      ctx.strokeStyle = style === 'pergamino' ? 'rgba(140,40,30,.8)' : style === 'atlas' ? 'rgba(70,30,10,.7)' : 'rgba(255,255,255,.62)';
+      ctx.lineWidth = (style === 'realista' ? 1.1 : 1.3) * s;
+    }
     strokeSegs(ctx, P, world.borders, 4, mask);
     ctx.setLineDash([]);
   }
   if (opt.paint && world.prov) {
     ctx.strokeStyle = 'rgba(12,24,32,.42)'; ctx.lineWidth = s; strokeSegs(ctx, P, getProvSegs(), 4, null);
   }
-  if (style === 'pergamino' && world.symbols.length && !cTot) drawSymbols(ctx, P, s, mask);
+  if (style === 'pergamino' && world.symbols.length && !cTot && mapShows('simbolos')) drawSymbols(ctx, P, s, mask);
   ctx.restore();
   if (opt.bake) { if (opt.labels) drawLabels(ctx, P, v, false, []); return; }
   if (P.kind === 'oval') {
@@ -3867,15 +3977,15 @@ function paintBackground(d, CW, CH, style) {
     for (let s = 0; s < ns; s++) { const x = Math.floor(hash(s * 7 + 13) * CW), y = Math.floor(hash(s * 7 + 99991 * 7 + 13) * CH), b = 90 + hash(s * 7 + 5555) * 165, o = (y * CW + x) * 4; d[o] = b; d[o + 1] = b; d[o + 2] = b + 10; }
   }
 }
-/* Dibuja el mapa plano en un lienzo. tinted: los colores del modo pintura (con las líneas de las provincias); nunca se usan al guardar. */
-function drawFlat(canvas, tinted) {
-  const style = wcfg.style, base = wcfg.W >= 2048 ? 3200 : 2048, CW = base, CH = base / 2, pix = tinted ? tinted.pix : texPix;
+/* Dibuja el mapa plano en un lienzo. saving: es para guardarlo, así que va sin las líneas del modo pintura y, si es temático, con su leyenda. */
+function drawFlat(canvas, saving) {
+  const style = wcfg.style, base = wcfg.W >= 2048 ? 3200 : 2048, CW = base, CH = base / 2;
   if (canvas.width !== CW || canvas.height !== CH) { canvas.width = CW; canvas.height = CH; }
   const ctx = canvas.getContext('2d');
   const P = makeProj(st.proj, CW, CH), W = world.W, H = world.H;
   if (st.proj === 'rect') {
     ctx.clearRect(0, 0, CW, CH); // si no, al agrandar la imagen algunos píxeles se mezclan con el mapa anterior y el mismo mundo no sale idéntico
-    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(tinted ? tinted.canvas : texCanvas, 0, 0, CW, CH);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(texCanvas, 0, 0, CW, CH);
   } else {
     const img = ctx.createImageData(CW, CH), d = img.data;
     paintBackground(d, CW, CH, style);
@@ -3887,20 +3997,21 @@ function drawFlat(canvas, tinted) {
       for (let x = x0; x <= x1; x++) {
         const u = (x + 0.5 - P.cx) / P.rx; if (u * u + vv * vv > 1) continue;
         const lon = PI * u / ct; if (lon < -PI || lon > PI) continue;
-        sampleInto(d, (y * CW + x) * 4, (lon + PI) / TAU * W - 0.5, ty, pix);
+        sampleInto(d, (y * CW + x) * 4, (lon + PI) / TAU * W - 0.5, ty, texPix);
       }
     }
     ctx.putImageData(img, 0, 0);
   }
-  drawOverlays(ctx, P, viewOpts(), { paint: !!tinted });
+  drawOverlays(ctx, P, viewOpts(saving), { paint: paint.on && !saving });
 }
-function renderCpuGlobe(fast) {
+/* El globo, cuando no hay tarjeta gráfica. fast: mientras se gira, más chico y sin nada encima. */
+function drawGlobe(canvas, saving, fast) {
   const style = wcfg.style, base = wcfg.W >= 2048 ? 3200 : 2048, CW = fast ? 520 : Math.round(base * 0.62), CH = CW;
-  if (cv.width !== CW || cv.height !== CH) { cv.width = CW; cv.height = CH; }
-  const ctx = cv.getContext('2d');
+  if (canvas.width !== CW || canvas.height !== CH) { canvas.width = CW; canvas.height = CH; }
+  const ctx = canvas.getContext('2d');
   const P = makeProj('globo', CW, CH), W = world.W, H = world.H, img = ctx.createImageData(CW, CH), d = img.data;
   paintBackground(d, CW, CH, style);
-  const sp0 = Math.sin(st.view3.pitch), cp0 = Math.cos(st.view3.pitch), l0 = -st.view3.yaw, shadeAmt = style === 'realista' ? 1 : 0.45, limb = starW() && style === 'realista' ? limbOf(wcfg.star.T) : null;
+  const sp0 = Math.sin(st.view3.pitch), cp0 = Math.cos(st.view3.pitch), l0 = -st.view3.yaw, shadeAmt = realLight() ? 1 : 0.45, limb = starW() && style === 'realista' ? limbOf(wcfg.star.T) : null;
   for (let y = 0; y < CH; y++) {
     const yy = (P.cy - (y + 0.5)) / P.rg;
     for (let x = 0; x < CW; x++) {
@@ -3918,7 +4029,7 @@ function renderCpuGlobe(fast) {
   ctx.putImageData(img, 0, 0);
   const ae = style !== 'pergamino' ? atmEff() : null;
   if (ae && ae.dens > 0.01) { const c3 = ae.col.map(v => Math.round(v * 255)).join(','), sc = CW / 2048; ctx.save(); ctx.beginPath(); ctx.arc(P.cx, P.cy, P.rg, 0, TAU); ctx.shadowColor = `rgba(${c3},0.95)`; ctx.shadowBlur = (10 + 40 * ae.dens) * sc * 1.45; ctx.lineWidth = (2 + 5 * ae.dens) * sc; ctx.strokeStyle = `rgba(${c3},${0.3 + 0.45 * ae.dens})`; ctx.stroke(); ctx.restore(); }
-  if (!fast) drawOverlays(ctx, P, viewOpts(), {});
+  if (!fast) drawOverlays(ctx, P, viewOpts(saving), {});
 }
 /* Mapa 2D de un agujero negro: no tiene superficie que cartografiar, así que se dibuja un esquema visto desde arriba. */
 function renderBHMap(square) {
@@ -4224,7 +4335,7 @@ function look3() {
     return { L, amb: 1, dif: 0, spec: 0, lava: 0, atm: ae.col, atmA: style === 'pergamino' ? 0 : real ? 0.3 + 0.55 * st.star.act : 0.18, atmS: coronaR(st.star.act), haze: 0, em: real || style === 'atlas', limb: limbOf(wcfg.star.T),
       cut: !!st.cut, layers: layerModel(), ring: null, mega: st.mega.type !== 'ninguna' };
   }
-  const style = wcfg.style, lava = wcfg.waterFx === 'lava', real = style === 'realista', ae = atmEff(), d = ae.dens, gas = gasW(), cOn = cloudsOn() && !gas;
+  const style = wcfg.style, lava = wcfg.waterFx === 'lava', real = realLight(), ae = atmEff(), d = ae.dens, gas = gasW(), cOn = cloudsOn() && !gas;
   const atmOn = style !== 'pergamino' && d > 0.01;
   return { L: [-0.55, 0.45, 0.75], amb: real ? 0.26 : 0.8, dif: real ? 0.92 : 0.28, spec: real && !lava && !gas ? 0.45 * (1 - smooth(0.6, 1, d) * 0.8) : 0, lava: real && lava && !cloudsTotalOn() ? 1 : 0,
     atm: ae.col, atmA: atmOn ? (gas ? (real ? 0.32 : 0.12) : real ? 0.18 + 0.7 * d : 0.12 + 0.4 * d) : 0, haze: atmOn && real && !gas ? smooth(0.6, 1, d) * (cOn ? 0.22 : 0.55) : 0,
@@ -4287,11 +4398,12 @@ function draw3(fast, want) {
   if (dirty.back) paintBg3();
   const m = mats3(st.view3, w / h);
   G3.draw(m, look3());
-  const ctx = ov3.getContext('2d'), P = proj3(m, w, h), v = viewOpts(), sc = h / 2048 * 1.45, reserved = [];
+  const ctx = ov3.getContext('2d'), P = proj3(m, w, h), v = viewOpts(!!want), sc = h / 2048 * 1.45, reserved = [];
   ctx.clearRect(0, 0, w, h);
   if (v.title) reserved.push(drawTitle(ctx, P, sc));
-  if (st.cut && !bhW()) reserved.push(drawCutLegend(ctx, P));
-  else if (v.legend) reserved.push(drawLegend(ctx, P, sc));
+  const cut = st.cut && !bhW();
+  if (cut) reserved.push(drawCutLegend(ctx, P));
+  if (v.legend && (!cut || mapKey())) reserved.push(drawLegend(ctx, P, sc));
   drawLabels(ctx, P, v, fast, reserved);
 }
 function setMeshes() { mesh3 = buildMesh(256, 128, { noRelief: cloudsTotalOn() }); G3.setMesh(mesh3); G3.setAtmMesh(buildMesh(96, 48, { noRelief: true, norm: mesh3.maxR })); G3.setCut(buildCut(mesh3, 256, 128)); dirty.mesh = false; }
@@ -4324,7 +4436,7 @@ function init3D() {
 }
 
 /* ===== render.mjs ===== */
-/* Muestra el mundo en la vista elegida y el consejo que va debajo del mapa. */
+/* Muestra el mundo en la vista elegida, y debajo del mapa su leyenda y un consejo. */
 
 const touchScreen = window.matchMedia ? window.matchMedia('(pointer: coarse)') : { matches: false };
 function paintHint() {
@@ -4345,17 +4457,23 @@ function setHint() {
   $('hint').textContent = st.proj === '3d' ? `Arrastra para girar ${isStar() ? 'la estrella' : 'el planeta'}, pellizca o usa la rueda para acercarte, y toca dos veces para ${isStar() ? 'centrarla' : 'centrarlo'}.`
     : zoom ? 'Arrastra el mapa para recorrerlo; tócalo sin arrastrar para reducirlo.' : 'Toca el mapa para ampliarlo.';
 }
+/* La leyenda de los mapas temáticos se escribe en la página: la que va dentro del mapa no se alcanza a leer en un celular. */
+function setKey() {
+  const key = mapKey(); $('mapKey').hidden = !key; if (!key) return;
+  $('mapKeyT').textContent = key.title; $('mapKeyN').textContent = key.note;
+  $('mapKeyL').replaceChildren(...key.rows.map(([color, name, share]) => liItem(color, name, shareTxt(share))));
+}
 function render() {
   if (!world) return;
   const is3 = st.proj === '3d';
   $('zoomBtn').hidden = is3; $('spinBtn').hidden = !is3 || !G3.ok; $('view').classList.toggle('globe', is3 && !G3.ok);
   if (is3) $('view').classList.remove('zoom');
-  setHint();
+  setHint(); setKey();
   if (is3 && G3.ok) { cv.hidden = true; $('g3').hidden = false; show3D(); return; }
   stop3D(); $('g3').hidden = true; cv.hidden = false;
   if (bhW()) { $('view').classList.toggle('globe', is3); renderBHMap(is3); return; }
-  if (is3) { $('view').classList.remove('zoom'); renderCpuGlobe(false); return; }
-  drawFlat(cv, paint.on && tint);
+  if (is3) { $('view').classList.remove('zoom'); drawGlobe(cv); return; }
+  drawFlat(cv);
 }
 
 /* ===== realism.mjs ===== */
@@ -4773,12 +4891,12 @@ function renderTrees() {
 function renderCoverage() {
   const cov = world ? world.bcov : null;
   $('covList').innerHTML = BIO.filter(b => st.biomes[b.id] > 0).map(b => {
-    const k = BIO.indexOf(b), pct = cov ? (cov[k] * 100) : null;
-    return `<div class="grp"><label class="lbl" for="cov-${b.id}">${b.label} <output id="covo-${b.id}">${pct == null ? '' : (pct < 1 && pct > 0 ? '<1' : Math.round(pct)) + '% de la tierra'}</output></label><input type="range" id="cov-${b.id}" data-b="${b.id}" min="0" max="100" step="1" value="${st.biomes[b.id]}"></div>`;
+    const k = BIO.indexOf(b);
+    return `<div class="grp"><label class="lbl" for="cov-${b.id}">${b.label} <output id="covo-${b.id}">${cov ? shareTxt(cov[k]) + ' de la tierra' : ''}</output></label><input type="range" id="cov-${b.id}" data-b="${b.id}" min="0" max="100" step="1" value="${st.biomes[b.id]}"></div>`;
   }).join('') || '<p class="note">No hay biomas activos: la tierra queda como roca desnuda.</p>';
 }
 function updateDots() {
-  BIO.forEach((b, k) => { const c = world && world.bcol[k]; const el = $('dot-' + b.id); if (el) el.style.background = c || (['taiga', 'bosque', 'selva', 'pantano'].includes(b.id) ? st.trees[0] : b.dot); });
+  BIO.forEach((b, k) => { $('dot-' + b.id).style.background = bioColor(k); });
 }
 function syncUI() {
   $('seed').value = st.seed;
@@ -4858,7 +4976,8 @@ function outs() {
   $('bhBtn').hidden = !(world && bhW());
   $('bhBtn').textContent = st.bh.show ? 'Ocultar el agujero' : 'Ver el agujero negro';
   $('bhBtn').setAttribute('aria-pressed', st.bh.show ? 'true' : 'false');
-  $('cloudBtn').hidden = !(world && world.cloud && !gasW());
+  setRadio('map', mapPick());
+  $('cloudBtn').hidden = !(world && world.cloud && !gasW() && mapNow() === 'normal');
   $('cloudBtn').textContent = st.under ? 'Ver nubes' : 'Ver superficie';
   $('achatO').textContent = Math.round(st.shape.achat * 32) + '%'; $('alargO').textContent = Math.round(st.shape.alarg * 45) + '%';
   $('irregO').textContent = pctTxt(st.shape.irreg); $('rel3O').textContent = pctTxt(st.shape.rel);
@@ -5018,13 +5137,13 @@ function fillSheet() {
   const rows = BIO.map((b, k) => [k, world.bcov[k]]).filter(([, v]) => v >= 0.001).sort((a, b) => b[1] - a[1]);
   $('bioBars').replaceChildren(...rows.map(([k, v]) => {
     const d = document.createElement('div'), dot = document.createElement('span'), nm = document.createElement('span'), bar = document.createElement('s'), pc = document.createElement('em');
-    const col = world.bcol[k] || BIO[k].dot;
+    const col = bioColor(k);
     dot.className = 'dot'; dot.style.background = col; nm.textContent = BIO[k].label;
-    bar.style.setProperty('--c', col); bar.style.width = Math.max(2, v * 100) + '%'; pc.textContent = (v < 0.01 ? '<1' : Math.round(v * 100)) + '%';
+    bar.style.setProperty('--c', col); bar.style.width = Math.max(2, v * 100) + '%'; pc.textContent = shareTxt(v);
     d.append(dot, nm, bar, pc); return d;
   }));
   const ul = $('natList'); ul.replaceChildren();
-  if (!world.nations.length) ul.append(plainLi(c.nations > 0 ? 'No hay tierra habitable suficiente para naciones.' : 'Sube «Naciones» en los ajustes avanzados para repartir el mundo en reinos.'));
+  if (!world.nations.length) ul.append(plainLi(noNations()));
   world.nations.forEach(n => {
     const g = govById(n.gov);
     ul.append(liItem(natCol(n), n.name, `${g ? g[1] : 'Gobierno propio'} · tecnología ${TECHS[n.tech].toLowerCase()} · ` + (n.area > 0
@@ -5221,6 +5340,38 @@ function initNations() {
   });
 }
 
+/* ===== refresh.mjs ===== */
+/* Qué se pone al día cuando cambia un ajuste que no obliga a generar otro mundo (si obliga, se llama a regen(), de generate.mjs). */
+
+/* Cambió cómo se ve la superficie (sus nubes o el mapa elegido), pero no el mundo: se pinta otra vez sin volver a forjarlo. */
+function repaint() { if (world) { prepTexture(); changed('surface'); render(); } outs(); saveLocal(); }
+function refreshLook() {
+  outs();
+  if (!world) return;
+  if (cloudsOn() && !gasW()) { prepTexture(); changed('map'); if (st.proj === '3d' && active3) { show3D(); return; } }
+  if (st.proj === '3d' && active3) draw3(false); else if (st.proj !== '3d' || !G3.ok) render();
+}
+let lookT = 0;
+const refreshSoon = () => { clearTimeout(lookT); lookT = setTimeout(refreshLook, 120); };
+let colT = 0;
+const colorSoon = () => { clearTimeout(colT); colT = setTimeout(regen, 260); };
+function refreshAtm() { if (active3) draw3(false); }
+function updateRings() { changed('rings'); outs(); if (st.proj === '3d' && active3) show3D(); else if (st.proj === '3d') render(); }
+function starChanged(regenToo) { outs(); if (world) fillSheet(); saveLocal(); if (regenToo) regen(); else refreshSoon(); }
+function megaChanged() { changed('mega'); outs(); if (world) fillSheet(); saveLocal(); if (st.proj === '3d' && active3) show3D(); }
+function bhChanged() { changed('hole'); outs(); if (world) fillSheet(); saveLocal(); if (st.proj === '3d' && active3) show3D(); else render(); }
+let bhRaf = 0;
+const bhSoon = () => { if (!bhRaf) bhRaf = requestAnimationFrame(() => { bhRaf = 0; bhChanged(); }); };
+function to3D(msg) {
+  if (!G3.ok) { toast(msg ? 'Este navegador no puede mostrar el 3D aquí; los anillos se incluyen en el modelo que exportes.' : 'Este navegador no puede mostrar el 3D aquí; la forma se aplica al modelo que exportes.'); return; }
+  st.proj = '3d'; setRadio('proj', '3d');
+  $('view').classList.remove('zoom'); $('zoomBtn').textContent = 'Ampliar'; changed('shape'); render(); saveLocal();
+  toast(msg || 'Cambié a la vista 3D para que veas la forma del planeta');
+}
+function autoCoreUpdate() { if (st.core.auto) { Object.assign(st.core, realCore(), { auto: true }); syncAtmCoreUI(); } }
+function sizeChanged() { st.craters = autoCraters(); if (st.shape.auto) Object.assign(st.shape, autoShape()); autoCoreUpdate(); syncSliders(); changed('shape'); }
+function setCore(patch) { Object.assign(st.core, patch, { auto: false }); syncAtmCoreUI(); outs(); if (world) fillSheet(); if (st.cut && st.proj === '3d' && active3) draw3(false); saveLocal(); }
+
 /* ===== paint.mjs ===== */
 /* Modo pintura: las fronteras se pintan por provincias (piezas que genera el motor), con el ratón, con los dedos o con el teclado. */
 
@@ -5257,7 +5408,7 @@ function enterPaint() {
   paint.on = true; document.body.classList.add('painting'); $('paintBar').hidden = false; $('paintBtn').setAttribute('aria-pressed', 'true');
   cv.tabIndex = 0; cv.setAttribute('role', 'application'); cv.setAttribute('aria-label', 'Mapa para pintar fronteras. Mueve el cursor con las flechas y pinta con la barra espaciadora.');
   if (st.proj === '3d') { st.proj = 'rect'; setRadio('proj', 'rect'); toast('Las fronteras se pintan sobre el mapa plano: cambié a la vista rectangular.'); }
-  fillPaintNat(); setTool(paint.tool); prepTint(); render(); outs(); $('paintBar').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  fillPaintNat(); setTool(paint.tool); repaint(); $('paintBar').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   if (['paintBtn', 'natAdd'].includes(document.activeElement.id)) $('paintNat').focus({ preventScroll: true });
 }
 function exitPaint() {
@@ -5267,7 +5418,7 @@ function exitPaint() {
   document.body.classList.remove('painting', 'moving'); $('paintBar').hidden = true; $('paintBtn').setAttribute('aria-pressed', 'false');
   cv.removeAttribute('tabindex'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Mapa generado del mundo');
   if (inside && $('natBox').open) $('paintBtn').focus({ preventScroll: true });
-  if (world) { prepTint(); render(); } outs(); saveLocal();
+  repaint();
 }
 let enterPaintSoon = false;
 function afterWorld() { if (enterPaintSoon && world && world.nations.length) { enterPaintSoon = false; enterPaint(); } if (paint.on) { if (!canPaint()) exitPaint(); else fillPaintNat(); } }
@@ -5409,7 +5560,7 @@ function initPaint() {
    - el reemplazado es el último mundo sin naciones propias cuyo lugar tomó otro del mismo tipo, al crearlo o abrirlo. */
 
 const SHELF_KEY = 'forja-mundos-naciones', REPLACED_KEY = 'forja-mundos-reemplazado', SHELF_MAX = 8;
-const VIEW_KEYS = ['proj', 'names', 'cities', 'grid', 'title', 'legend', 'spin']; // cómo se mira: no es parte del planeta
+const VIEW_KEYS = ['proj', 'map', 'names', 'cities', 'grid', 'title', 'legend', 'spin']; // cómo se mira: no es parte del planeta
 let natShelf = [], replaced = null; // cada uno es [semilla, código del mundo, tipo]; el último del estante es el más reciente
 const takeShelved = () => natShelf.pop();
 const shelfCode = s => encodeCode(Object.assign({}, s, Object.fromEntries(VIEW_KEYS.map(k => [k, DEF[k]]))));
@@ -5464,42 +5615,6 @@ function changeSeed(value) {
   settleShelf(); regen();
 }
 
-/* ===== refresh.mjs ===== */
-/* Qué se pone al día cuando cambia un ajuste que no obliga a generar otro mundo (si obliga, se llama a regen(), de generate.mjs). */
-
-function refreshClouds() {
-  if (!world) return;
-  prepTexture(); changed('surface');
-  if (st.proj === '3d' && active3) show3D(); else render();
-  outs();
-}
-function refreshLook() {
-  outs();
-  if (!world) return;
-  if (cloudsOn() && !gasW()) { prepTexture(); changed('map'); if (st.proj === '3d' && active3) { show3D(); return; } }
-  if (st.proj === '3d' && active3) draw3(false); else if (st.proj !== '3d' || !G3.ok) render();
-}
-let lookT = 0;
-const refreshSoon = () => { clearTimeout(lookT); lookT = setTimeout(refreshLook, 120); };
-let colT = 0;
-const colorSoon = () => { clearTimeout(colT); colT = setTimeout(regen, 260); };
-function refreshAtm() { if (active3) draw3(false); }
-function updateRings() { changed('rings'); outs(); if (st.proj === '3d' && active3) show3D(); else if (st.proj === '3d') render(); }
-function starChanged(regenToo) { outs(); if (world) fillSheet(); saveLocal(); if (regenToo) regen(); else refreshSoon(); }
-function megaChanged() { changed('mega'); outs(); if (world) fillSheet(); saveLocal(); if (st.proj === '3d' && active3) show3D(); }
-function bhChanged() { changed('hole'); outs(); if (world) fillSheet(); saveLocal(); if (st.proj === '3d' && active3) show3D(); else render(); }
-let bhRaf = 0;
-const bhSoon = () => { if (!bhRaf) bhRaf = requestAnimationFrame(() => { bhRaf = 0; bhChanged(); }); };
-function to3D(msg) {
-  if (!G3.ok) { toast(msg ? 'Este navegador no puede mostrar el 3D aquí; los anillos se incluyen en el modelo que exportes.' : 'Este navegador no puede mostrar el 3D aquí; la forma se aplica al modelo que exportes.'); return; }
-  st.proj = '3d'; setRadio('proj', '3d');
-  $('view').classList.remove('zoom'); $('zoomBtn').textContent = 'Ampliar'; changed('shape'); render(); saveLocal();
-  toast(msg || 'Cambié a la vista 3D para que veas la forma del planeta');
-}
-function autoCoreUpdate() { if (st.core.auto) { Object.assign(st.core, realCore(), { auto: true }); syncAtmCoreUI(); } }
-function sizeChanged() { st.craters = autoCraters(); if (st.shape.auto) Object.assign(st.shape, autoShape()); autoCoreUpdate(); syncSliders(); changed('shape'); }
-function setCore(patch) { Object.assign(st.core, patch, { auto: false }); syncAtmCoreUI(); outs(); if (world) fillSheet(); if (st.cut && st.proj === '3d' && active3) draw3(false); saveLocal(); }
-
 /* ===== on-surface.mjs ===== */
 /* Controles de la superficie: terreno, clima, biomas, agua, árboles y nubes. */
 
@@ -5537,9 +5652,9 @@ function initSurface() {
   $('cloudA').addEventListener('change', () => { st.atm.clouds = +$('cloudA').value; st.under = false; outs(); regen(); });
   $('venusBtn').addEventListener('click', () => {
     Object.assign(st.atm, { key: 'dorada', color: '#f2cf6b', dens: 1, clouds: 1 }); st.under = false; $('cloudA').value = 1; syncAtmCoreUI(); outs(); regen();
-    toast('Atmósfera como la de Venus: unos 90 bar y nubes que tapan toda la superficie. Toca «Ver superficie» para mirar debajo.');
+    toast(`Atmósfera como la de Venus: unos 90 bar y nubes que tapan toda la superficie. ${mapNow() === 'normal' ? 'Toca «Ver superficie» para mirar debajo' : 'Se ven en el mapa «Normal»'}.`);
   });
-  $('cloudBtn').addEventListener('click', () => { st.under = !st.under; refreshClouds(); saveLocal(); });
+  $('cloudBtn').addEventListener('click', () => { st.under = !st.under; repaint(); });
   $('terrChips').addEventListener('change', e => {
     const t = TERR[e.target.value]; if (!t) return;
     st.terrain = e.target.value; st.water = t.water; st.cont = t.cont; st.relief = t.relief; st.volc = t.volc;
@@ -5725,6 +5840,10 @@ function initView() {
   ['rivers', 'hq'].forEach(k => $(k).addEventListener('change', () => { st[k] = $(k).checked; regen(); }));
   ['names', 'grid', 'title', 'cities', 'legend'].forEach(k => $(k).addEventListener('change', () => { st[k] = $(k).checked; if (k === 'grid') changed('map'); if (st.proj === '3d' && active3) { if (k === 'grid') show3D(); else draw3(false); } else render(); saveLocal(); }));
   document.querySelectorAll('input[name=proj]').forEach(el => el.addEventListener('change', () => { st.proj = el.value; if (el.value === '3d') exitPaint(); $('view').classList.remove('zoom'); $('zoomBtn').textContent = 'Ampliar'; render(); outs(); saveLocal(); }));
+  document.querySelectorAll('input[name=map]').forEach(el => el.addEventListener('change', () => {
+    st.map = el.value; if (paint.on) exitPaint(); else repaint(); // las fronteras se pintan sobre el mapa de naciones: elegir otro termina de pintar
+    if (world) { fillSheet(); updateDots(); } // los biomas toman ahí los colores del mapa
+  }));
   $('zoomBtn').addEventListener('click', () => toggleZoom(null));
   cv.addEventListener('pointerdown', e => {
     panMoved = false;
@@ -5744,14 +5863,14 @@ function initView() {
 }
 /* Sin tarjeta gráfica el globo se dibuja en el mapa 2D: aquí se gira con el ratón. */
 let cdrag = null, craf = 0;
-const cend = () => { if (!cdrag) return; cdrag = null; cancelAnimationFrame(craf); craf = 0; renderCpuGlobe(false); saveLocal(); };
+const cend = () => { if (!cdrag) return; cdrag = null; cancelAnimationFrame(craf); craf = 0; drawGlobe(cv); saveLocal(); };
 function initGlobeDrag() {
   cv.addEventListener('pointerdown', e => { if (st.proj !== '3d' || G3.ok) return; cdrag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
   cv.addEventListener('pointermove', e => {
     if (!cdrag) return;
     const k = 3.2 / (cv.clientWidth || 360);
     st.view3.yaw += (e.clientX - cdrag[0]) * k; st.view3.pitch = Math.max(-1.45, Math.min(1.45, st.view3.pitch + (e.clientY - cdrag[1]) * k)); cdrag = [e.clientX, e.clientY];
-    if (!craf) craf = requestAnimationFrame(() => { craf = 0; renderCpuGlobe(true); });
+    if (!craf) craf = requestAnimationFrame(() => { craf = 0; drawGlobe(cv, false, true); });
   });
   cv.addEventListener('pointerup', cend);
   cv.addEventListener('pointercancel', cend);
@@ -5950,7 +6069,11 @@ function buildSTL(m, scale) {
 /* Nombre base de los archivos: sin tildes ni símbolos y con un largo máximo, porque una semilla muy larga
    daría un nombre que Windows y los navegadores no aceptan (máx. ~255 caracteres con la extensión). */
 const FILE_BASE_MAX = 80;
-function fileBase() { return (world.worldName + ' ' + wcfg.seed).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 _-]/g, '').trim().replace(/\s+/g, '_').slice(0, FILE_BASE_MAX).replace(/[_-]+$/, '') || 'mundo'; }
+/* El nombre de los archivos: el del mundo y su semilla y, si es un mapa temático, cuál. Así se pueden guardar varios del mismo mundo sin que se pisen. */
+function fileBase() {
+  const name = (world.worldName + ' ' + wcfg.seed).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 _-]/g, '').trim().replace(/\s+/g, '_').slice(0, FILE_BASE_MAX).replace(/[_-]+$/, '') || 'mundo';
+  return mapNow() === 'normal' ? name : `${name}_${mapNow()}`;
+}
 /* Devuelve 'ok' | 'declined' | 'nodl' | 'error'. Cada plataforma decide cómo guardar. */
 async function saveBlob(blob, name) {
   try { return await PLATFORM.saveFile(blob, name, toast); }
@@ -5987,6 +6110,7 @@ async function export3D() {
       `${base}.obj + ${base}.mtl + ${base}_textura.png${xf ? ' + ' + xf : ''}\r\n  El mismo modelo para programas más antiguos. Deja todos estos archivos en la misma carpeta.\r\n\r\n` +
       `${base}_impresion3d.stl\r\n  Versión sin color para impresión 3D, con un radio de 50 mm${extras.length ? ' (solo el cuerpo principal)' : ''}.\r\n\r\n` +
       extras.map(x => `${base}_${x.file}.png\r\n  Textura con transparencia de: ${x.name.toLowerCase()} (la usa el .obj).\r\n\r\n`).join('') +
+      (mapKey() ? `Mapa: el modelo lleva los colores del mapa «${mapKey().title}». Para exportarlo como se vería de verdad, elige el mapa «Normal» y vuelve a exportar.\r\n\r\n` : '') +
       (cloudsOn() ? `Nubes: el modelo muestra las nubes. Para exportar la superficie, toca «Ver superficie» y vuelve a exportar.\r\n\r\n` : '') +
       (bhW() ? `Agujero negro: la esfera negra es el horizonte de sucesos${st.bh.jets ? '; los chorros no se exportan' : ''}. El disco brilla solo: en Blender, dale un material emisivo.\r\n` : '') +
       (mm ? `Megaestructura: va mucho más cerca de la estrella que en la realidad, para que se vea.\r\n` : '') +
@@ -6018,7 +6142,7 @@ function savePng() {
     canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
     const c2 = canvas.getContext('2d'); for (const id of ['g3bg', 'g3gl', 'g3ov']) c2.drawImage($(id), 0, 0);
     draw3(false);
-  } else if (paint.on && tint) { canvas = document.createElement('canvas'); drawFlat(canvas, null); }
+  } else if (mapKey()) { canvas = document.createElement('canvas'); (st.proj === '3d' ? drawGlobe : drawFlat)(canvas, true); }
   canvas.toBlob(async blob => {
     if (!blob) return;
     const r = await saveBlob(blob, fileBase() + '.png');

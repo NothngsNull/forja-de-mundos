@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aj/5WaK+1AmXptpDhbyfIkiVXHkv/sF1USJQ+sq68Wo=' 'sha256-VT0nm94x0wNx4yqNSbyAj64gtWCQMMetNTbvHIB2LeM='; style-src 'sha256-BfCGkmRn5tqsqKpTljCnEpBA4RcyJ1Q7gakAxnEqe00=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aj/5WaK+1AmXptpDhbyfIkiVXHkv/sF1USJQ+sq68Wo=' 'sha256-DtIE1aXXfqc1vQbSuPBltbaTQcyKy2RTSUigJqrfbfk='; style-src 'sha256-BfCGkmRn5tqsqKpTljCnEpBA4RcyJ1Q7gakAxnEqe00=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Forja de Mundos</title>
 <meta name="description" content="Crea mapas de planetas, lunas, gigantes gaseosos, estrellas y agujeros negros a partir de una semilla, para rol y ciencia ficción: la misma semilla siempre forja el mismo mundo. Naciones con fronteras que se pintan, vista 3D con corte del interior, avisos de realismo y exportación a PNG y modelos 3D.">
@@ -11,7 +11,7 @@
 <meta property="og:title" content="Forja de Mundos: generador de planetas, estrellas y agujeros negros">
 <meta property="og:description" content="Crea mapas de planetas, lunas, gigantes gaseosos, estrellas y agujeros negros a partir de una semilla, para rol y ciencia ficción: la misma semilla siempre forja el mismo mundo. Naciones con fronteras que se pintan, vista 3D con corte del interior, avisos de realismo y exportación a PNG y modelos 3D.">
 <meta property="og:url" content="https://nothngsnull.github.io/forja-de-mundos/">
-<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.3.0">
+<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.4.0">
 <meta property="og:image:alt" content="Mapa de un planeta inventado con continentes, océanos y naciones">
 <meta property="og:locale" content="es_CL">
 <meta name="twitter:card" content="summary_large_image">
@@ -148,6 +148,13 @@ main h2{font-size:clamp(30px,3.6vw,46px)}
   </div>
 </section>
 <section class="wrap duo flip">
+  <img src="img/mapas.webp" width="1040" height="780" loading="lazy" alt="La misma zona en cuatro mapas: como se vería desde el espacio, por naciones, por biomas y por altura">
+  <div>
+    <h2>Un mismo lugar, cuatro mapas</h2>
+    <p>Cambia con un toque entre el mapa normal, el de naciones, el de biomas y el de relieve. Cada uno trae una leyenda que dice qué es cada color y cuánta tierra ocupa.</p>
+  </div>
+</section>
+<section class="wrap duo">
   <img src="img/interior.webp" width="900" height="900" loading="lazy" alt="Planeta cortado que deja ver la corteza, el manto y el núcleo, con el grosor de cada capa">
   <div>
     <h2>Ábrelo y mira su núcleo</h2>
@@ -176,15 +183,13 @@ main h2{font-size:clamp(30px,3.6vw,46px)}
 </main>
 <footer class="wrap foot">
   <details>
-    <summary>Forja de Mundos, versión 1.3.0: novedades</summary>
+    <summary>Forja de Mundos, versión 1.4.0: novedades</summary>
     <ul>
-      <li>Página de inicio nueva, que explica qué se puede hacer con la app.</li>
-      <li>El botón «Crear» te pregunta primero qué quieres crear: un planeta o una luna, una estrella o un agujero negro. Antes, las estrellas y los agujeros negros se elegían dentro del editor.</li>
-      <li>La app recuerda el último planeta, la última estrella y el último agujero negro por separado, para que sigas con cualquiera. Si creas otro, un botón bajo la semilla te devuelve al anterior.</li>
-      <li>«Copiar código» incluye siempre tu último cambio. Antes no lo hacía si lo último que habías movido era la forma 3D o el color de los anillos: si compartiste un código así, vuelve a copiarlo.</li>
-      <li>Estrellas: al mover la actividad, las zonas brillantes del mapa cambian enseguida, y el texto bajo el tamaño dice qué estrella estás viendo aunque cambies su masa o su temperatura.</li>
-      <li>Agujeros negros: al cambiar el giro, el título y la ficha muestran el nuevo tamaño del horizonte.</li>
-      <li>Al volver a abrir un gigante gaseoso, una estrella o un agujero negro, el deslizador del tamaño queda en su lugar.</li>
+      <li>Cuatro mapas del mismo mundo: normal, naciones, biomas y relieve. Se eligen con los botones que están sobre el mapa, sin esperar a que el mundo se cree de nuevo, y funcionan en las tres vistas, también en 3D.</li>
+      <li>Debajo de cada mapa, una leyenda dice qué es cada color y cuánta tierra firme ocupa. Si guardas el mapa como imagen, la leyenda va incluida y el nombre del archivo dice qué mapa es.</li>
+      <li>Las fronteras se pintan ahora sobre el mapa de naciones, que muestra mejor las capitales y los nombres de los países. Al terminar vuelves al mapa que estabas mirando.</li>
+      <li>Desde la versión 1.3.0, «Crear» te pregunta primero qué quieres crear, y la app recuerda por separado el último planeta, la última estrella y el último agujero negro. Si creas otro, un botón bajo la semilla te devuelve al anterior.</li>
+      <li>Desde la versión 1.2.2, «Copiar código» incluye siempre tu último cambio. Antes no lo hacía si lo último que habías movido era la forma 3D o el color de los anillos: si compartiste un código así, vuelve a copiarlo.</li>
       <li>Desde la versión 1.2.1, cada planeta tiene sus propias naciones. Al cambiar la semilla empiezas con fronteras limpias, y lo que hiciste en el planeta anterior queda guardado para cuando vuelvas a él.</li>
       <li>Desde la versión 1.2.1, «Alta calidad» no cambia el mapa político: los países son siempre los de la calidad normal. Por eso, si guardaste un mundo en alta calidad con una versión más antigua, sus países y varios nombres cambian al abrirlo. El terreno y las fronteras que pintaste se mantienen.</li>
       <li>Desde la versión 1.2.0, el título de un país sale de su gobierno. Por eso en mundos más antiguos algunos cambiaron: por ejemplo, la «Teocracia de Chura» ahora es el «Principado de Chura». Puedes elegir otro gobierno en «Naciones y fronteras».</li>
@@ -288,7 +293,7 @@ function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add(
 /* Marca en un grupo de opciones la que tiene ese valor y desmarca las demás. */
 function setRadio(name, value) { document.querySelectorAll(`input[name=${name}]`).forEach(e => { e.checked = e.value === String(value); }); }
 function factRows(id, rows) { $(id).replaceChildren(...rows.map(([k, v]) => { const d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; d.append(dt, dd); return d; })); }
-function liItem(col, title, sub) { const li = document.createElement('li'), sw = document.createElement('span'), box = document.createElement('div'), b = document.createElement('b'), sm = document.createElement('small'); sw.className = 'dot'; sw.style.background = col; b.textContent = title; sm.textContent = sub; box.append(b, sm); li.append(sw, box); return li; }
+function liItem(col, title, sub) { const li = document.createElement('li'), sw = document.createElement('span'), box = document.createElement('div'), b = document.createElement('b'), sm = document.createElement('small'); sw.className = 'dot'; sw.style.background = col; b.textContent = title; sm.textContent = sub; box.append(b, ' ', sm); li.append(sw, box); return li; }
 function plainLi(text) { const li = document.createElement('li'); li.style.display = 'block'; li.textContent = text; return li; }
 const BADGE = { ok: 'Realista', raro: 'Inusual', irreal: 'Poco realista' };
 function badge(lv) { const b = document.createElement('b'); b.className = 'bd ' + lv; b.textContent = BADGE[lv]; return b; }

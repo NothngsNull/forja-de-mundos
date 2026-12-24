@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aj/5WaK+1AmXptpDhbyfIkiVXHkv/sF1USJQ+sq68Wo=' 'sha256-VT0nm94x0wNx4yqNSbyAj64gtWCQMMetNTbvHIB2LeM='; style-src 'sha256-BfCGkmRn5tqsqKpTljCnEpBA4RcyJ1Q7gakAxnEqe00=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aj/5WaK+1AmXptpDhbyfIkiVXHkv/sF1USJQ+sq68Wo=' 'sha256-DtIE1aXXfqc1vQbSuPBltbaTQcyKy2RTSUigJqrfbfk='; style-src 'sha256-BfCGkmRn5tqsqKpTljCnEpBA4RcyJ1Q7gakAxnEqe00=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crear · Forja de Mundos</title>
 <meta name="description" content="Elige qué crear: un planeta o una luna, una estrella o un agujero negro. Empieza con una semilla al azar; después puedes escribir la tuya y cambiar todo lo demás.">
@@ -11,7 +11,7 @@
 <meta property="og:title" content="¿Qué quieres crear? · Forja de Mundos">
 <meta property="og:description" content="Elige qué crear: un planeta o una luna, una estrella o un agujero negro. Empieza con una semilla al azar; después puedes escribir la tuya y cambiar todo lo demás.">
 <meta property="og:url" content="https://nothngsnull.github.io/forja-de-mundos/crear.html">
-<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.3.0">
+<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.4.0">
 <meta property="og:image:alt" content="Mapa de un planeta inventado con continentes, océanos y naciones">
 <meta property="og:locale" content="es_CL">
 <meta name="twitter:card" content="summary_large_image">
@@ -256,7 +256,7 @@ function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add(
 /* Marca en un grupo de opciones la que tiene ese valor y desmarca las demás. */
 function setRadio(name, value) { document.querySelectorAll(`input[name=${name}]`).forEach(e => { e.checked = e.value === String(value); }); }
 function factRows(id, rows) { $(id).replaceChildren(...rows.map(([k, v]) => { const d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; d.append(dt, dd); return d; })); }
-function liItem(col, title, sub) { const li = document.createElement('li'), sw = document.createElement('span'), box = document.createElement('div'), b = document.createElement('b'), sm = document.createElement('small'); sw.className = 'dot'; sw.style.background = col; b.textContent = title; sm.textContent = sub; box.append(b, sm); li.append(sw, box); return li; }
+function liItem(col, title, sub) { const li = document.createElement('li'), sw = document.createElement('span'), box = document.createElement('div'), b = document.createElement('b'), sm = document.createElement('small'); sw.className = 'dot'; sw.style.background = col; b.textContent = title; sm.textContent = sub; box.append(b, ' ', sm); li.append(sw, box); return li; }
 function plainLi(text) { const li = document.createElement('li'); li.style.display = 'block'; li.textContent = text; return li; }
 const BADGE = { ok: 'Realista', raro: 'Inusual', irreal: 'Poco realista' };
 function badge(lv) { const b = document.createElement('b'); b.className = 'bd ' + lv; b.textContent = BADGE[lv]; return b; }
