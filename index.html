@@ -11,7 +11,7 @@
 <meta property="og:title" content="Forja de Mundos: generador de planetas, estrellas y agujeros negros">
 <meta property="og:description" content="Crea mapas de planetas, lunas, gigantes gaseosos, estrellas y agujeros negros a partir de una semilla, para rol y ciencia ficción: la misma semilla siempre forja el mismo mundo. Naciones con fronteras que se pintan, vista 3D con corte del interior, avisos de realismo y exportación a PNG y modelos 3D.">
 <meta property="og:url" content="https://nothngsnull.github.io/forja-de-mundos/">
-<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.4.0">
+<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.5.0">
 <meta property="og:image:alt" content="Mapa de un planeta inventado con continentes, océanos y naciones">
 <meta property="og:locale" content="es_CL">
 <meta name="twitter:card" content="summary_large_image">
@@ -127,12 +127,12 @@ main h2{font-size:clamp(30px,3.6vw,46px)}
       <p>Forja de Mundos crea mapas de planetas, lunas, estrellas y agujeros negros para tus historias y partidas de rol. Todo lo que ves en esta página salió de la palabra «Aldoria».</p>
       <p class="go"><a class="btn pri" href="crear.html">Crear un mundo</a><a class="btn" data-resume href="editor.html" hidden></a></p>
     </div>
-    <img src="img/portada.webp" width="1600" height="960" alt="Planeta con continentes verdes, océanos, ciclones y un ancho anillo a su alrededor">
+    <img src="img/portada.webp" width="1600" height="960" alt="Planeta con continentes verdes, océanos, nubes y un ancho anillo a su alrededor">
   </div>
 </section>
 <section class="same">
   <figure class="strip">
-    <img src="img/estilos.webp" width="2400" height="912" alt="Un mismo mapa dividido en tres partes, cada una dibujada en un estilo distinto">
+    <img src="img/estilos.webp" width="2000" height="760" alt="Un mismo mapa dividido en tres partes, cada una dibujada en un estilo distinto">
     <figcaption><span>Realista</span><span>Atlas</span><span>Pergamino</span></figcaption>
   </figure>
   <div class="wrap">
@@ -141,20 +141,27 @@ main h2{font-size:clamp(30px,3.6vw,46px)}
   </div>
 </section>
 <section class="wrap duo">
-  <img src="img/naciones.webp" width="1036" height="777" loading="lazy" alt="Mapa político con tres países de distinto color, sus capitales, ciudades y mares con nombre">
+  <img src="img/climas.webp" width="900" height="900" loading="lazy" alt="Cuatro planetas con los mismos continentes: uno helado, uno desértico, uno como la Tierra y uno casi cubierto de agua">
+  <div>
+    <h2>La semilla pone el terreno; tú, el clima y la vida</h2>
+    <p>De la semilla salen los continentes, las montañas y los nombres. Tú decides cuánta agua hay, qué tan cerca está de su estrella y qué porcentaje ocupa cada bioma. Estos cuatro planetas son la misma palabra con distinto clima.</p>
+  </div>
+</section>
+<section class="wrap duo flip">
+  <img src="img/naciones.webp" width="1036" height="777" loading="lazy" alt="Mapa político con varios países de distinto color, sus capitales, ciudades y lagos con nombre">
   <div>
     <h2>Naciones con fronteras que pintas tú</h2>
     <p>Cada planeta habitable nace con países, capitales y provincias, todos con su nombre. Cambia el gobierno o la tecnología de un país, agrega los tuyos y pinta las fronteras sobre el mapa.</p>
   </div>
 </section>
-<section class="wrap duo flip">
+<section class="wrap duo">
   <img src="img/mapas.webp" width="1040" height="780" loading="lazy" alt="La misma zona en cuatro mapas: como se vería desde el espacio, por naciones, por biomas y por altura">
   <div>
     <h2>Un mismo lugar, cuatro mapas</h2>
     <p>Cambia con un toque entre el mapa normal, el de naciones, el de biomas y el de relieve. Cada uno trae una leyenda que dice qué es cada color y cuánta tierra ocupa.</p>
   </div>
 </section>
-<section class="wrap duo">
+<section class="wrap duo flip">
   <img src="img/interior.webp" width="900" height="900" loading="lazy" alt="Planeta cortado que deja ver la corteza, el manto y el núcleo, con el grosor de cada capa">
   <div>
     <h2>Ábrelo y mira su núcleo</h2>
@@ -183,16 +190,20 @@ main h2{font-size:clamp(30px,3.6vw,46px)}
 </main>
 <footer class="wrap foot">
   <details>
-    <summary>Forja de Mundos, versión 1.4.0: novedades</summary>
+    <summary>Forja de Mundos, versión 1.5.0: novedades</summary>
     <ul>
-      <li>Cuatro mapas del mismo mundo: normal, naciones, biomas y relieve. Se eligen con los botones que están sobre el mapa, sin esperar a que el mundo se cree de nuevo, y funcionan en las tres vistas, también en 3D.</li>
-      <li>Debajo de cada mapa, una leyenda dice qué es cada color y cuánta tierra firme ocupa. Si guardas el mapa como imagen, la leyenda va incluida y el nombre del archivo dice qué mapa es.</li>
-      <li>Las fronteras se pintan ahora sobre el mapa de naciones, que muestra mejor las capitales y los nombres de los países. Al terminar vuelves al mapa que estabas mirando.</li>
+      <li>La semilla es ahora el terreno: cada palabra trae sus propios continentes, montañas y nombres. El agua, el clima y la vida los decides tú, y siguen como los dejaste aunque pruebes otra semilla.</li>
+      <li>El panel va en orden: terreno, clima, vida y naciones. Cada paso puede cambiar los que vienen después, nunca los anteriores.</li>
+      <li>Cada bioma ocupa justo el porcentaje que le pides, y lo mantiene aunque cambies el clima. Los que están en «Auto» se reparten el resto. Ninguno aparece por su cuenta: si eliges «Sin vida», así se queda.</li>
+      <li>La temperatura se lee en grados y también como distancia a su estrella, y ahora el mapa la sigue de verdad: con mucho frío se congelan hasta los mares, con mucho calor queda un desierto, y sin agua no crece nada solo.</li>
+      <li>Puedes pedir lo que quieras, aunque no sea realista. Cada paso te avisa qué no podría existir y por qué: por ejemplo, qué parte de una selva quedó donde hace demasiado frío.</li>
+      <li>Los mundos y los códigos que ya tenías se ven igual que antes. Solo toman el terreno y el clima nuevos si les cambias la semilla.</li>
+      <li>Desde la versión 1.4.0 hay cuatro mapas del mismo mundo: normal, naciones, biomas y relieve, cada uno con su leyenda. Las fronteras se pintan sobre el de naciones.</li>
       <li>Desde la versión 1.3.0, «Crear» te pregunta primero qué quieres crear, y la app recuerda por separado el último planeta, la última estrella y el último agujero negro. Si creas otro, un botón bajo la semilla te devuelve al anterior.</li>
       <li>Desde la versión 1.2.2, «Copiar código» incluye siempre tu último cambio. Antes no lo hacía si lo último que habías movido era la forma 3D o el color de los anillos: si compartiste un código así, vuelve a copiarlo.</li>
       <li>Desde la versión 1.2.1, cada planeta tiene sus propias naciones. Al cambiar la semilla empiezas con fronteras limpias, y lo que hiciste en el planeta anterior queda guardado para cuando vuelvas a él.</li>
       <li>Desde la versión 1.2.1, «Alta calidad» no cambia el mapa político: los países son siempre los de la calidad normal. Por eso, si guardaste un mundo en alta calidad con una versión más antigua, sus países y varios nombres cambian al abrirlo. El terreno y las fronteras que pintaste se mantienen.</li>
-      <li>Desde la versión 1.2.0, el título de un país sale de su gobierno. Por eso en mundos más antiguos algunos cambiaron: por ejemplo, la «Teocracia de Chura» ahora es el «Principado de Chura». Puedes elegir otro gobierno en «Naciones y fronteras».</li>
+      <li>Desde la versión 1.2.0, el título de un país sale de su gobierno. Por eso en mundos más antiguos algunos cambiaron: por ejemplo, la «Teocracia de Chura» ahora es el «Principado de Chura». Puedes elegir otro gobierno en el paso «Naciones».</li>
     </ul>
   </details>
 </footer>

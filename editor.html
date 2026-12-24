@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ho2p2Soe6EPqd30uqaDkjxu1408bcOqhhp2Cqzf2xUc=' 'sha256-hnzHzV99tVZM/BoTfD9t8A31uoVUgS64fbk/U0fT2Ys=' 'sha256-aj/5WaK+1AmXptpDhbyfIkiVXHkv/sF1USJQ+sq68Wo=' 'sha256-wYYZ+Rip5llgBkDKHfSuhQu0c6JVM5rwFL/UlYF1CmM='; style-src 'sha256-nMdn7LbG9tbDRqnTkHhGRojuBxbcoBMhYFqMR6ZUUoQ=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; worker-src blob:; child-src blob:; img-src blob: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yJNyVQ8qnLH3uF8Lm1W+stjKNJBn1NeMmZJh6plsxwA=' 'sha256-XxDbKF/dzsLnmjct39bLgOMLEEPO7dW67gWGKLFXXFA=' 'sha256-aj/5WaK+1AmXptpDhbyfIkiVXHkv/sF1USJQ+sq68Wo=' 'sha256-vTV1WgMfRGjrNpaX4jHdba7D0XHJ4/dy9nTwRQH6LpI='; style-src 'sha256-cgaJf9GS0q15yXzSY+vR1nia0OEkIwN43k9pQBuYbgI=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; worker-src blob:; child-src blob:; img-src blob: data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Editor · Forja de Mundos</title>
 <meta name="description" content="Forja un planeta, una luna, una estrella o un agujero negro a partir de una semilla: míralo en mapa o en 3D, cámbiale lo que quieras y expórtalo.">
@@ -11,7 +11,7 @@
 <meta property="og:title" content="Editor de mundos · Forja de Mundos">
 <meta property="og:description" content="Forja un planeta, una luna, una estrella o un agujero negro a partir de una semilla: míralo en mapa o en 3D, cámbiale lo que quieras y expórtalo.">
 <meta property="og:url" content="https://nothngsnull.github.io/forja-de-mundos/editor.html">
-<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.4.0">
+<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.5.0">
 <meta property="og:image:alt" content="Mapa de un planeta inventado con continentes, océanos y naciones">
 <meta property="og:locale" content="es_CL">
 <meta name="twitter:card" content="summary_large_image">
@@ -66,8 +66,9 @@ summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:
 @keyframes spin{to{transform:rotate(1turn)}}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;background:light-dark(#e3eded,#10202a)}
 .bar .grow{flex:1 1 auto}
-/* Qué mapa se ve (normal, naciones…) y la leyenda del que se eligió */
-.maps{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+/* Qué mapa se ve (normal, naciones…), en qué estilo, y la leyenda del que se eligió */
+.looks{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;margin-bottom:10px}
+.maps{display:flex;align-items:center;gap:10px}
 .maps>span{font-weight:600}
 .maps .seg{flex-wrap:wrap}
 .maps .seg span{padding:0 clamp(7px,2.2vw,13px)}
@@ -86,7 +87,21 @@ summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:
 .seg span{display:flex;align-items:center;min-height:42px;padding:0 13px;font-weight:600;font-size:15px}
 .seg input:checked+span{background:var(--acc);color:var(--acc-ink)}
 .seg input:focus-visible+span{outline:3px solid var(--acc);outline-offset:-3px}
-.side{display:grid;gap:16px;align-content:start}
+.side,.step{display:grid;gap:16px;align-content:start}
+/* Los biomas: nombre, deslizador, porcentaje escrito y «Auto» */
+.life{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.life li[data-b]{display:grid;grid-template-columns:6.4em minmax(0,1fr) 56px 46px;gap:8px;align-items:center;min-height:42px}
+.life li.note{margin:8px 0 2px;padding-top:10px;border-top:1px solid light-dark(#cddcdd,#25404a)}
+.life li>span{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;line-height:1.1}
+.life li>span i{width:13px;height:13px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.25);flex:none}
+.life .none>span{font-weight:400;color:var(--soft)}
+.life input[type=text]{min-height:36px;padding:0 7px;text-align:right}
+.life button{min-height:36px;padding:0;border-radius:8px;border:1px dashed light-dark(#a9c2c5,#35535e);background:transparent;cursor:pointer;font-size:14px}
+.life button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 12%,var(--bg));color:var(--acc);border:1px solid var(--acc);font-weight:600}
+.life .fixed input[type=text]{border-color:var(--acc);font-weight:700}
+@media(max-width:350px){.life li[data-b]{grid-template-columns:minmax(0,1fr) 56px 46px;row-gap:0;padding-bottom:4px}.life input[type=range]{grid-area:2/1/auto/-1}}
+.life li[data-lv=raro] input[type=text]{border-color:light-dark(#b87a00,#f5cf7a);color:light-dark(#8a5a00,#f5cf7a)}
+.life li[data-lv=irreal] input[type=text]{border-color:light-dark(#a3271b,#ff9f94);color:light-dark(#a3271b,#ff9f94)}
 .grp{display:grid;gap:8px}
 .grp>span,.lbl{font-weight:600;font-size:15px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .lbl output,.grp>span small{color:var(--soft);font-weight:400;font-size:14px}
@@ -104,6 +119,22 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 .qa{display:flex;flex-wrap:wrap;gap:6px}
 .qa button{min-height:36px;padding:0 10px;border-radius:8px;border:1px dashed light-dark(#a9c2c5,#35535e);background:transparent;cursor:pointer;font-size:14px}
 .side .seg{display:flex}.side .seg label{flex:1}.side .seg span{justify-content:center;padding:0 6px}
+/* Los pasos para hacer un mundo: arriba, siempre a mano; abajo, solo el elegido. El número lo pone esta hoja, porque un gaseoso no tiene paso de vida. */
+.side .steps{position:sticky;top:0;z-index:2;counter-reset:paso;box-shadow:0 0 0 6px var(--panel)}
+.side .steps label{flex:1 1 auto;counter-increment:paso}
+.side .steps .more{counter-increment:none}
+.side .steps span{flex-direction:column;gap:3px;min-height:54px;padding:0 4px;line-height:1.1}
+.steps b{font-weight:inherit}
+.steps i{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;border:1px solid var(--edge);color:var(--soft);font:600 12px/1 Barlow,sans-serif}
+.steps i::before{content:counter(paso)}.steps .more i::before{content:"+"}
+.steps input:checked+span i{border-color:currentColor;color:inherit}
+.steps label[data-lv]:not([data-lv=""])::after{content:"!";position:absolute;top:4px;left:calc(50% + 12px);width:15px;height:15px;border-radius:50%;font:700 11px/15px Barlow,sans-serif;text-align:center;pointer-events:none}
+.steps label[data-lv=raro]::after{background:light-dark(#fbd98a,#f5cf7a);color:#3d2800}
+.steps label[data-lv=irreal]::after{background:light-dark(#b3261e,#ff9f94);color:light-dark(#fff,#3b0d08)}
+@media(min-width:960px){.side .steps{top:-16px}} /* ahí el panel se desplaza solo, y su relleno no cuenta */
+.step.off{display:none}.isstel .step.off{display:grid}
+.step *{scroll-margin-top:72px}
+.ends{display:flex;justify-content:space-between;gap:8px;margin-top:-8px;font-size:13px;color:var(--soft)}
 .note{font-size:14px;color:var(--soft);margin:0}
 .sw{display:flex;flex-wrap:wrap;gap:8px}
 .sw label{position:relative;display:grid;justify-items:center;gap:2px;font-size:12px;color:var(--soft);width:52px}
@@ -123,7 +154,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 .adv h3{font-size:18px;margin-top:4px}
 .checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
 .checks label{display:flex;align-items:center;gap:8px;min-height:40px}
-.checks input{width:20px;height:20px;accent-color:var(--acc)}
+.checks input{width:20px;height:20px;flex:none;accent-color:var(--acc)}
 .areaNote{font-size:14px;color:var(--soft)}
 .isgas .rk{display:none!important}
 body:not(.isgas) .gs{display:none!important}
@@ -175,7 +206,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .int svg{width:100%;height:auto;display:block}
 .lay{max-height:none}
 /* Utilidades (reemplazan estilos en línea, para cumplir la CSP) */
-.p0{padding:0}.mt10{margin-top:10px}.mb10{margin:0 0 10px}.tr{text-align:right}
+.mt10{margin-top:10px}.mb10{margin:0 0 10px}.tr{text-align:right}
 .paintBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:10px;border:1px solid var(--edge);border-radius:12px;background:var(--bg)}
 .paintBar select{min-height:40px;max-width:260px}
 .paintBar .seg span{min-height:38px;font-size:14px;padding:0 10px}
@@ -214,13 +245,23 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <p id="kindP"></p>
 </div>
 <section class="mapSec" aria-label="Mapa">
-  <div class="maps rk">
-    <span id="mapL">Mapa</span>
-    <div class="seg" role="radiogroup" aria-labelledby="mapL">
-      <label title="El mundo como se vería, en el estilo que elijas"><input type="radio" name="map" value="normal" checked><span>Normal</span></label>
-      <label title="Cada nación con su color, sus fronteras y sus ciudades"><input type="radio" name="map" value="naciones"><span>Naciones</span></label>
-      <label title="Dónde hay bosques, desiertos, hielo y los demás biomas"><input type="radio" name="map" value="biomas"><span>Biomas</span></label>
-      <label title="Qué tan alto es cada lugar, de las costas a las cumbres"><input type="radio" name="map" value="relieve"><span>Relieve</span></label>
+  <div class="looks">
+    <div class="maps rk">
+      <span id="mapL">Mapa</span>
+      <div class="seg" role="radiogroup" aria-labelledby="mapL">
+        <label title="El mundo como se vería, en el estilo que elijas"><input type="radio" name="map" value="normal" checked><span>Normal</span></label>
+        <label title="Cada nación con su color, sus fronteras y sus ciudades"><input type="radio" name="map" value="naciones"><span>Naciones</span></label>
+        <label title="Dónde hay bosques, desiertos, hielo y los demás biomas"><input type="radio" name="map" value="biomas"><span>Biomas</span></label>
+        <label title="Qué tan alto es cada lugar, de las costas a las cumbres"><input type="radio" name="map" value="relieve"><span>Relieve</span></label>
+      </div>
+    </div>
+    <div class="maps">
+      <span id="styleL">Estilo</span>
+      <div class="seg" role="radiogroup" aria-labelledby="styleL">
+        <label title="Como una foto desde el espacio"><input type="radio" name="style" value="realista" checked><span>Realista</span></label>
+        <label title="Colores planos y costas marcadas, como en un atlas"><input type="radio" name="style" value="atlas"><span>Atlas</span></label>
+        <label title="Como un mapa antiguo dibujado a mano"><input type="radio" name="style" value="pergamino"><span>Pergamino</span></label>
+      </div>
     </div>
   </div>
   <div class="stage">
@@ -277,140 +318,175 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     </div>
     <div class="qa"><button type="button" id="worldBack" hidden></button><button type="button" id="seedBack" hidden></button></div>
   </div>
-  <div class="grp">
-    <label class="lbl" for="areaTxt" id="areaL">Superficie (km²)</label>
-    <input type="text" id="areaTxt" inputmode="numeric" value="510.072.000" autocomplete="off">
-    <input type="range" id="areaR" min="5" max="9.7" step="0.01" value="8.7076" aria-label="Superficie en escala logarítmica">
-    <div class="areaNote" id="areaNote"></div>
-    <div class="qa" id="areaPresets"></div>
+  <!-- Los pasos van en el orden en que cada cosa depende de la anterior: el clima no mueve el terreno, pero sí cambia la vida. Se ve uno a la vez. -->
+  <div class="seg steps pl" role="radiogroup" aria-label="Pasos para hacer el mundo">
+    <label><input type="radio" name="step" value="terreno" autocomplete="off" checked><span><i></i><b id="groundT">Terreno</b></span></label>
+    <label><input type="radio" name="step" value="clima" autocomplete="off"><span><i></i>Clima</span></label>
+    <label class="rk"><input type="radio" name="step" value="vida" autocomplete="off"><span><i></i>Vida</span></label>
+    <label><input type="radio" name="step" value="naciones" autocomplete="off"><span><i></i><b id="nationsT">Naciones</b></span></label>
+    <label class="more"><input type="radio" name="step" value="mas" autocomplete="off"><span><i></i>Más</span></label>
   </div>
-  <div class="grp pl">
-    <span>Tipo de cuerpo</span>
-    <div class="seg" role="radiogroup" aria-label="Tipo de cuerpo">
-      <label><input type="radio" name="body" value="auto" checked><span>Auto</span></label>
-      <label><input type="radio" name="body" value="planeta"><span>Planeta</span></label>
-      <label><input type="radio" name="body" value="luna"><span>Luna</span></label>
-      <label><input type="radio" name="body" value="gaseoso"><span>Gaseoso</span></label>
+  <section class="step" data-step="terreno" aria-label="Terreno y tamaño">
+    <div class="grp">
+      <label class="lbl" for="areaTxt" id="areaL">Superficie (km²)</label>
+      <input type="text" id="areaTxt" inputmode="numeric" value="510.072.000" autocomplete="off">
+      <input type="range" id="areaR" min="5" max="9.7" step="0.01" value="8.7076" aria-label="Superficie en escala logarítmica">
+      <div class="areaNote" id="areaNote"></div>
+      <div class="qa" id="areaPresets"></div>
     </div>
-  </div>
-  <div class="grp sr">
-    <span>Tipo de estrella</span>
-    <div class="chips" id="starStage" role="radiogroup" aria-label="Tipo de estrella"></div>
-    <p class="real" id="starStageR"></p>
-  </div>
-  <div class="grp sr"><label class="lbl" for="sMass">Masa <output id="sMassO"></output></label><input type="range" id="sMass" min="-2" max="2.5" step="0.005" value="0"><p class="real" id="sMassR"></p></div>
-  <div class="grp sr">
-    <label class="lbl" for="sTemp">Temperatura de la superficie <output id="sTempO"></output></label><input type="range" id="sTemp" min="2.9" max="6.3" step="0.002" value="3.76"><p class="real" id="sTempR"></p>
-    <div class="qa"><button type="button" id="sAuto">Masa y temperatura según el tamaño</button></div>
-    <p class="note">Los colores están realzados: a simple vista casi todas las estrellas se ven blancas. Aquí el color muestra la temperatura: rojas las frías, azules las calientes.</p>
-  </div>
-  <div class="grp sr"><label class="lbl" for="sSpots">Manchas <output id="sSpotsO"></output></label><input type="range" id="sSpots" min="0" max="1" step="0.01" value="0.35"></div>
-  <div class="grp sr"><label class="lbl" for="sGran">Granulado (burbujas de gas) <output id="sGranO"></output></label><input type="range" id="sGran" min="0" max="1" step="0.01" value="0.6"></div>
-  <div class="grp sr"><label class="lbl" for="sAct">Actividad y corona <output id="sActO"></output></label><input type="range" id="sAct" min="0" max="1" step="0.01" value="0.4"></div>
-  <div class="grp sr">
-    <span>Megaestructura <small>en vez de anillos</small></span>
-    <div class="chips" id="megaChips" role="radiogroup" aria-label="Megaestructura alrededor de la estrella"></div>
-    <div id="megaOpts" hidden>
-      <label class="lbl" for="megaCov">Cobertura <output id="megaCovO"></output></label>
-      <input type="range" id="megaCov" min="0.05" max="1" step="0.01" value="0.5">
-      <div class="trees"><label class="tc tcl"><input type="color" id="megaCol" value="#c9a961" aria-label="Color de los paneles"><span>Color de los paneles</span></label></div>
+    <div class="grp pl">
+      <span>Tipo de cuerpo</span>
+      <div class="seg" role="radiogroup" aria-label="Tipo de cuerpo">
+        <label><input type="radio" name="body" value="auto" checked><span>Auto</span></label>
+        <label><input type="radio" name="body" value="planeta"><span>Planeta</span></label>
+        <label><input type="radio" name="body" value="luna"><span>Luna</span></label>
+        <label><input type="radio" name="body" value="gaseoso"><span>Gaseoso</span></label>
+      </div>
     </div>
-    <p class="real" id="megaReal"></p>
-  </div>
-  <div class="grp sr"><span>¿Es realista?</span><ul class="notes" id="starNotes" aria-live="polite"></ul></div>
-  <div class="grp bh">
-    <p class="note">Un agujero negro solo tiene masa y giro: su tamaño (el horizonte) sale de la masa. Elige arriba un ejemplo real o escribe la superficie. Por defecto no se ve: usa el botón «Ver el agujero negro» sobre el mapa.</p>
-  </div>
-  <div class="grp bh"><label class="lbl" for="bSpin">Giro <output id="bSpinO"></output></label><input type="range" id="bSpin" min="0" max="1" step="0.001" value="0.7"><p class="real" id="bSpinR"></p></div>
-  <div class="grp bh">
-    <label class="lbl" for="bDisk">Disco de acreción <output id="bDiskO"></output></label><input type="range" id="bDisk" min="0" max="1" step="0.01" value="0.6">
-    <div class="sw" id="diskSw" role="radiogroup" aria-label="Color del disco"></div>
-    <p class="real" id="bDiskR"></p>
-  </div>
-  <div class="grp bh"><div class="checks"><label><input type="checkbox" id="bJets">Chorros de materia en los polos</label></div></div>
-  <div class="grp bh"><span>¿Es realista?</span><ul class="notes" id="bhNotes" aria-live="polite"></ul></div>
-  <div class="grp gs">
-    <span>Colores de las bandas <small>de claro a oscuro, hasta 5</small></span>
-    <div class="trees" id="gasCols"></div>
-    <div class="trees"><label class="tc tcl"><input type="color" id="gStorm" value="#c0563a" aria-label="Color de las grandes tormentas"><span>Grandes tormentas</span></label></div>
-    <div class="qa" id="gasPresets"></div>
-  </div>
-  <div class="grp gs"><label class="lbl" for="gBands">Bandas <output id="gBandsO"></output></label><input type="range" id="gBands" min="0" max="1" step="0.01" value="0.55"></div>
-  <div class="grp gs"><label class="lbl" for="gTurb">Turbulencia <output id="gTurbO"></output></label><input type="range" id="gTurb" min="0" max="1" step="0.01" value="0.6"></div>
-  <div class="grp gs"><label class="lbl" for="gStorms">Tormentas <output id="gStormsO"></output></label><input type="range" id="gStorms" min="0" max="1" step="0.01" value="0.45"></div>
-  <div class="grp rk">
-    <span>Terreno</span>
-    <div class="chips" id="terrChips" role="radiogroup" aria-label="Terreno"></div>
-  </div>
-  <div class="grp rk">
-    <span>Biomas <small id="bioCount"></small></span>
-    <div class="chips" id="bioChips" aria-label="Biomas"></div>
-    <div class="qa" id="bioQuick"><button type="button" data-q="nat">Naturales</button><button type="button" data-q="all">Todos</button><button type="button" data-q="none">Sin vida</button></div>
-    <p class="note">También se activan solos según el clima: si subes la humedad aparecen selvas y pantanos; si la bajas, desiertos. Si deshaces el cambio, se vuelven a quitar.</p>
-  </div>
-  <div class="grp rk">
-    <span>Color del agua</span>
-    <div class="sw" id="waterSw" role="radiogroup" aria-label="Color del agua"></div>
-  </div>
-  <div class="grp rk">
-    <span>Colores de los árboles <small>hasta 5</small></span>
-    <div class="trees" id="treeList"></div>
-    <div class="qa" id="treePresets"></div>
-  </div>
-  <div class="grp pl">
-    <span>Atmósfera</span>
-    <div class="sw" id="atmSw" role="radiogroup" aria-label="Color de la atmósfera"></div>
-    <p class="real" id="atmColNote"></p>
-    <p class="note gs">En un gigante gaseoso todo es atmósfera: este color tiñe el brillo de su borde.</p>
-    <label class="lbl rk" for="atmD">Densidad <output id="atmDO"></output></label>
-    <input class="rk" type="range" id="atmD" min="0" max="1" step="0.01" value="0.5">
-    <p class="real rk" id="atmReal"></p>
-    <label class="lbl rk" for="cloudA">Nubes <output id="cloudO"></output></label>
-    <input class="rk" type="range" id="cloudA" min="0" max="1" step="0.01" value="0">
-    <p class="real rk" id="cloudReal"></p>
-    <div class="qa rk"><button type="button" id="atmAutoD">Densidad automática</button><button type="button" id="venusBtn">Como Venus</button></div>
-  </div>
-  <div class="grp pl">
-    <label class="lbl" for="ringA">Anillos <output id="ringAO"></output></label>
-    <input type="range" id="ringA" min="0" max="1" step="0.01" value="0">
-    <div class="sw" id="ringSw" role="radiogroup" aria-label="Color de los anillos" hidden></div>
-    <p class="real" id="ringReal"></p>
-  </div>
-  <div class="grp">
-    <span>Estilo del mapa</span>
-    <div class="seg" role="radiogroup" aria-label="Estilo del mapa">
-      <label><input type="radio" name="style" value="realista" checked><span>Realista</span></label>
-      <label><input type="radio" name="style" value="atlas"><span>Atlas</span></label>
-      <label><input type="radio" name="style" value="pergamino"><span>Pergamino</span></label>
+    <p class="note rk" id="groundNote"></p>
+    <div class="qa rk" id="groundQa" hidden><button type="button" id="groundBack">Usar el terreno de la semilla</button></div>
+    <div class="grp rk">
+      <span>Tipo de terreno</span>
+      <div class="chips" id="terrChips" role="radiogroup" aria-label="Tipo de terreno"></div>
     </div>
-  </div>
-  <div class="grp">
-    <label class="lbl" for="lang">Idioma de los nombres</label>
-    <select id="lang">
-      <option value="auto">Según la semilla</option>
-      <option value="hispano">Hispano</option>
-      <option value="clasico">Clásico (greco-latino)</option>
-      <option value="nordico">Nórdico</option>
-      <option value="elfico">Élfico</option>
-      <option value="rudo">Rudo (orcos, enanos)</option>
-      <option value="scifi">Ciencia ficción</option>
-    </select>
-  </div>
-  <details id="advBox">
-    <summary>Ajustes avanzados</summary>
-    <div class="adv">
-      <h3 class="pl" id="climaH">Clima y relieve</h3>
-      <div class="grp rk"><label class="lbl" for="water">Agua <output id="waterO"></output></label><input type="range" id="water" min="0" max="0.97" step="0.01" value="0.68"></div>
-      <div class="grp pl"><label class="lbl" for="temp">Temperatura <output id="tempO"></output></label><input type="range" id="temp" min="0" max="1" step="0.01" value="0.5"></div>
-      <div class="grp rk"><label class="lbl" for="hum">Humedad <output id="humO"></output></label><input type="range" id="hum" min="0" max="1" step="0.01" value="0.55"></div>
-      <div class="grp rk"><label class="lbl" for="cont">Continentes <output id="contO"></output></label><input type="range" id="cont" min="0" max="1" step="0.01" value="0.5"></div>
-      <div class="grp rk"><label class="lbl" for="relief">Relieve <output id="reliefO"></output></label><input type="range" id="relief" min="0" max="1" step="0.01" value="0.5"></div>
-      <div class="grp rk"><label class="lbl" for="craters">Cráteres <output id="cratersO"></output></label><input type="range" id="craters" min="0" max="1" step="0.01" value="0.06"></div>
-      <div class="grp rk"><label class="lbl" for="volc">Volcanes <output id="volcO"></output></label><input type="range" id="volc" min="0" max="1" step="0.01" value="0"></div>
-      <h3 class="rk">Cuánto abarca cada bioma</h3>
-      <p class="note rk">El porcentaje es la parte de la tierra firme que ocupa ahora. Llevar un bioma a 0 lo quita.</p>
-      <div class="p0 adv rk" id="covList"></div>
-      <h3>Qué mostrar</h3>
+    <div class="grp rk"><label class="lbl" for="cont">Continentes <output id="contO"></output></label><input type="range" id="cont" min="0" max="1" step="0.01" value="0.5"></div>
+    <div class="grp rk"><label class="lbl" for="relief">Montañas <output id="reliefO"></output></label><input type="range" id="relief" min="0" max="1" step="0.01" value="0.5"></div>
+    <div class="grp rk"><label class="lbl" for="volc">Volcanes <output id="volcO"></output></label><input type="range" id="volc" min="0" max="1" step="0.01" value="0"></div>
+    <div class="grp rk"><label class="lbl" for="craters">Cráteres <output id="cratersO"></output></label><input type="range" id="craters" min="0" max="1" step="0.01" value="0.06"></div>
+    <div class="grp sr">
+      <span>Tipo de estrella</span>
+      <div class="chips" id="starStage" role="radiogroup" aria-label="Tipo de estrella"></div>
+      <p class="real" id="starStageR"></p>
+    </div>
+    <div class="grp sr"><label class="lbl" for="sMass">Masa <output id="sMassO"></output></label><input type="range" id="sMass" min="-2" max="2.5" step="0.005" value="0"><p class="real" id="sMassR"></p></div>
+    <div class="grp sr">
+      <label class="lbl" for="sTemp">Temperatura de la superficie <output id="sTempO"></output></label><input type="range" id="sTemp" min="2.9" max="6.3" step="0.002" value="3.76"><p class="real" id="sTempR"></p>
+      <div class="qa"><button type="button" id="sAuto">Masa y temperatura según el tamaño</button></div>
+      <p class="note">Los colores están realzados: a simple vista casi todas las estrellas se ven blancas. Aquí el color muestra la temperatura: rojas las frías, azules las calientes.</p>
+    </div>
+    <div class="grp sr"><label class="lbl" for="sSpots">Manchas <output id="sSpotsO"></output></label><input type="range" id="sSpots" min="0" max="1" step="0.01" value="0.35"></div>
+    <div class="grp sr"><label class="lbl" for="sGran">Granulado (burbujas de gas) <output id="sGranO"></output></label><input type="range" id="sGran" min="0" max="1" step="0.01" value="0.6"></div>
+    <div class="grp sr"><label class="lbl" for="sAct">Actividad y corona <output id="sActO"></output></label><input type="range" id="sAct" min="0" max="1" step="0.01" value="0.4"></div>
+    <div class="grp sr">
+      <span>Megaestructura <small>en vez de anillos</small></span>
+      <div class="chips" id="megaChips" role="radiogroup" aria-label="Megaestructura alrededor de la estrella"></div>
+      <div id="megaOpts" hidden>
+        <label class="lbl" for="megaCov">Cobertura <output id="megaCovO"></output></label>
+        <input type="range" id="megaCov" min="0.05" max="1" step="0.01" value="0.5">
+        <div class="trees"><label class="tc tcl"><input type="color" id="megaCol" value="#c9a961" aria-label="Color de los paneles"><span>Color de los paneles</span></label></div>
+      </div>
+      <p class="real" id="megaReal"></p>
+    </div>
+    <div class="grp sr"><span>¿Es realista?</span><ul class="notes" id="starNotes" aria-live="polite"></ul></div>
+    <div class="grp bh">
+      <p class="note">Un agujero negro solo tiene masa y giro: su tamaño (el horizonte) sale de la masa. Elige arriba un ejemplo real o escribe la superficie. Por defecto no se ve: usa el botón «Ver el agujero negro» sobre el mapa.</p>
+    </div>
+    <div class="grp bh"><label class="lbl" for="bSpin">Giro <output id="bSpinO"></output></label><input type="range" id="bSpin" min="0" max="1" step="0.001" value="0.7"><p class="real" id="bSpinR"></p></div>
+    <div class="grp bh">
+      <label class="lbl" for="bDisk">Disco de acreción <output id="bDiskO"></output></label><input type="range" id="bDisk" min="0" max="1" step="0.01" value="0.6">
+      <div class="sw" id="diskSw" role="radiogroup" aria-label="Color del disco"></div>
+      <p class="real" id="bDiskR"></p>
+    </div>
+    <div class="grp bh"><div class="checks"><label><input type="checkbox" id="bJets">Chorros de materia en los polos</label></div></div>
+    <div class="grp bh"><span>¿Es realista?</span><ul class="notes" id="bhNotes" aria-live="polite"></ul></div>
+    <div class="grp gs">
+      <span>Colores de las bandas <small>de claro a oscuro, hasta 5</small></span>
+      <div class="trees" id="gasCols"></div>
+      <div class="trees"><label class="tc tcl"><input type="color" id="gStorm" value="#c0563a" aria-label="Color de las grandes tormentas"><span>Grandes tormentas</span></label></div>
+      <div class="qa" id="gasPresets"></div>
+    </div>
+    <div class="grp gs"><label class="lbl" for="gBands">Bandas <output id="gBandsO"></output></label><input type="range" id="gBands" min="0" max="1" step="0.01" value="0.55"></div>
+    <div class="grp gs"><label class="lbl" for="gTurb">Turbulencia <output id="gTurbO"></output></label><input type="range" id="gTurb" min="0" max="1" step="0.01" value="0.6"></div>
+    <div class="grp gs"><label class="lbl" for="gStorms">Tormentas <output id="gStormsO"></output></label><input type="range" id="gStorms" min="0" max="1" step="0.01" value="0.45"></div>
+  </section>
+  <section class="step off pl" data-step="clima" aria-label="Clima">
+    <div class="grp rk">
+      <label class="lbl" for="water">Agua <output id="waterO"></output></label>
+      <input type="range" id="water" min="0" max="0.97" step="0.01" value="0.68">
+      <div class="qa" id="seaQuick"></div>
+    </div>
+    <div class="grp pl">
+      <label class="lbl" for="temp">Temperatura <output id="tempO"></output></label>
+      <input type="range" id="temp" min="0" max="1" step="0.01" value="0.5">
+      <div class="ends rk"><span>Lejos de su estrella</span><span>Cerca de su estrella</span></div>
+      <p class="note rk" id="sunNote"></p>
+    </div>
+    <div class="grp rk"><label class="lbl" for="hum">Humedad <output id="humO"></output></label><input type="range" id="hum" min="0" max="1" step="0.01" value="0.55"></div>
+    <div class="grp pl">
+      <span>Atmósfera</span>
+      <div class="sw" id="atmSw" role="radiogroup" aria-label="Color de la atmósfera"></div>
+      <p class="real" id="atmColNote"></p>
+      <p class="note gs">En un gigante gaseoso todo es atmósfera: este color tiñe el brillo de su borde.</p>
+      <label class="lbl rk" for="atmD">Densidad <output id="atmDO"></output></label>
+      <input class="rk" type="range" id="atmD" min="0" max="1" step="0.01" value="0.5">
+      <p class="real rk" id="atmReal"></p>
+      <label class="lbl rk" for="cloudA">Nubes <output id="cloudO"></output></label>
+      <input class="rk" type="range" id="cloudA" min="0" max="1" step="0.01" value="0">
+      <p class="real rk" id="cloudReal"></p>
+      <div class="qa rk"><button type="button" id="atmAutoD">Densidad automática</button><button type="button" id="venusBtn">Como Venus</button></div>
+    </div>
+    <div class="grp rk"><span>¿Es realista?</span><ul class="notes" id="climaNotes" aria-live="polite"></ul></div>
+    <div class="grp rk">
+      <span>Color del agua</span>
+      <div class="sw" id="waterSw" role="radiogroup" aria-label="Color del agua"></div>
+    </div>
+  </section>
+  <section class="step off rk" data-step="vida" aria-label="Vida">
+    <div class="grp">
+      <span>Biomas <small>porcentaje de la tierra firme</small></span>
+      <p class="note">Mueve un bioma y queda fijo en ese porcentaje, aunque después cambies el clima. Los que están en «Auto» se reparten el resto según el clima.</p>
+      <ul class="life" id="lifeList"></ul>
+      <p class="note" id="lifeRest"></p>
+      <div class="qa" id="lifeQuick"><button type="button" data-q="clima">Todo según el clima</button><button type="button" data-q="todos">Todos los biomas</button><button type="button" data-q="nada">Sin vida</button></div>
+    </div>
+    <div class="grp"><span>¿Es realista?</span><ul class="notes" id="vidaNotes" aria-live="polite"></ul></div>
+    <div class="grp rk">
+      <span>Colores de los árboles <small>hasta 5</small></span>
+      <div class="trees" id="treeList"></div>
+      <div class="qa" id="treePresets"></div>
+    </div>
+  </section>
+  <section class="step off pl" data-step="naciones" aria-label="Naciones">
+    <div class="grp"><label class="lbl" for="nations" id="nationsL">Naciones <output id="nationsO"></output></label><input type="range" id="nations" min="0" max="16" step="1" value="8"></div>
+    <div class="grp rk">
+      <span>Nivel tecnológico general</span>
+      <div class="chips" id="techChips" role="radiogroup" aria-label="Nivel tecnológico general">
+        <label><input type="radio" name="techG" value="-1" checked><span>Auto</span></label>
+        <label><input type="radio" name="techG" value="0"><span>Tribal</span></label>
+        <label><input type="radio" name="techG" value="1"><span>Medieval</span></label>
+        <label><input type="radio" name="techG" value="2"><span>Industrial</span></label>
+        <label><input type="radio" name="techG" value="3"><span>Moderna</span></label>
+        <label><input type="radio" name="techG" value="4"><span>Espacial</span></label>
+      </div>
+      <p class="note">La mayoría de las naciones queda cerca de este nivel. «Auto» es medieval, o espacial si los nombres son de ciencia ficción.</p>
+    </div>
+    <div class="grp rk"><label class="lbl" for="natVar">Diferencias entre naciones <output id="natVarO"></output></label><input type="range" id="natVar" min="0" max="1" step="0.01" value="0.3"></div>
+    <div class="checks one rk"><label><input type="checkbox" id="natTribes" checked>Pueden aparecer pueblos tribales aislados (a veces no aparece ninguno)</label></div>
+    <div class="qa rk"><button type="button" id="paintBtn" aria-pressed="false">Editar fronteras (pintar)</button><button type="button" id="natAdd">Nueva nación</button><button type="button" id="natReset">Restaurar fronteras</button><button type="button" id="natFree">Restaurar nombres y gobiernos</button></div>
+    <p class="note rk">Cada nación: color, nombre, forma de gobierno y nivel tecnológico. El título del país (Reino de…, República de…) sale del gobierno.</p>
+    <div class="natEdit rk" id="natEdit"></div>
+  </section>
+  <section class="step off" data-step="mas" aria-label="Más ajustes">
+    <div class="grp pl">
+      <label class="lbl" for="ringA">Anillos <output id="ringAO"></output></label>
+      <input type="range" id="ringA" min="0" max="1" step="0.01" value="0">
+      <div class="sw" id="ringSw" role="radiogroup" aria-label="Color de los anillos" hidden></div>
+      <p class="real" id="ringReal"></p>
+    </div>
+    <div class="grp">
+      <label class="lbl" for="lang">Idioma de los nombres</label>
+      <select id="lang">
+        <option value="auto">Según la semilla</option>
+        <option value="hispano">Hispano</option>
+        <option value="clasico">Clásico (greco-latino)</option>
+        <option value="nordico">Nórdico</option>
+        <option value="elfico">Élfico</option>
+        <option value="rudo">Rudo (orcos, enanos)</option>
+        <option value="scifi">Ciencia ficción</option>
+      </select>
+    </div>
+    <div class="grp">
+      <span>Qué mostrar</span>
       <div class="checks">
         <label class="rk"><input type="checkbox" id="rivers" checked>Ríos</label>
         <label class="pl" id="citiesL"><input type="checkbox" id="cities" checked>Ciudades</label>
@@ -421,81 +497,58 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
         <label><input type="checkbox" id="hq">Alta calidad (lento)</label>
       </div>
     </div>
-  </details>
-  <details id="natBox" class="pl">
-    <summary id="natSum">Naciones y fronteras</summary>
-    <div class="adv">
-      <div class="grp"><label class="lbl" for="nations" id="nationsL">Naciones <output id="nationsO"></output></label><input type="range" id="nations" min="0" max="16" step="1" value="8"></div>
-      <div class="grp rk">
-        <span>Nivel tecnológico general</span>
-        <div class="chips" id="techChips" role="radiogroup" aria-label="Nivel tecnológico general">
-          <label><input type="radio" name="techG" value="-1" checked><span>Auto</span></label>
-          <label><input type="radio" name="techG" value="0"><span>Tribal</span></label>
-          <label><input type="radio" name="techG" value="1"><span>Medieval</span></label>
-          <label><input type="radio" name="techG" value="2"><span>Industrial</span></label>
-          <label><input type="radio" name="techG" value="3"><span>Moderna</span></label>
-          <label><input type="radio" name="techG" value="4"><span>Espacial</span></label>
+    <details id="coreBox" class="nbh">
+      <summary id="coreSum">Núcleo e interior</summary>
+      <div class="adv">
+        <p class="note sr">El interior de una estrella depende de su masa y su tipo: cambia esos valores arriba. Toca «Ver el corte en 3D» para abrirla por dentro.</p>
+        <p class="note pl">Cambia de qué está hecho el interior. Lo que no sea realista para este planeta o luna se marca, pero puedes usarlo igual.</p>
+        <div class="grp pl"><span>Núcleo</span><div class="chips" id="coreChips" role="radiogroup" aria-label="Composición del núcleo"></div></div>
+        <div class="grp pl" id="coreSizeG"><label class="lbl" for="coreSize">Tamaño del núcleo <output id="coreSizeO"></output></label><input type="range" id="coreSize" min="0.05" max="0.95" step="0.01" value="0.55"><p class="real" id="coreSizeR"></p></div>
+        <div class="grp pl"><label class="lbl" for="coreHeat">Calor interno <output id="coreHeatO"></output></label><input type="range" id="coreHeat" min="0" max="1" step="0.01" value="0.6"><p class="real" id="coreHeatR"></p></div>
+        <div class="grp gs"><label class="lbl" for="gMass">Masa <output id="gMassO"></output></label><input type="range" id="gMass" min="0" max="4.45" step="0.01" value="2.5"><p class="real" id="gMassR"></p><div class="qa"><button type="button" id="gMassAuto">Masa según el tamaño</button></div></div>
+        <div class="grp gs"><span>Interior</span>
+          <div class="seg" role="radiogroup" aria-label="Interior del gigante">
+            <label><input type="radio" name="env" value="hidrogeno" checked><span>Hidrógeno (Júpiter)</span></label>
+            <label><input type="radio" name="env" value="hielos"><span>Hielos (Neptuno)</span></label>
+          </div>
         </div>
-        <p class="note">La mayoría de las naciones queda cerca de este nivel. «Auto» es medieval, o espacial si los nombres son de ciencia ficción.</p>
-      </div>
-      <div class="grp rk"><label class="lbl" for="natVar">Diferencias entre naciones <output id="natVarO"></output></label><input type="range" id="natVar" min="0" max="1" step="0.01" value="0.3"></div>
-      <div class="checks one rk"><label><input type="checkbox" id="natTribes" checked>Pueden aparecer pueblos tribales aislados (a veces no aparece ninguno)</label></div>
-      <div class="qa rk"><button type="button" id="paintBtn" aria-pressed="false">Editar fronteras (pintar)</button><button type="button" id="natAdd">Nueva nación</button><button type="button" id="natReset">Restaurar fronteras</button><button type="button" id="natFree">Restaurar nombres y gobiernos</button></div>
-      <p class="note rk">Cada nación: color, nombre, forma de gobierno y nivel tecnológico. El título del país (Reino de…, República de…) sale del gobierno.</p>
-      <div class="natEdit rk" id="natEdit"></div>
-    </div>
-  </details>
-  <details id="coreBox" class="nbh">
-    <summary id="coreSum">Núcleo e interior</summary>
-    <div class="adv">
-      <p class="note sr">El interior de una estrella depende de su masa y su tipo: cambia esos valores arriba. Toca «Ver el corte en 3D» para abrirla por dentro.</p>
-      <p class="note pl">Cambia de qué está hecho el interior. Lo que no sea realista para este planeta o luna se marca, pero puedes usarlo igual.</p>
-      <div class="grp pl"><span>Núcleo</span><div class="chips" id="coreChips" role="radiogroup" aria-label="Composición del núcleo"></div></div>
-      <div class="grp pl" id="coreSizeG"><label class="lbl" for="coreSize">Tamaño del núcleo <output id="coreSizeO"></output></label><input type="range" id="coreSize" min="0.05" max="0.95" step="0.01" value="0.55"><p class="real" id="coreSizeR"></p></div>
-      <div class="grp pl"><label class="lbl" for="coreHeat">Calor interno <output id="coreHeatO"></output></label><input type="range" id="coreHeat" min="0" max="1" step="0.01" value="0.6"><p class="real" id="coreHeatR"></p></div>
-      <div class="grp gs"><label class="lbl" for="gMass">Masa <output id="gMassO"></output></label><input type="range" id="gMass" min="0" max="4.45" step="0.01" value="2.5"><p class="real" id="gMassR"></p><div class="qa"><button type="button" id="gMassAuto">Masa según el tamaño</button></div></div>
-      <div class="grp gs"><span>Interior</span>
-        <div class="seg" role="radiogroup" aria-label="Interior del gigante">
-          <label><input type="radio" name="env" value="hidrogeno" checked><span>Hidrógeno (Júpiter)</span></label>
-          <label><input type="radio" name="env" value="hielos"><span>Hielos (Neptuno)</span></label>
+        <div class="grp rk"><span>Manto</span>
+          <div class="seg" role="radiogroup" aria-label="Manto">
+            <label><input type="radio" name="mantle" value="roca" checked><span>Roca</span></label>
+            <label><input type="radio" name="mantle" value="mixto"><span>Roca y hielo</span></label>
+            <label><input type="radio" name="mantle" value="hielo"><span>Hielo y agua</span></label>
+          </div>
         </div>
+        <div class="qa"><button class="pl" type="button" id="coreReal">Usar valores realistas</button><button type="button" id="cutBtn" aria-pressed="false">Ver el corte en 3D</button></div>
+        <dl class="facts mini" id="coreStats"></dl>
+        <ul class="notes" id="coreNotes" aria-live="polite"></ul>
       </div>
-      <div class="grp rk"><span>Manto</span>
-        <div class="seg" role="radiogroup" aria-label="Manto">
-          <label><input type="radio" name="mantle" value="roca" checked><span>Roca</span></label>
-          <label><input type="radio" name="mantle" value="mixto"><span>Roca y hielo</span></label>
-          <label><input type="radio" name="mantle" value="hielo"><span>Hielo y agua</span></label>
-        </div>
+    </details>
+    <details id="shapeBox" class="nbh">
+      <summary id="shapeSum">Forma del planeta y 3D</summary>
+      <div class="adv">
+        <p class="note">Deforma el planeta en la vista 3D y en el modelo exportado. Los mapas 2D no cambian.</p>
+        <div class="grp"><label class="lbl" for="achat">Achatamiento en los polos <output id="achatO"></output></label><input type="range" id="achat" min="0" max="1" step="0.01" value="0"></div>
+        <div class="grp"><label class="lbl" for="alarg">Alargamiento <output id="alargO"></output></label><input type="range" id="alarg" min="0" max="1" step="0.01" value="0"></div>
+        <div class="grp"><label class="lbl" for="irreg">Irregularidad (forma de papa) <output id="irregO"></output></label><input type="range" id="irreg" min="0" max="1" step="0.01" value="0.04"></div>
+        <div class="grp"><label class="lbl" for="rel3">Relieve en 3D <output id="rel3O"></output></label><input type="range" id="rel3" min="0" max="1" step="0.01" value="0.3"></div>
+        <div class="qa" id="shapeQuick"><button type="button" data-s="sphere" aria-pressed="false">Esfera perfecta</button><button type="button" data-s="auto" aria-pressed="false">Según su tamaño</button></div>
+        <p class="note" id="shapeMode"></p>
+        <p class="real" id="shapeReal"></p>
+        <button class="btn pri" id="exp3Btn2" type="button">Exportar modelo 3D (.zip)</button>
+        <p class="note">El .zip trae el modelo .glb con su textura (Blender, visor 3D de Windows, Godot, Unity), una copia .obj con su textura .png y un .stl sin color para impresión 3D.</p>
       </div>
-      <div class="qa"><button class="pl" type="button" id="coreReal">Usar valores realistas</button><button type="button" id="cutBtn" aria-pressed="false">Ver el corte en 3D</button></div>
-      <dl class="facts mini" id="coreStats"></dl>
-      <ul class="notes" id="coreNotes" aria-live="polite"></ul>
-    </div>
-  </details>
-  <details id="shapeBox" class="nbh">
-    <summary id="shapeSum">Forma del planeta y 3D</summary>
-    <div class="adv">
-      <p class="note">Deforma el planeta en la vista 3D y en el modelo exportado. Los mapas 2D no cambian.</p>
-      <div class="grp"><label class="lbl" for="achat">Achatamiento en los polos <output id="achatO"></output></label><input type="range" id="achat" min="0" max="1" step="0.01" value="0"></div>
-      <div class="grp"><label class="lbl" for="alarg">Alargamiento <output id="alargO"></output></label><input type="range" id="alarg" min="0" max="1" step="0.01" value="0"></div>
-      <div class="grp"><label class="lbl" for="irreg">Irregularidad (forma de papa) <output id="irregO"></output></label><input type="range" id="irreg" min="0" max="1" step="0.01" value="0.04"></div>
-      <div class="grp"><label class="lbl" for="rel3">Relieve en 3D <output id="rel3O"></output></label><input type="range" id="rel3" min="0" max="1" step="0.01" value="0.3"></div>
-      <div class="qa" id="shapeQuick"><button type="button" data-s="sphere" aria-pressed="false">Esfera perfecta</button><button type="button" data-s="auto" aria-pressed="false">Según su tamaño</button></div>
-      <p class="note" id="shapeMode"></p>
-      <p class="real" id="shapeReal"></p>
-      <button class="btn pri" id="exp3Btn2" type="button">Exportar modelo 3D (.zip)</button>
-      <p class="note">El .zip trae el modelo .glb con su textura (Blender, visor 3D de Windows, Godot, Unity), una copia .obj con su textura .png y un .stl sin color para impresión 3D.</p>
-    </div>
-  </details>
-  <details>
-    <summary>Código del mundo</summary>
-    <div class="adv">
-      <p class="note">Guarda o comparte este código para recuperar exactamente este mundo con todos sus ajustes.</p>
-      <code id="codeOut"></code>
-      <div class="row"><button class="btn" id="copyCode" type="button">Copiar código</button></div>
-      <div class="row"><input type="text" id="codeIn" placeholder="Pega un código aquí" autocomplete="off" spellcheck="false"><button class="btn" id="loadCode" type="button">Cargar</button></div>
-    </div>
-  </details>
+    </details>
+    <details>
+      <summary>Código del mundo</summary>
+      <div class="adv">
+        <p class="note">Guarda o comparte este código para recuperar exactamente este mundo con todos sus ajustes.</p>
+        <code id="codeOut"></code>
+        <div class="row"><button class="btn" id="copyCode" type="button">Copiar código</button></div>
+        <div class="row"><input type="text" id="codeIn" placeholder="Pega un código aquí" autocomplete="off" spellcheck="false"><button class="btn" id="loadCode" type="button">Cargar</button></div>
+      </div>
+    </details>
+  </section>
 </aside>
 <section class="sheetSec" aria-label="Ficha del mundo">
   <div class="sheet">
@@ -980,13 +1033,17 @@ function stageHydro(S, c) {
   if (!hasWater) { var sp = hiRef - sea + 1e-9; dryLo = (quant(0.12) - sea) / sp; dryHi = (quant(0.75) - sea) / sp; }
   var waterDist = hasWater ? edt(land, W, H) : new Float32Array(N);
   var landDist = hasWater ? edt(wat, W, H) : new Float32Array(N).fill(1e6);
-  // clima
+  /* Clima. warm: cuánto más calor que en la Tierra hace (1 vale 38,5 °C); lack y parch: cuánta humedad le quitan a la tierra la falta de mares y, desde
+     los 32 °C de media, el calor. Sin mares tampoco hay de dónde salga la nieve, y el hielo se queda en los polos. En los mundos de antes de la 1.5.0 (c.mild)
+     todo eso se notaba menos en el mapa: se respeta, para que se sigan viendo igual. */
+  var seas = smooth(0, 0.3, c.water), warm = c.mild ? (c.temp - 0.5) * 1.3 : Math.max((c.temp - 0.5) * 3.64, -0.2 - 2 * seas);
+  var lack = !c.mild ? 0.9 * (1 - seas) : hasWater ? 0 : 0.2, parch = c.mild ? 0 : 1.1 * Math.max(0, warm - 0.45);
   var Tm = new Float32Array(N), Mo = new Float32Array(N), rt = S.rt, rm = S.rm, coastScale = W * 0.03;
   // altura de cada punto de la tierra firme, para el mapa de relieve: 0 es la costa (sin agua, las cuencas) y 200, las cumbres
   var high = new Uint8Array(N);
   for (y = 0; y < H; y++) {
     var lat = latOf(y, H), u = Math.abs(lat) / (PI / 2);
-    var base = 1 - 1.08 * smooth(0.12, 0.98, u) + (c.temp - 0.5) * 1.3;
+    var base = 1 - 1.08 * smooth(0.12, 0.98, u) + warm;
     var band = 0.2 * Math.cos(6 * lat);
     for (x = 0, i = y * W; x < W; x++, i++) {
       var ee = e[i];
@@ -995,7 +1052,7 @@ function stageHydro(S, c) {
       if (wat[i]) Mo[i] = 1;
       else {
         var coastK = hasWater ? Math.exp(-landDist[i] / coastScale) : 0;
-        Mo[i] = c.hum - 0.08 + band + 0.55 * rm[i] + 0.2 * coastK - (hasWater ? 0 : 0.2);
+        Mo[i] = c.hum - 0.08 + band + 0.55 * rm[i] + 0.2 * coastK - lack - parch * Math.max(0, Tm[i]);
       }
     }
   }
@@ -1032,8 +1089,9 @@ function stageHydro(S, c) {
     for (k = on - 1; k >= 0; k--) { i = ord[k]; var rcv = recv[i]; if (rcv >= 0 && land[rcv]) acc[rcv] += acc[i]; }
     rthr = Math.max(rainTot * 0.0011, 4);
     var jr = function (ix) { var t = Math.imul(ix ^ 0x9e3779b9, 0x85ebca6b); t ^= t >>> 13; t = Math.imul(t, 0xc2b2ae35); t ^= t >>> 16; return ((t >>> 0) / 4294967296) - 0.5; };
+    var frozen = c.mild ? -Infinity : -0.2; // con menos de unos −19 °C de media, los ríos están congelados y no se ven
     for (i = 0; i < N; i++) {
-      if (!land[i] || acc[i] < rthr) continue;
+      if (!land[i] || acc[i] < rthr || Tm[i] < frozen) continue;
       var rc = recv[i]; if (rc < 0) continue;
       var iy = (i / W) | 0, ix = i - iy * W, ry2 = (rc / W) | 0, rx2 = rc - ry2 * W;
       if (Math.abs(rx2 - ix) > 1) { if (rx2 < ix) rx2 += W; else rx2 -= W; }
@@ -1052,7 +1110,7 @@ function stageHydro(S, c) {
   var coast = [];
   if (hasWater) contour(e, W, H, 0, coast);
   return {
-    e: e, wat: wat, land: land, Tm: Tm, Mo: Mo, waterDist: waterDist, landDist: landDist, acc: acc, rthr: rthr, pixA: pixA,
+    e: e, wat: wat, land: land, Tm: Tm, Mo: Mo, parch: parch, waterDist: waterDist, landDist: landDist, acc: acc, rthr: rthr, pixA: pixA,
     tot: tot, quant: quant, landFrac: landFrac, hasWater: hasWater, dryLo: dryLo, dryHi: dryHi, hEff: h,
     coast: new Float32Array(coast), rivers: new Float32Array(riv), high: high, elev: elev, wmask: wmask3, EW: EW, EH: EH
   };
@@ -1537,8 +1595,14 @@ function provFillHoles(P, own, n) {
   return filled;
 }
 
-/* ============ ETAPA B: biomas ============ */
+/* ============ ETAPA B: biomas ============
+   En cada lugar gana el bioma al que más le acomoda: cuenta qué tan cerca está de su clima ideal (BOX) y su empujón, que lo agranda o lo achica en
+   todo el mundo. Los biomas especiales (del 10 en adelante) no dependen del clima: son manchas que van encima de los demás.
+   - c.biomes dice cuáles hay, con un nivel (50 es lo normal) que solo cambia en los mundos hechos antes de la 1.5.0.
+   - c.pct dice qué porcentaje de la tierra pidió la persona para algunos: su empujón se calcula para que ocupen justo eso. El resto de la tierra se
+     reparte según el clima y, si no queda nadie para ocuparla, es roca desnuda. */
 var BIOMES = ['hielo', 'tundra', 'taiga', 'bosque', 'pradera', 'desierto', 'sabana', 'selva', 'pantano', 'roca', 'volcanico', 'hongos', 'cristal', 'corrupto'];
+var ROCK = 9, SPECIAL = 10;
 // Rango ideal de cada bioma climático: [mín, máx, suavidad] en temperatura (T), humedad (M) y altitud (E)
 var BOX = [
   { T: [-9, -0.03, 0.06], bonus: 0.3 },
@@ -1558,64 +1622,216 @@ var REGION = {
   pantano: ['Pantanos de', 'Ciénagas de'], volcanico: ['Campos de lava de', 'Tierras ígneas de'], hongos: ['Bosque de hongos de', 'Micelios de'],
   cristal: ['Campos de cristal de', 'Agujas de cristal de'], corrupto: ['Tierras malditas de', 'Páramo corrupto de']
 };
+/* Cuánto se sale un valor del rango ideal, medido en suavidades: 0 si está dentro, negativo si le falta y positivo si le sobra. */
+function offBox(r, v) { return !r ? 0 : v < r[0] ? (v - r[0]) / r[2] : v > r[1] ? (v - r[1]) / r[2] : 0; }
+/* Qué tan lejos está un lugar del clima ideal del bioma k: 0 si está dentro; hasta 1 todavía se da bien, y con más de 4 ya no es lo suyo. */
+function climGap(k, T, M, E) { var bx = BOX[k], t = offBox(bx.T, T), m = offBox(bx.M, M), h = offBox(bx.E, E); return t * t + m * m + h * h; }
+/* Lo que más le falla a ese lugar para ese bioma (el número es su puesto en FAULTS). */
+var FAULTS = ['frio', 'calor', 'seco', 'humedo', 'bajo', 'alto'];
+function climFault(k, T, M, E) {
+  var bx = BOX[k], z = [offBox(bx.T, T), offBox(bx.M, M), offBox(bx.E, E)], j = 0, q;
+  for (q = 1; q < 3; q++) if (Math.abs(z[q]) > Math.abs(z[j])) j = q;
+  return 2 * j + (z[j] > 0 ? 1 : 0);
+}
+/* Qué parte de la tierra cubre un bioma especial según su nivel. */
 function covFrac(w) { return w <= 0 ? 0 : w <= 50 ? 0.1 * Math.pow(w / 50, 1.5) : 0.1 + 0.75 * Math.pow((w - 50) / 50, 1.3); }
+/* Quiénes se reparten la tierra (clim: los climáticos; spec: los especiales) y qué parte pide cada uno: ask va de 0 a 1, o es -1 si toma lo que le
+   toque. Manda lo que pidió la persona (asked): los especiales que solo traen un nivel se achican si no caben y, si no sobra tierra, los demás
+   climáticos se quedan fuera. */
+function biomeShares(c) {
+  var level = BIOMES.map(function (b) { return +(c.biomes || {})[b] || 0; }), want = BIOMES.map(function (b, k) { return level[k] > 0 ? (+(c.pct || {})[b] || 0) / 100 : 0; });
+  var clim = [], spec = [], sum = 0, loose = 0, k;
+  for (k = 0; k < BIOMES.length; k++) {
+    if (level[k] <= 0) continue;
+    (k < SPECIAL ? clim : spec).push(k); sum += want[k];
+    if (k >= SPECIAL && want[k] <= 0) loose += covFrac(level[k]);
+  }
+  var out = { clim: clim, spec: spec, level: level, asked: sum > 0, ask: want.map(function (v) { return v > 0 ? v / Math.max(1, sum) : -1; }) };
+  if (!out.asked) return out;
+  var ask = out.ask, rest = Math.max(0, 1 - sum), fit = loose > rest ? rest / loose : 1, fixed = function (b) { return ask[b] >= 0; };
+  spec.forEach(function (b) { if (!fixed(b)) { ask[b] = covFrac(level[b]) * fit; rest -= ask[b]; } });
+  if (rest < 1e-6) out.clim = clim.filter(fixed);
+  else if (clim.every(fixed)) { if (!fixed(ROCK)) { clim.push(ROCK); ask[ROCK] = 0; } ask[ROCK] += rest; }
+  return out;
+}
+/* Unos 40.000 lugares repartidos parejo por la tierra firme: cada uno vale lo mismo, también cerca de los polos. Con ellos se calculan los
+   porcentajes, así no hay que recorrer el mapa entero en cada intento. */
+var SAMPLE = 40000;
+function landPoints(S, land) {
+  var W = S.W, H = S.H, cw = S.cw, total = 0, acc = 0, n = 0, x, y, i;
+  for (y = 0; y < H; y++) for (x = 0, i = y * W; x < W; x++, i++) if (land[i]) total += cw[y];
+  var step = Math.max(1, total / SAMPLE), next = step / 2, pts = new Int32Array(Math.ceil(total / step) + 1);
+  for (y = 0; y < H; y++) for (x = 0, i = y * W; x < W; x++, i++) if (land[i]) { acc += cw[y]; if (acc >= next) { pts[n++] = i; next += step; } }
+  return pts.subarray(0, n);
+}
+/* Un bioma especial sale donde este ruido (v) es más alto; va de lo a hi. Los hongos evitan lo muy seco, helado o ardiente; solo si no hay de otra (loose: se pidió un
+   porcentaje) aceptan esos lugares, empezando por los menos malos. */
+function patchField(S, Hd, k, loose) {
+  var N = S.W * S.H, land = Hd.land, e = Hd.e, Mo = Hd.Mo, Tm = Hd.Tm, vI = S.vInfl, g = upl(S, k === 10 ? 'bv' : k === 11 ? 'bm' : k === 12 ? 'bc' : 'bx'), f = new Float32Array(N), lo = 1e9, hi = -1e9, i;
+  for (i = 0; i < N; i++) {
+    if (!land[i]) continue;
+    var v = g[i], ev = e[i] > 0 ? e[i] : 0;
+    if (k === 10) v = 0.6 * v + (vI ? 0.9 * vI[i] : 0) + 0.2 * ev;
+    else if (k === 11) { var bad = Math.max(0, 0.35 - Mo[i]) + Math.max(0, 0.05 - Tm[i]) + Math.max(0, Tm[i] - 1.05); if (bad > 0) v = loose ? v - 2 - 4 * bad : -10; }
+    else if (k === 12) v += 0.15 * ev;
+    f[i] = v;
+    if (v > -5) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  }
+  return { v: f, lo: lo, hi: hi };
+}
+/* Desde qué valor del ruido hay que cortar para cubrir esa parte de la tierra. */
+function patchCut(S, land, field, part) {
+  var W = S.W, H = S.H, cw = S.cw, f = field.v, lo = field.lo, BN = 2048, hist = new Float64Array(BN), hs = (BN - 1) / (field.hi - lo + 1e-9), landW = 0, acc = 0, x, y, i, b;
+  if (field.hi < lo) return Infinity;
+  for (y = 0; y < H; y++) for (x = 0, i = y * W; x < W; x++, i++) if (land[i]) { landW += cw[y]; if (f[i] > -5) hist[((f[i] - lo) * hs) | 0] += cw[y]; }
+  for (b = BN - 1; b >= 0; b--) { acc += hist[b]; if (acc >= part * landW) return lo + b / hs; }
+  return lo - 1e-6;
+}
+/* Resuelve el sistema A·x = b (chico) por eliminación. La respuesta queda en b. */
+function solveSmall(A, b) {
+  var m = b.length, col, r, j, t, f;
+  for (col = 0; col < m; col++) {
+    var top = col; for (r = col + 1; r < m; r++) if (Math.abs(A[r][col]) > Math.abs(A[top][col])) top = r;
+    t = A[col]; A[col] = A[top]; A[top] = t; t = b[col]; b[col] = b[top]; b[top] = t;
+    if (Math.abs(A[col][col]) < 1e-14) A[col][col] = 1e-14;
+    for (r = col + 1; r < m; r++) { f = A[r][col] / A[col][col]; if (f) { for (j = col; j < m; j++) A[r][j] -= f * A[col][j]; b[r] -= f * b[col]; } }
+  }
+  for (r = m - 1; r >= 0; r--) { for (j = r + 1; j < m; j++) b[r] -= A[r][j] * b[j]; b[r] /= A[r][r]; }
+  return b;
+}
+/* El valor que quedaría en el lugar k si la lista estuviera ordenada de menor a mayor. La desordena, pero es mucho más rápido que ordenarla. */
+function nthSmallest(a, k) {
+  var lo = 0, hi = a.length - 1;
+  while (lo < hi) {
+    var mid = a[(lo + hi) >> 1], i = lo, j = hi, t;
+    while (i <= j) { while (a[i] < mid) i++; while (a[j] > mid) j--; if (i <= j) { t = a[i]; a[i] = a[j]; a[j] = t; i++; j--; } }
+    if (k <= j) hi = j; else if (k >= i) lo = i; else break;
+  }
+  return a[k];
+}
+/* El empujón que necesita cada bioma para ganar justo en los lugares que pide. F[k][p] es cuánto le acomoda el lugar p al bioma k (hay n lugares) y
+   want[k], cuántos pide; si es negativo toma los que le toquen, sin empujón. rough[k] dice que a ese le basta con quedar cerca.
+   Mover uno les quita tierra a los demás, así que se buscan todos a la vez: primero con fronteras borrosas que se van afinando (método de Newton: hay
+   una sola solución y siempre se llega) y al final, exactos, contando lugares. */
+var BLUR = [[64, 12, 3500], [16, 12, 3500], [4, 12, 3500], [1, 12, 3500], [0.25, 6, 8000], [0.06, 3, 20000]]; // qué tan borroso, cuántos intentos y con cuántos lugares
+function fitPush(F, n, want, rough) {
+  var K = F.length, push = new Float64Array(K), ask = [], k, u, w, p;
+  for (k = 0; k < K; k++) if (want[k] === 0) push[k] = -1e6; else if (want[k] > 0) ask.push(k);
+  if (ask.length === K) ask.splice(want.indexOf(Math.max.apply(null, want)), 1); // si todos piden, el que pide más se queda con lo que dejan los otros
+  var m = ask.length, soft = new Float64Array(K), lack = new Float64Array(m), curve = ask.map(function () { return new Float64Array(m); });
+  if (!m || !n) return push;
+  // Con esos empujones: qué tan buena es la solución y, si se pide (full), cuánto le falta a cada uno (lack) y cómo cambia eso al empujarlos (curve).
+  function look(at, blur, stride, full) {
+    var score = 0, seen = 0;
+    if (full) { lack.fill(0); for (u = 0; u < m; u++) curve[u].fill(0); }
+    for (p = 0; p < n; p += stride) {
+      var top = -1e30, z = 0, v;
+      for (k = 0; k < K; k++) { v = F[k][p] + at[k]; soft[k] = v; if (v > top) top = v; }
+      for (k = 0; k < K; k++) { v = (soft[k] - top) / blur; soft[k] = v < -40 ? 0 : Math.exp(v); z += soft[k]; }
+      score -= top + blur * Math.log(z); seen++;
+      if (full) for (u = 0; u < m; u++) {
+        var mine = soft[ask[u]] / z; if (!(mine > 0)) continue;
+        lack[u] -= mine; curve[u][u] += mine / blur;
+        for (w = 0; w <= u; w++) curve[u][w] -= mine * soft[ask[w]] / z / blur;
+      }
+    }
+    score /= seen; for (u = 0; u < m; u++) score += want[ask[u]] / n * at[ask[u]];
+    if (full) for (u = 0; u < m; u++) { lack[u] = lack[u] / seen + want[ask[u]] / n; for (w = 0; w <= u; w++) curve[w][u] = curve[u][w] = curve[u][w] / seen; }
+    return score;
+  }
+  function refine(blur, tries, points) {
+    for (var stride = Math.max(1, Math.floor(n / points)); tries > 0; tries--) {
+      var now = look(push, blur, stride, true), worst = 0, far = 0, half, next = null;
+      for (u = 0; u < m; u++) worst = Math.max(worst, Math.abs(lack[u]));
+      if (worst < 2e-4) return;
+      var move = solveSmall(curve.map(function (row, r) { var copy = Array.prototype.slice.call(row); copy[r] += 1e-7 + copy[r] * 1e-6; return copy; }), Array.prototype.slice.call(lack));
+      for (u = 0; u < m; u++) far = Math.max(far, Math.abs(move[u]));
+      var t = far > 30 * blur ? 30 * blur / far : 1;
+      for (half = 0; half < 12 && !next; half++, t /= 2) { // si el paso es demasiado largo, se acorta hasta que mejore
+        next = push.slice(); for (u = 0; u < m; u++) next[ask[u]] += t * move[u];
+        if (!(look(next, blur, stride, false) > now - 1e-12)) next = null;
+      }
+      if (!next) return;
+      push = next;
+    }
+  }
+  if (m > 1) BLUR.forEach(function (b) { refine(b[0], b[1], b[2]); });
+  // para cada lugar, el empujón mínimo con que lo ganaría: basta elegir uno que deje dentro justo los que pide (y si pide uno solo, con esto alcanza)
+  var need = new Float64Array(n);
+  for (var pass = 0; pass < 4; pass++) {
+    var off = 0;
+    for (u = 0; u < m; u++) {
+      k = ask[u]; if (rough && rough[k]) continue;
+      var goal = Math.round(want[k]), has = 0, j;
+      for (p = 0; p < n; p++) { var rival = -1e30; for (j = 0; j < K; j++) if (j !== k && F[j][p] + push[j] > rival) rival = F[j][p] + push[j]; need[p] = rival - F[k][p]; if (need[p] < push[k]) has++; }
+      off = Math.max(off, Math.abs(has - goal));
+      if (Math.abs(has - goal) <= n * 0.0004) continue;
+      if (goal <= 0 || goal >= n) { push[k] = goal <= 0 ? -1e6 : 1e6; continue; }
+      var last = nthSmallest(need, goal - 1), first = Infinity;
+      for (p = goal; p < n; p++) if (need[p] < first) first = need[p];
+      push[k] = (last + first) / 2;
+    }
+    if (off <= n * 0.001) break;
+  }
+  return push;
+}
+/* Cuando alguien pide más tierra de la que tendría por su cuenta, los que no pidieron nada (want negativo) la ceden todos en la misma proporción; si no,
+   desaparecerían sus vecinos (el hielo se comería toda la tundra) y se perderían las franjas entre un clima y otro. Si en cambio sobra, compiten por ella. */
+function yieldLand(F, n, want) {
+  var K = F.length, alone = new Float64Array(K), left = n, theirs = 0, k, p;
+  for (p = 0; p < n; p++) { var top = 0; for (k = 1; k < K; k++) if (F[k][p] > F[top][p]) top = k; alone[top]++; }
+  for (k = 0; k < K; k++) if (want[k] < 0) theirs += alone[k]; else left -= want[k];
+  if (theirs <= left) return want;
+  return want.map(function (v, j) { return v >= 0 ? v : alone[j] < n * 0.0005 ? 0 : alone[j] * Math.max(0, left) / theirs; });
+}
 function stageBiomes(S, Hd, c) {
-  var W = S.W, H = S.H, N = W * H, cw = S.cw, e = Hd.e, land = Hd.land, Tm = Hd.Tm, Mo = Hd.Mo;
-  var cfg = c.biomes || {}, x, y, i, k, q;
-  var clim = [], lnF = new Float32Array(10), landW = 0;
-  for (k = 0; k < 10; k++) { var wk = +cfg[BIOMES[k]] || 0; if (wk > 0) { clim.push(k); lnF[k] = (wk - 50) * 0.0578; } }
-  var bio = new Uint8Array(N).fill(255), bio2 = new Uint8Array(N).fill(255), bmix = new Uint8Array(N), nc = clim.length;
+  var W = S.W, H = S.H, N = W * H, cw = S.cw, e = Hd.e, land = Hd.land, Tm = Hd.Tm, Mo = Hd.Mo, x, y, i, k, q;
+  var sh = biomeShares(c), clim = sh.clim, spec = sh.spec, ask = sh.ask, nc = clim.length, ns = spec.length, pts = landPoints(S, land), n = pts.length;
+  var goal = function (b) { return ask[b] < 0 ? -1 : ask[b] * n; }, at = function (list, f) { return Float32Array.from(list, f); };
+  // los especiales: cada uno ocupa los lugares donde su ruido pasa de su corte
+  var field = spec.map(function (b) { return patchField(S, Hd, b, sh.asked); }), cut;
+  if (sh.asked) cut = Array.prototype.slice.call(fitPush([new Float32Array(n)].concat(field.map(function (f) { return at(pts, function (p) { return f.v[p]; }); })), n, [-1].concat(spec.map(goal))), 1).map(function (v) { return -v; });
+  else cut = spec.map(function (b, j) { return patchCut(S, land, field[j], covFrac(sh.level[b])); });
+  var patch = function (p) { var top = 0, s = -1, j; for (j = 0; j < ns; j++) { var v = field[j].v[p] - cut[j]; if (v > top) { top = Math.fround(v); s = j; } } return s; };
+  // los climáticos. Donde el clima les da lo mismo a varios, los que pidieron un porcentaje se reparten en manchas que salen de la semilla
+  var push = clim.map(function (b) { return ask[b] < 0 ? Math.fround((sh.level[b] - 50) * 0.0578) : 0; }), tA = sh.asked ? upl(S, 'bv') : null, tB = sh.asked ? upl(S, 'bc') : null;
+  var wA = clim.map(function (b) { return ask[b] < 0 ? 0 : 0.9 * Math.cos(b * 2.399963); }), wB = clim.map(function (b) { return ask[b] < 0 ? 0 : 0.9 * Math.sin(b * 2.399963); });
+  var suits = function (j, p) { var b = clim[j], v = (BOX[b].bonus || 0) + push[j] - climGap(b, Tm[p], Mo[p], e[p]); return tA ? v + wA[j] * tA[p] + wB[j] * tB[p] : v; };
+  if (sh.asked) {
+    var free = ns ? pts.filter(function (p) { return patch(p) < 0; }) : pts;
+    var F = clim.map(function (b, j) { return at(free, function (p) { return suits(j, p); }); }), auto = clim.map(function (b) { return ask[b] < 0; });
+    fitPush(F, free.length, yieldLand(F, free.length, clim.map(goal)), auto).forEach(function (v, j) { push[j] += v; });
+  }
+  // de cada píxel, el bioma que gana, el segundo (bio2) y cuánto se nota el primero al pintarlo (bmix): así las fronteras quedan suaves
+  var bio = new Uint8Array(N).fill(255), bio2 = new Uint8Array(N).fill(255), bmix = new Uint8Array(N), cov = new Array(14).fill(0), landW = 0;
   for (y = 0; y < H; y++) for (x = 0, i = y * W; x < W; x++, i++) {
     if (!land[i]) continue;
-    landW += cw[y];
-    var T = Tm[i], M = Mo[i], E = e[i], best = -1e9, bi = 9, sec = -1e9, si = -1;
-    for (q = 0; q < nc; q++) {
-      k = clim[q];
-      var bx = BOX[k], d = 0, z;
-      if (bx.T) { z = T < bx.T[0] ? (bx.T[0] - T) / bx.T[2] : T > bx.T[1] ? (T - bx.T[1]) / bx.T[2] : 0; d += z * z; }
-      if (bx.M) { z = M < bx.M[0] ? (bx.M[0] - M) / bx.M[2] : M > bx.M[1] ? (M - bx.M[1]) / bx.M[2] : 0; d += z * z; }
-      if (bx.E) { z = E < bx.E[0] ? (bx.E[0] - E) / bx.E[2] : E > bx.E[1] ? (E - bx.E[1]) / bx.E[2] : 0; d += z * z; }
-      var sc = (bx.bonus || 0) + lnF[k] - d;
-      if (sc > best) { sec = best; si = q > 0 ? bi : -1; best = sc; bi = k; } else if (sc > sec) { sec = sc; si = k; }
-    }
-    bio[i] = bi;
-    if (si >= 0) { bio2[i] = si; bmix[i] = Math.round(255 * (0.5 + 0.5 * smooth(0, 1.1, best - sec))); }
-    else { bio2[i] = bi; bmix[i] = 255; }
+    var best = -1e30, sec = -1e30, bi = ROCK, si = -1;
+    for (q = 0; q < nc; q++) { k = clim[q]; var sc = suits(q, i); if (sc > best) { sec = best; si = q > 0 ? bi : -1; best = sc; bi = k; } else if (sc > sec) { sec = sc; si = k; } }
+    bio[i] = bi; bio2[i] = si >= 0 ? si : bi; bmix[i] = si >= 0 ? Math.round(255 * (0.5 + 0.5 * smooth(0, 1.1, best - sec))) : 255;
+    q = ns ? patch(i) : -1;
+    if (q >= 0) { bio2[i] = bi; bio[i] = spec[q]; bmix[i] = Math.round(255 * (0.5 + 0.5 * smooth(0, 0.05, Math.fround(field[q].v[i] - cut[q])))); }
+    cov[bio[i]] += cw[y]; landW += cw[y];
   }
-  // biomas especiales: manchas cuyo tamaño sigue el control de cobertura
-  var specs = [];
-  for (k = 10; k < 14; k++) if ((+cfg[BIOMES[k]] || 0) > 0) specs.push(k);
-  if (specs.length && landW > 0) {
-    var margin = new Float32Array(N).fill(-1e9), spk = new Uint8Array(N), vI = S.vInfl, ne = new Float32Array(N);
-    for (q = 0; q < specs.length; q++) {
-      k = specs[q];
-      var g = upl(S, k === 10 ? 'bv' : k === 11 ? 'bm' : k === 12 ? 'bc' : 'bx'), lo = 1e9, hi = -1e9;
-      for (i = 0; i < N; i++) {
-        if (!land[i]) continue;
-        var v = g[i], ev = e[i] > 0 ? e[i] : 0;
-        if (k === 10) v = 0.6 * v + (vI ? 0.9 * vI[i] : 0) + 0.2 * ev;
-        else if (k === 11) { if (Mo[i] < 0.35 || Tm[i] < 0.05 || Tm[i] > 1.05) v = -10; }
-        else if (k === 12) v += 0.15 * ev;
-        ne[i] = v;
-        if (v > -5) { if (v < lo) lo = v; if (v > hi) hi = v; }
-      }
-      if (hi < lo) continue;
-      var target = covFrac(+cfg[BIOMES[k]]) * landW, BN = 2048, hist = new Float64Array(BN), hs = (BN - 1) / (hi - lo + 1e-9);
-      for (y = 0; y < H; y++) for (x = 0, i = y * W; x < W; x++, i++) if (land[i] && ne[i] > -5) hist[((ne[i] - lo) * hs) | 0] += cw[y];
-      var acc = 0, thr = hi + 1;
-      for (var bb = BN - 1; bb >= 0; bb--) { acc += hist[bb]; if (acc >= target) { thr = lo + bb / hs; break; } }
-      if (acc < target) thr = lo - 1e-6;
-      for (i = 0; i < N; i++) { if (!land[i] || ne[i] <= -5) continue; var m = ne[i] - thr; if (m > margin[i]) { margin[i] = m; spk[i] = k; } }
-    }
-    for (i = 0; i < N; i++) {
-      if (!land[i] || margin[i] <= 0) continue;
-      bio2[i] = bio[i]; bio[i] = spk[i]; bmix[i] = Math.round(255 * (0.5 + 0.5 * smooth(0, 0.05, margin[i])));
-    }
-  }
-  var cov = new Array(14).fill(0);
-  for (y = 0; y < H; y++) for (x = 0, i = y * W; x < W; x++, i++) if (land[i]) cov[bio[i]] += cw[y];
   for (k = 0; k < 14; k++) cov[k] = landW > 0 ? cov[k] / landW : 0;
-  return { bio: bio, bio2: bio2, bmix: bmix, cov: cov };
+  return { bio: bio, bio2: bio2, bmix: bmix, cov: cov, clime: climeCheck(Hd, bio, pts) };
+}
+/* Para los avisos de realismo. De cada bioma climático: fit, en qué parte de la tierra se da bien; far, qué parte de él quedó fuera de su clima, y
+   why, lo que más le falla ahí. */
+function climeCheck(Hd, bio, pts) {
+  var e = Hd.e, Tm = Hd.Tm, Mo = Hd.Mo, n = pts.length, out = [], k, p, i;
+  for (k = 0; k < SPECIAL; k++) {
+    var fit = 0, mine = 0, far = 0, faults = FAULTS.map(function () { return 0; });
+    for (p = 0; p < n; p++) {
+      i = pts[p]; var d = climGap(k, Tm[i], Mo[i], e[i]); if (d <= 1) fit++;
+      if (bio[i] !== k) continue;
+      mine++; if (d <= 4) continue;
+      far++; var fault = climFault(k, Tm[i], Mo[i], e[i]);
+      faults[FAULTS[fault] === 'seco' && Hd.parch * Tm[i] > 0.3 ? FAULTS.indexOf('calor') : fault]++; // si está seco por culpa del calor, lo que falla es el calor
+    }
+    out.push({ fit: n ? fit / n : 0, far: mine ? far / mine : 0, why: far ? FAULTS[faults.indexOf(Math.max.apply(null, faults))] : '' });
+  }
+  return out;
 }
 /* Nombres de las regiones grandes (selvas, desiertos, cordilleras de hielo…) */
 function biomeLabels(S, Bd, Pl, c) {
@@ -2352,9 +2568,9 @@ function runGround(C, c, say) {
   var k1 = [c.seed, c.area, c.moon, c.terrain, c.cont, c.relief, c.craters, c.volc, c.W].join('|'), q;
   if (C.relief && C.relief.key !== k1) for (q in C) C[q] = null; // otro relieve: suelta la memoria antes de calcular
   var S = stage(C, 'relief', k1, function () { say('Esculpiendo el relieve'); return stageTerrain(c); });
-  var k2 = [k1, c.water, c.temp, c.hum, c.rivers].join('|');
+  var k2 = [k1, c.water, c.temp, c.hum, c.rivers, !!c.mild].join('|');
   var Hd = stage(C, 'water', k2, function () { say('Llenando mares y trazando ríos'); return stageHydro(S, c); });
-  var kB = k2 + '|' + JSON.stringify(c.biomes || {});
+  var kB = [k2, JSON.stringify(c.biomes || {}), JSON.stringify(c.pct || {})].join('|');
   var Bd = stage(C, 'biomes', kB, function () { say('Repartiendo los biomas'); return stageBiomes(S, Hd, c); });
   return { S: S, Hd: Hd, Bd: Bd, k2: k2, kB: kB };
 }
@@ -2383,7 +2599,7 @@ function runSolid(c, prog) {
     nations: Nd.nations, nat: Nd.nat,
     // prov: provincia de cada píxel del mapa; provs.grid: lo mismo en la rejilla base, donde se buscan los puntos pintados
     prov: Pg.prov, provs: P ? { n: P.n, own0: P.own0, own: Nd.own || P.own0, area: P.area, coast: P.coast, adjOff: P.adjOff, adj: P.adj, lon: P.lon, lat: P.lat, grid: Pl.prov, W: A.S.W, H: A.S.H } : null,
-    worldName: Pl.worldName, lang: Pl.lang, stats: Pl.stats, bcov: A.Bd.cov, bcol: Cl.bcol,
+    worldName: Pl.worldName, lang: Pl.lang, stats: Pl.stats, bcov: A.Bd.cov, clime: A.Bd.clime, bcol: Cl.bcol,
     // de cada píxel del mapa: su bioma (255 = agua), su altura y su luz (ver stageHydro y stageColor)
     bio: G.Bd.bio, high: G.Hd.high, light: Cl.light,
     elev: G.Hd.elev, wmask: G.Hd.wmask, EW: G.Hd.EW, EH: G.Hd.EH, gasInfo: null
@@ -2439,6 +2655,7 @@ if (typeof WorkerGlobalScope !== 'undefined' && typeof self !== 'undefined' && s
 <script>
 /* Modelo: datos y reglas que no dependen de la pantalla.
      - catálogos (terrenos, biomas, aguas, atmósferas, estrellas…) y valores por defecto;
+     - el mundo nuevo: qué suelo trae cada semilla;
      - validación de cualquier estado que llegue de fuera (código pegado, guardado del navegador);
      - código del mundo (FM2-…);
      - física de estrellas y agujeros negros, y textos de cantidades.
@@ -2446,7 +2663,7 @@ if (typeof WorkerGlobalScope !== 'undefined' && typeof self !== 'undefined' && s
    Usa unas pocas funciones del motor (ForjaEngine, de js/engine/gen.js), que se carga antes. */
 (function () {
 'use strict';
-const { clamp, TECHS, govById, OWN_ID } = globalThis.ForjaEngine;
+const { clamp, makeRng, TECHS, govById, OWN_ID } = globalThis.ForjaEngine;
 const PI = Math.PI;
 const NF = new Intl.NumberFormat('es-CL');
 const nf1 = new Intl.NumberFormat('es-CL', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
@@ -2454,17 +2671,21 @@ const nf2 = new Intl.NumberFormat('es-CL', { maximumFractionDigits: 2, minimumFr
 const nf2s = new Intl.NumberFormat('es-CL', { maximumSignificantDigits: 2 });
 
 /* ---------- Catálogos ---------- */
+/* Tipos de terreno: qué tan repartidos están los continentes (cont), cuánta montaña (relief) y cuántos volcanes (volc) tienen. odds es qué tan
+   seguido lo trae una semilla; sin odds, solo se elige a mano. Hasta la 1.4.0 el terreno decidía también el agua: los dos «old» ya no se ofrecen
+   (ahora son niveles de agua, en SEAS) y quedan para abrir los mundos de entonces. */
 const TERR = {
-  continentes: { label: 'Continentes', water: 0.68, cont: 0.5, relief: 0.5, volc: 0 },
-  supercontinente: { label: 'Supercontinente', water: 0.62, cont: 0.38, relief: 0.55, volc: 0.05 },
-  archipielago: { label: 'Archipiélago', water: 0.8, cont: 0.92, relief: 0.45, volc: 0.18 },
-  oceano: { label: 'Mundo océano', water: 0.93, cont: 0.75, relief: 0.4, volc: 0.22 },
-  seco: { label: 'Mundo seco', water: 0.12, cont: 0.5, relief: 0.55, volc: 0.05 },
-  montanoso: { label: 'Montañoso', water: 0.55, cont: 0.55, relief: 0.95, volc: 0.1 },
-  canones: { label: 'Cañones', water: 0.25, cont: 0.45, relief: 0.6, volc: 0.05 },
-  crateres: { label: 'Cráteres', water: 0, cont: 0.5, relief: 0.35, volc: 0, craters: 0.8 },
-  volcanico: { label: 'Volcánico', water: 0.35, cont: 0.5, relief: 0.6, volc: 0.8 }
+  continentes: { label: 'Continentes', cont: 0.5, relief: 0.5, volc: 0, odds: 30 },
+  supercontinente: { label: 'Supercontinente', cont: 0.38, relief: 0.55, volc: 0.05, odds: 16 },
+  archipielago: { label: 'Archipiélago', cont: 0.92, relief: 0.45, volc: 0.18, odds: 16 },
+  oceano: { label: 'Mundo océano', old: true },
+  seco: { label: 'Mundo seco', old: true },
+  montanoso: { label: 'Montañoso', cont: 0.55, relief: 0.95, volc: 0.1, odds: 16 },
+  canones: { label: 'Cañones', cont: 0.45, relief: 0.6, volc: 0.05, odds: 11 },
+  crateres: { label: 'Cráteres', cont: 0.5, relief: 0.35, volc: 0 },
+  volcanico: { label: 'Volcánico', cont: 0.5, relief: 0.6, volc: 0.6, odds: 11 }
 };
+const SEAS = [['Sin agua', 0], ['Mundo seco', 0.12], ['Como la Tierra', 0.68], ['Mundo océano', 0.93]];
 const BIO = [
   { id: 'hielo', label: 'Hielo', dot: '#ebf0f5' }, { id: 'tundra', label: 'Tundra', dot: '#979c7b' },
   { id: 'taiga', label: 'Taiga', dot: '#4f6d4a' }, { id: 'bosque', label: 'Bosque', dot: '#58843c' },
@@ -2474,6 +2695,7 @@ const BIO = [
   { id: 'volcanico', label: 'Volcánico', dot: '#3a302e' }, { id: 'hongos', label: 'Hongos gigantes', dot: '#a65ab0' },
   { id: 'cristal', label: 'Cristal', dot: '#92dce6' }, { id: 'corrupto', label: 'Tierra corrupta', dot: '#4a284c' }
 ];
+/* Los biomas que el clima sabe repartir solo. Los demás son de fantasía o de volcanes: ocupan lo que se les pida. */
 const NATURAL = ['hielo', 'tundra', 'taiga', 'bosque', 'pradera', 'desierto', 'sabana', 'selva', 'pantano', 'roca'];
 const WATERS = [['azul', 'Azul', '#1e5e9e'], ['turquesa', 'Turquesa', '#178f9c'], ['esmeralda', 'Esmeralda', '#1d7f58'], ['purpura', 'Púrpura', '#55308a'], ['carmesi', 'Carmesí', '#7d1b2a'], ['lava', 'Lava', '#e0521b'], ['acido', 'Ácido', '#86c41c'], ['mercurio', 'Mercurio', '#8f99a3']];
 const TREE_PRESETS = [['Natural', ['#58843c']], ['Mixto', ['#4f7d36', '#2f5d34', '#7a8f3a']], ['Otoño', ['#c0622c', '#d8a136', '#8c3a26', '#6b7a32']], ['Cerezos', ['#e59ab8', '#5f8a45']], ['Alienígena', ['#7b4bb7', '#2f9e9a', '#b0407a']], ['Ceniza', ['#6d6a5e', '#8b8574']]];
@@ -2514,7 +2736,9 @@ const DISKS = [['fuego', 'Fuego', '#ffa64d'], ['dorado', 'Dorado', '#ffd27a'], [
 const BODIES = ['auto', 'planeta', 'luna', 'gaseoso', 'estrella', 'agujero'], PROJS = ['oval', 'rect', '3d'], MAPS = ['normal', 'naciones', 'biomas', 'relieve'], STYLES = ['realista', 'atlas', 'pergamino'];
 const LANG_IDS = ['auto', 'hispano', 'clasico', 'nordico', 'elfico', 'rudo', 'scifi'];
 
-/* ---------- Valores por defecto ---------- */
+/* ---------- Valores por defecto ----------
+   Son los de un mundo de antes de la 1.5.0, cuando todos nacían con el mismo suelo: con ellos se completa lo que un código antiguo no trae.
+   Un mundo nuevo sale de newWorld(). */
 const natBiomes = () => Object.fromEntries(NATURAL.map(b => [b, 50]));
 /* Naciones (st.nat). El formato de list, own y edits está explicado en el motor (ETAPA N). */
 const NAT_GEN = 16, NAT_OWN = 8;
@@ -2531,9 +2755,47 @@ const DEF = {
   star: { stage: 'auto', mass: null, temp: null, spots: 0.35, gran: 0.6, act: 0.4 },
   mega: { type: 'ninguna', cov: 0.5, color: '#c9a961' },
   bh: { spin: 0.7, disk: 0.6, key: 'fuego', color: '#ffa64d', jets: false, show: false },
-  nat: { tech: -1, vari: 0.3, tribes: true, list: [], own: [], edits: [] }
+  nat: { tech: -1, vari: 0.3, tribes: true, list: [], own: [], edits: [] },
+  pct: {}, // biomas que el usuario fijó, y en qué porcentaje de la tierra: { selva: 20 }. A los demás los reparte el clima.
+  hand: null, // qué partes del suelo (GROUND) cambió el usuario a mano. null: no se sabe, y lo deduce sanitize()
+  mild: null // si conserva el clima de antes de la 1.5.0, que se notaba menos en el mapa. null: tampoco se sabe
 };
 const clone = o => JSON.parse(JSON.stringify(o));
+
+/* ---------- La semilla ----------
+   La semilla es el suelo del mundo, y sus nombres: decide cómo es el terreno y dónde queda cada cosa. No decide ni el agua, ni el clima, ni la vida: eso lo
+   elige el usuario, y un mundo nuevo parte con los de la Tierra. El suelo también se puede retocar: lo que se cambia a mano (st.hand) se
+   mantiene aunque se pruebe otra semilla, y lo demás lo trae la semilla nueva. */
+const GROUND = ['terrain', 'cont', 'relief', 'craters', 'volc'];
+const inGround = list => GROUND.filter(k => list.includes(k));
+const seedKey = s => String(s).trim() || 'mundo'; // la semilla que de verdad usa el motor
+function seedGround(seed) {
+  const r = makeRng(seedKey(seed) + '#tipo'), kinds = Object.entries(TERR).filter(([, t]) => t.odds);
+  let u = r() * kinds.reduce((sum, [, t]) => sum + t.odds, 0);
+  const [terrain, t] = kinds.find(([, k]) => (u -= k.odds) < 0) || kinds[0], near = (v, d, lo) => +clamp(v + (r() * 2 - 1) * d, lo, 1).toFixed(2);
+  return { terrain, cont: near(t.cont, 0.14, 0.1), relief: near(t.relief, 0.16, 0.15), volc: near(t.volc, 0.08, 0) };
+}
+const moonLike = ({ body, area }) => body === 'luna' || (body === 'auto' && area < 6e7);
+/* Los cráteres no salen de la semilla: abundan en las lunas y en los cuerpos chicos, sin aire que los frene ni lluvia que los borre. */
+function cratersOf(w) {
+  const c = moonLike(w) ? 0.72 : w.area < 2e8 ? 0.28 : 0.06;
+  return +(w.terrain === 'crateres' ? Math.max(c, 0.8) : w.terrain === 'oceano' || w.terrain === 'archipielago' ? c * 0.6 : c).toFixed(2);
+}
+/* El suelo que le corresponde a un mundo: lo que se cambió a mano queda como está, y lo demás, según su semilla y su tamaño. */
+function groundOf(w) {
+  const g = Object.assign(seedGround(w.seed), Object.fromEntries(w.hand.map(k => [k, w[k]])));
+  if (!w.hand.includes('craters')) g.craters = cratersOf({ ...w, terrain: g.terrain });
+  return g;
+}
+function newWorld(seed, more) { const w = { ...clone(DEF), ...more, seed: cleanSeed(seed), hand: [], mild: false }; return Object.assign(w, groundOf(w)); }
+/* Mundos de antes de la 1.5.0: lo que sigue como venía de fábrica no se ha tocado. Elegir un tipo de terreno cambiaba todo menos los cráteres. */
+function handBefore(w) { return GROUND.filter(k => k === 'craters' ? w.craters !== cratersOf(w) : w.terrain !== DEF.terrain || w[k] !== DEF[k]); }
+
+/* ---------- Temperatura y distancia ----------
+   El ajuste temp (0 a 1) es la temperatura media, de −55 a 85 °C. Alrededor de una estrella como el Sol, y con un aire como el de la Tierra
+   (refleja el 30 % de la luz y retiene 33 °C), a cada temperatura le corresponde una sola distancia: es el mismo ajuste leído de dos formas. */
+const tempOf = t => -55 + 140 * t, meanTemp = (t, lava) => Math.round(tempOf(t) + (lava ? 160 : 0)); // los mares de lava calientan todo el aire
+const sunDist = t => Math.pow(278.5 * Math.pow(0.7, 0.25) / (tempOf(t) + 273.15 - 33), 2); // 1 = la de la Tierra al Sol
 
 /* ---------- Textos de cantidades ---------- */
 const nfSig = v => v >= 1000 ? NF.format(Math.round(v)) : v >= 10 ? nf1.format(v) : v >= 0.1 ? nf2.format(v) : v >= 0.001 ? nf2s.format(v) : v.toExponential(1).replace('.', ',');
@@ -2658,6 +2920,24 @@ function cleanBiomes(marked) {
   for (const b of BIO) { const v = own(from, b.id) ? num(from[b.id], 0, 100, 0) : 0; if (v > 0) out[b.id] = Math.round(v); }
   return out;
 }
+/* Porcentajes fijos: solo de los biomas activos, enteros y hasta 100 entre todos. */
+function cleanPct(asked, biomes) {
+  const from = isObj(asked) ? asked : {}, out = {}; let left = 100;
+  for (const { id } of BIO) { const v = own(from, id) && biomes[id] > 0 ? Math.min(left, Math.round(num(from[id], 0, 100, 0))) : 0; if (v > 0) { out[id] = v; left -= v; } }
+  return out;
+}
+/* Fija un bioma en v % de la tierra (1 a 100) y devuelve los porcentajes nuevos. Lo último que se pide manda: si con los que ya estaban fijos se
+   pasa de 100, esos se achican todos en la misma proporción. El que quedaría en 0 se suelta, y vuelve a depender de lo que sobre. */
+function fixShare(pct, id, v) {
+  const sum = Object.keys(pct).reduce((a, k) => a + (k === id ? 0 : pct[k]), 0), fit = Math.min(1, (100 - v) / (sum || 1)), out = {}; let exact = 0, given = 0;
+  for (const { id: k } of BIO) {
+    if (k === id) { out[k] = v; continue; }
+    if (!(pct[k] > 0)) continue;
+    exact += pct[k] * fit; const now = Math.round(exact) - given; given += now; // se redondea la suma, no cada uno: así el total calza justo
+    if (now > 0) out[k] = now;
+  }
+  return out;
+}
 /* Copia de DEF[k] con los valores conocidos que traiga n[k]. */
 function part(n, k) { const r = clone(DEF[k]), src = isObj(n[k]) ? n[k] : {}; for (const q of Object.keys(r)) if (own(src, q)) r[q] = src[q]; return r; }
 
@@ -2707,7 +2987,9 @@ function sanitize(raw) {
   for (const [k, max] of [['water', 0.97], ['temp', 1], ['hum', 1], ['cont', 1], ['relief', 1], ['craters', 1], ['volc', 1]]) o[k] = num(o[k], 0, max, DEF[k]);
   o.nations = Math.round(num(o.nations, 0, NAT_GEN, DEF.nations));
   for (const k of ['rivers', 'hq', 'names', 'cities', 'grid', 'title', 'legend', 'under', 'cut', 'spin']) o[k] = !!o[k];
-  o.biomes = cleanBiomes(n.biomes);
+  o.biomes = cleanBiomes(n.biomes); o.pct = cleanPct(n.pct, o.biomes);
+  const known = Array.isArray(n.hand); // los mundos de antes de la 1.5.0 no lo traen
+  o.hand = known ? inGround(n.hand) : handBefore(o); o.mild = typeof n.mild === 'boolean' ? n.mild : !known;
   o.waterColor = hexOr(o.waterColor, DEF.waterColor); o.waterKey = oneOf(o.waterKey, ['custom', ...WATERS.map(w => w[0])], DEF.waterKey);
   o.trees = (Array.isArray(o.trees) && o.trees.length ? o.trees : DEF.trees).slice(0, 5).map(c => hexOr(c, DEF.trees[0]));
   const sh = o.shape = part(n, 'shape');
@@ -2744,7 +3026,7 @@ function sanitize(raw) {
 /* ---------- Código del mundo ----------
    «FM2-» + base64 (apto para direcciones web) del JSON de una lista con los ajustes en el orden de CODE_KEYS.
    Los ajustes nuevos se agregan al final: así un código antiguo solo trae menos valores y el resto queda por defecto. */
-const CODE_KEYS = ['seed', 'area', 'body', 'terrain', 'water', 'temp', 'hum', 'cont', 'relief', 'craters', 'volc', 'nations', 'rivers', 'lang', 'style', 'hq', 'biomes', 'waterKey', 'waterColor', 'trees', 'shape', 'atm', 'core', 'gas', 'rings', 'star', 'mega', 'bh', 'nat'];
+const CODE_KEYS = ['seed', 'area', 'body', 'terrain', 'water', 'temp', 'hum', 'cont', 'relief', 'craters', 'volc', 'nations', 'rivers', 'lang', 'style', 'hq', 'biomes', 'waterKey', 'waterColor', 'trees', 'shape', 'atm', 'core', 'gas', 'rings', 'star', 'mega', 'bh', 'nat', 'pct', 'hand', 'mild'];
 const V1_KEYS = ['seed', 'area', 'body', 'water', 'temp', 'hum', 'cont', 'relief', 'craters', 'nations', 'rivers', 'lang', 'preset', 'style', 'W'];
 const CODE_MAX = 400000;
 function toB64(text) {
@@ -2753,8 +3035,11 @@ function toB64(text) {
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 function fromB64(code) { return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), ch => ch.charCodeAt(0))); }
-// las naciones y los biomas van siempre en el mismo orden, para que un mismo mundo dé siempre el mismo código
-const encodeCode = state => 'FM2-' + toB64(JSON.stringify(CODE_KEYS.map(k => k === 'nat' ? cleanNat(state.nat) : k === 'biomes' ? cleanBiomes(state.biomes) : state[k])));
+/* Las listas van siempre en el mismo orden, para que un mismo mundo dé siempre el mismo código. */
+function encodeCode(state) {
+  const biomes = cleanBiomes(state.biomes), w = { ...state, biomes, pct: cleanPct(state.pct, biomes), hand: state.hand && inGround(state.hand), nat: cleanNat(state.nat) };
+  return 'FM2-' + toB64(JSON.stringify(CODE_KEYS.map(k => w[k])));
+}
 /* Mundos de la primera versión de la app: un solo «preset» en vez de terreno, biomas y colores. */
 function fromV1(o) {
   const p = o.preset || 'templado', n = clone(DEF);
@@ -2781,8 +3066,9 @@ function decodeCode(text) {
 
 globalThis.ForjaModel = Object.freeze({
   NF, nf1, nf2, nfSig, bigTxt, qty, yearsTxt, sunMassTxt, roundK, MJ_SUN,
-  TERR, BIO, WATERS, TREE_PRESETS, ATMS, ATM_NOTES, CORE_T, MANTLE_T, GAS_PRESETS, GAS_AREAS, RINGS, AREAS, STAR_AREAS, BH_MASSES, STAGES, MEGAS, DISKS,
+  TERR, SEAS, BIO, NATURAL, WATERS, TREE_PRESETS, ATMS, ATM_NOTES, CORE_T, MANTLE_T, GAS_PRESETS, GAS_AREAS, RINGS, AREAS, STAR_AREAS, BH_MASSES, STAGES, MEGAS, DISKS,
   DEF, NAT_OWN, NAME_MAX, clone, natBiomes, areaLimitsFor, cleanSeed, cleanName, sanitize, fromV1, encodeCode, decodeCode,
+  GROUND, inGround, seedKey, moonLike, cratersOf, groundOf, newWorld, fixShare, meanTemp, sunDist,
   radiusOf, starStageOf, starPhysOf, starClassOf, specFull, starColorName, eyeColorName, msR, msRinv, wdR, wdMass,
   bhFromMass, bhPhysOf, bhClassOf, bhGeomOf, FOV3, DIST_MIN, distFor, maxDistOf, coronaR
 });
@@ -2874,8 +3160,9 @@ const {
 } = globalThis.ForjaEngine;
 const {
   NF, nf1, nf2, nfSig, bigTxt, qty, yearsTxt, sunMassTxt, roundK, MJ_SUN,
-  TERR, BIO, WATERS, TREE_PRESETS, ATMS, ATM_NOTES, CORE_T, MANTLE_T, GAS_PRESETS, GAS_AREAS, RINGS, AREAS, STAR_AREAS, BH_MASSES, STAGES, MEGAS, DISKS,
+  TERR, SEAS, BIO, NATURAL, WATERS, TREE_PRESETS, ATMS, ATM_NOTES, CORE_T, MANTLE_T, GAS_PRESETS, GAS_AREAS, RINGS, AREAS, STAR_AREAS, BH_MASSES, STAGES, MEGAS, DISKS,
   DEF, NAT_OWN, NAME_MAX, clone, natBiomes, areaLimitsFor, cleanSeed, cleanName, sanitize, fromV1, encodeCode, decodeCode,
+  GROUND, inGround, seedKey, moonLike, cratersOf, groundOf, newWorld, fixShare, meanTemp, sunDist,
   radiusOf, starStageOf, starPhysOf, starClassOf, specFull, starColorName, eyeColorName, msR, msRinv, wdR, wdMass,
   bhFromMass, bhPhysOf, bhClassOf, bhGeomOf, FOV3, DIST_MIN, distFor, maxDistOf, coronaR
 } = globalThis.ForjaModel;
@@ -2889,7 +3176,6 @@ const shareTxt = v => (v > 0 && v < 0.01 ? '<1%' : pctTxt(v)); // qué parte ocu
 const latTxt = la => `${Math.round(Math.abs(la))}° ${la >= 0 ? 'N' : 'S'}`;
 const natCol = n => `rgb(${n.color.map(Math.round).join(',')})`;
 const rgbTxt = c => `rgb(${c.map(v => Math.round(clamp(v, 0, 255))).join(',')})`;
-const seedKey = s => String(s).trim() || 'mundo'; // la semilla que de verdad usa el motor
 /* Números al azar que salen solo de la semilla, para los datos de la ficha (inclinación, duración del día…). */
 function seedRand(seed) { let n = 0; for (const ch of String(seed)) n = (n * 31 + ch.charCodeAt(0)) >>> 0; return k => hash(n + k * 7919); }
 
@@ -2939,7 +3225,7 @@ const paint = { on: false, tool: 'pincel', last: 'pincel', nat: 0, brush: 2 };
 const BRUSH = [0, 3, 9, 16, 26, 40], BRUSH_TXT = ['', 'muy fino', 'fino', 'medio', 'grueso', 'muy grueso'];
 
 /* ---------- Qué tipo de cuerpo es (con W: el del último mundo generado) ---------- */
-const isMoon = () => st.body === 'luna' || (st.body === 'auto' && st.area < 6e7);
+const isMoon = () => moonLike(st);
 const radiusKm = () => radiusOf(st.area);
 const isGas = () => st.body === 'gaseoso';
 const gasW = () => !!(wcfg && wcfg.gas);
@@ -3013,12 +3299,6 @@ function bodyClass(R, moon) {
 }
 const starStage = () => starStageOf(st.area, st.star), starPhys = () => starPhysOf(st.area, st.star), starClass = p => starClassOf(p || starPhys());
 const bhPhys = () => bhPhysOf(st.area, st.bh.spin), bhGeom = () => bhGeomOf(st.area, st.bh), bhClass = p => bhClassOf(p || bhPhys());
-function autoCraters() {
-  let c = isMoon() ? 0.72 : st.area < 2e8 ? 0.28 : 0.06;
-  if (st.terrain === 'crateres') c = Math.max(c, 0.8);
-  if (st.terrain === 'oceano' || st.terrain === 'archipielago') c *= 0.6;
-  return +c.toFixed(2);
-}
 function dayHours() { if (isMoon()) return null; const r = seedRand(st.seed)(1); return isGas() ? 9 + r * 8 : 8 + r * 36; }
 function physics() {
   const R = radiusKm(), c = st.core, ct = CORE_T[c.type] || CORE_T.hierro, mt = MANTLE_T[c.mantle] || MANTLE_T.roca;
@@ -3237,7 +3517,7 @@ function mapShows(what) { const t = theme(); return !t || BASE.includes(what) ||
 /* El realismo de la luz (lado oscuro, brillo del mar, bruma) es solo del mapa normal: en los demás cambiaría los colores. */
 const realLight = () => wcfg.style === 'realista' && !theme();
 /* Por qué un mundo no tiene naciones, para decirlo donde uno esperaría verlas. */
-const noNations = () => (wcfg.nations > 0 ? 'No hay tierra habitable suficiente para naciones.' : 'Sube «Naciones» en los ajustes avanzados para repartir el mundo en reinos.');
+const noNations = () => (wcfg.nations > 0 ? 'No hay tierra habitable suficiente para naciones.' : 'Elige cuántas quieres en el paso «Naciones» para repartir el mundo en reinos.');
 /* La leyenda del mapa que se ve: su título, qué es cada color y, si hace falta, una nota. El mapa normal no tiene. */
 function mapKey() {
   const t = theme(); if (!t) return null;
@@ -4508,6 +4788,51 @@ function sortNotes(out, okText) {
   return out;
 }
 function atmColorNote() { if (st.atm.key === 'auto') return ['ok', isGas() ? 'Color automático según los colores de las bandas.' : 'Color automático según el agua y la temperatura.']; return ATM_NOTES[st.atm.key === 'custom' ? hueClass(st.atm.color) : st.atm.key] || ['raro', 'Un color poco común para un cielo.']; }
+/* ---------- Clima y vida ---------- */
+const hasSea = () => st.water > 0.004, lavaSea = () => hasSea() && st.waterKey === 'lava';
+function tempTxt() {
+  const t = lavaSea() ? 1 : st.temp, word = t < 0.28 ? 'glacial' : t < 0.42 ? 'fría' : t < 0.58 ? 'templada' : t < 0.68 ? 'cálida' : 'abrasadora';
+  return isGas() ? word : `${meanTemp(st.temp, lavaSea())} °C · ${word}`;
+}
+/* La temperatura leída como distancia a la estrella. Los planetas conocidos sirven de referencia: están a esas veces la distancia de la Tierra. */
+const NEAR = [['Venus', 0.723], ['Marte', 1.524]];
+function sunTxt() {
+  const d = sunDist(st.temp), off = Math.round(Math.abs(d - 1) * 100), like = NEAR.find(([, au]) => Math.abs(d / au - 1) < 0.04);
+  const where = off < 2 ? 'a la misma distancia del Sol que la Tierra' : `un ${off}% más ${d < 1 ? 'cerca' : 'lejos'} del Sol que la Tierra${like ? ` (donde está ${like[0]})` : ''}`;
+  const more = lavaSea() ? ' Los mares de lava agregan otros 160 °C.' : st.mild && Math.abs(st.temp - 0.5) > 0.05 ? ' Este mundo es de una versión anterior: en su mapa la temperatura se nota menos.' : '';
+  return `Equivale a estar ${where}, con un aire como el suyo.${more}`;
+}
+function climateNotes() {
+  const { dens } = atmEff(), out = [], add = (lv, t) => out.push([lv, t]), wet = hasSea() && !lavaSea();
+  if (wet && dens < 0.06) {
+    if (st.temp < 0.25) add('raro', 'Con tan poca atmósfera sus mares estarían congelados por fuera, como Europa, que guarda su océano bajo el hielo.');
+    else add('irreal', 'Con tan poca atmósfera, el agua de la superficie hervería o se congelaría: los mares no podrían existir.');
+  }
+  if (wet && st.temp >= 0.86 && dens >= 0.06) add('raro', `Con ${meanTemp(st.temp)} °C de media, sus mares se irían evaporando y el vapor atraparía aún más calor, hasta volverse un infierno como Venus.`);
+  return sortNotes(out, 'Es un clima creíble.');
+}
+/* Lo que necesita aire y agua para vivir: el hielo, los desiertos, la roca y los cristales no cuentan. */
+const LIVING = ['tundra', 'taiga', 'bosque', 'pradera', 'sabana', 'selva', 'pantano', 'hongos'];
+const TOO = { frio: 'hace demasiado frío', calor: 'hace demasiado calor', seco: 'es demasiado seco', humedo: 'llueve demasiado', bajo: 'el terreno es demasiado bajo', alto: 'el terreno es demasiado alto' };
+/* Qué tan creíble es la vida de este mundo. Los avisos sobre un bioma traen también su id. El motor ya midió, de cada uno, qué parte quedó fuera de su clima
+   (far) y en qué parte de la tierra se daría bien (fit); de los que reparte el clima no se avisa: nadie los pidió. */
+function lifeNotes() {
+  if (!world || !world.clime) return [];
+  const out = [], add = (lv, t, id) => out.push([lv, t, id]), { dens } = atmEff(), alive = BIO.some((b, k) => LIVING.includes(b.id) && world.bcov[k] > 0.005);
+  world.clime.forEach(({ fit, far, why }, k) => {
+    const { id, label } = BIO[k], level = st.biomes[id]; if (id === 'roca' || !(level > 0) || (st.pct[id] == null && level === 50) || far < 0.15) return;
+    add(far < 0.5 ? 'raro' : 'irreal', `${label}: el ${pctTxt(far)} quedó donde ${TOO[why]}. Con este clima ${fit < 0.01 ? 'no se da en ninguna parte' : `se da bien en el ${pctTxt(fit)} de la tierra`}.`, id);
+  });
+  if (alive) {
+    if (lavaSea()) add('irreal', `Con mares de lava el aire estaría a ${meanTemp(st.temp, true)} °C: ninguna planta conocida lo resistiría.`);
+    else if (st.temp >= 0.72) add(st.temp < 0.86 ? 'raro' : 'irreal', `Con ${meanTemp(st.temp)} °C de media ${st.temp < 0.86 ? 'las plantas solo aguantarían cerca de los polos' : 'no viviría ninguna planta conocida'}.`);
+    if (dens < 0.06) add('irreal', 'Casi no hay aire: sin atmósfera no hay lluvia, y las plantas no podrían respirar.');
+    if (!hasSea()) add('raro', 'Sin mares casi no llovería: la vida quedaría junto a aguas subterráneas.');
+    else if (st.waterKey === 'acido') add('raro', 'Con mares de ácido vivirían solo microbios muy resistentes, como los de las aguas termales más ácidas.');
+    else if (st.waterKey === 'mercurio') add('irreal', 'Con mares de mercurio el aire sería venenoso para casi todo lo que vive.');
+  }
+  return sortNotes(out, alive ? 'Es una vida creíble para este clima.' : 'Un mundo sin vida, como casi todos los que conocemos.');
+}
 function realismNotes() {
   if (isStar()) return starInteriorNotes();
   if (isBH()) return bhNotes();
@@ -4539,11 +4864,6 @@ function realismNotes() {
   else if (ph.B >= 0.3) add('ok', 'Tiene campo magnético: protege la atmósfera y produce auroras en los polos.');
   const dr = densRange(ph), ds = rateVal(a.dens, dr, 0.15);
   if (a.dens > dr[1] && ds !== 'ok') add(ds, ph.vesc < 2.6 ? `Con una velocidad de escape de ${nfSig(ph.vesc)} km/s los gases se escaparían al espacio: solo un mundo muy frío, como Titán, retiene algo así.` : 'Atmósfera más densa de lo esperable para su gravedad.');
-  if (a.dens < 0.06 && st.water > 0.004 && st.waterKey !== 'lava') {
-    if (st.temp < 0.25) add('raro', 'Con tan poca atmósfera sus mares estarían congelados por fuera, como Europa, que guarda su océano bajo el hielo.');
-    else add('irreal', 'Con tan poca atmósfera, el agua de la superficie hervería o se congelaría: los mares no podrían existir.');
-  }
-  if (st.water > 0.004 && st.waterKey !== 'lava' && st.temp >= 0.86 && a.dens >= 0.06) add('raro', `Con ${Math.round(-55 + 140 * st.temp)} °C de media, sus mares se irían evaporando y el vapor atraparía aún más calor, hasta volverse un infierno como Venus.`);
   if (ph.g > 3) add('raro', `Con ${nf1.format(ph.g)} g, un humano no podría ni ponerse de pie.`);
   else if (ph.g < 0.02 && R > 0) add('ok', `Con ${nfSig(ph.g)} g, un buen salto te mandaría al espacio: normal en cuerpos tan chicos.`);
   else if (ph.g > 1.6) add('raro', `Gravedad alta (${nf1.format(ph.g)} g): agotadora para los humanos.`);
@@ -4551,10 +4871,7 @@ function realismNotes() {
   else if (ph.rho > 8 && c.type !== 'exotico') add('raro', `Densidad de ${nf1.format(ph.rho)} g/cm³: más que cualquier planeta conocido (la Tierra tiene 5,5).`);
   if (!moon && R > 10200 && c.mantle === 'roca') add('raro', 'Un planeta rocoso tan grande probablemente atraería gas y terminaría como un mini-Neptuno.');
   if (moon && R > 2700) add('raro', 'Más grande que Ganímedes (2.634 km), la luna más grande conocida.');
-  const ord = { irreal: 0, raro: 1, ok: 2 };
-  out.sort((x, y) => ord[x[0]] - ord[y[0]]);
-  if (!out.some(n => n[0] !== 'ok')) out.unshift(['ok', 'Todo encaja: es una estructura interna creíble para este mundo.']);
-  return out;
+  return sortNotes(out, 'Todo encaja: es una estructura interna creíble para este mundo.');
 }
 function gasNotes() {
   const ph = physics(), c = st.core, M = ph.mEarth, r = ph.R / RE, q = r / gasExpR(M), hot = st.temp > 0.75, out = [], add = (lv, t) => out.push([lv, t]);
@@ -4743,6 +5060,49 @@ function shapeNote() {
   return sortNotes(out, 'Forma creíble para un cuerpo de este tamaño.')[0];
 }
 
+/* ===== life.mjs ===== */
+/* La lista de biomas del paso «Vida»: qué parte de la tierra firme ocupa cada uno y qué pasa con la que nadie pidió. Aquí solo se muestra;
+   los cambios los hace on-surface.mjs. */
+
+/* «Auto»: está en el mundo, pero el usuario no fijó cuánto. */
+const isAuto = id => st.biomes[id] > 0 && st.pct[id] == null;
+/* Qué porcentaje de la tierra ocupa un bioma. De uno fijo, el que se pidió: el motor lo cumple. De los demás, lo que hay en el mapa. La roca es la única
+   que puede tener más de lo pedido, porque se queda con la tierra que sobra. */
+function shareNow(id) {
+  const asked = st.pct[id], has = world ? world.bcov[BIO.findIndex(b => b.id === id)] * 100 : 0;
+  if (asked != null && !(id === 'roca' && has >= asked + 1 && wcfg.pct.roca === asked)) return asked; // al abrir la página todavía no hay mundo (ni wcfg)
+  return st.biomes[id] > 0 || id === 'roca' ? has : 0;
+}
+function restTxt() {
+  const on = BIO.map(b => b.id).filter(id => st.biomes[id] > 0), auto = on.filter(id => isAuto(id) && NATURAL.includes(id)), fixed = on.filter(id => !auto.includes(id));
+  if (!on.length) return 'Sin biomas, toda la tierra es roca desnuda. Sube uno para darle vida.';
+  if (!fixed.length) return 'Por ahora todo lo reparte el clima.';
+  const sum = Math.round(fixed.reduce((a, id) => a + (st.pct[id] ?? shareNow(id)), 0)), left = 100 - sum;
+  if (left <= 0) return auto.length ? 'Ya repartiste toda la tierra: para los que están en «Auto» no queda nada.' : 'Ya repartiste toda la tierra.';
+  return auto.length ? `Fijaste el ${sum}%. El ${left}% que queda se lo reparten los que están en «Auto».` : `Fijaste el ${sum}%. El ${left}% que sobra queda como roca desnuda.`;
+}
+const FREE = BIO.find(b => !NATURAL.includes(b.id)).id; // el primero de los que no reparte el clima: van todos al final
+/* Las filas se crean una sola vez y después se ponen al día en su lugar: así no se pierde el foco ni se corta un arrastre. */
+function buildLife() {
+  $('lifeList').innerHTML = BIO.map(({ id, label }) => (id === FREE ? '<li class="note">Estos no dependen del clima: solo aparecen si tú los pides.</li>' : '') + `<li id="bio-${id}" data-b="${id}"><span><i id="dot-${id}"></i>${label}</span><input type="range" id="life-${id}" min="0" max="100" step="1" aria-label="${label}">` +
+    `<input type="text" id="lifeN-${id}" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="${label}, en porcentaje">` +
+    (NATURAL.includes(id) ? `<button type="button" aria-label="Auto: que el clima decida cuánto hay de ${label}" title="Que lo decida el clima">Auto</button>` : '') + '</li>').join('');
+}
+let held = null; // el bioma que se está moviendo o escribiendo: no se le cambia el valor de las manos
+function holdLife(id) { held = id; }
+function fillLife() {
+  BIO.forEach(({ id }, k) => {
+    const v = shareNow(id), n = Math.round(v), auto = isAuto(id), btn = $(`bio-${id}`).querySelector('button');
+    $(`dot-${id}`).style.background = bioColor(k);
+    $(`bio-${id}`).classList.toggle('none', !(st.biomes[id] > 0) && !n); $(`bio-${id}`).classList.toggle('fixed', st.pct[id] != null);
+    if (btn) btn.setAttribute('aria-pressed', auto ? 'true' : 'false');
+    if (held === id) return;
+    $(`life-${id}`).value = n; $(`life-${id}`).setAttribute('aria-valuetext', auto ? `${n}%, automático` : `${n}%`);
+    $(`lifeN-${id}`).value = v > 0 && !n ? '<1%' : `${n}%`;
+  });
+  $('lifeRest').textContent = restTxt();
+}
+
 /* ===== realism-ui.mjs ===== */
 /* Muestra los avisos de realismo junto a cada control y el diagrama del interior en la ficha. */
 
@@ -4781,9 +5141,14 @@ function drawInterior() {
   }
   factRows('intFacts', [['Densidad media', nf2.format(ph.rho) + ' g/cm³'], ['Masa', isGas() ? massTxt(ph.mEarth) : nfSig(ph.mEarth) + ' × Tierra'], ['Masa en el núcleo', Math.round(ph.coreMass * 100) + '%'], ['Campo magnético', magTxt(ph.B)], [isGas() ? 'Convección' : 'Actividad geológica', geoTxt(st.core.heat)], ['Calor interno', heatTxt(st.core.heat)]]);
   const n = realismNotes().filter(x => x[0] !== 'ok').length;
-  $('intNote').textContent = n ? `${n} ${n === 1 ? 'aviso' : 'avisos'} de realismo: míralos en «Núcleo e interior».` : 'Sin avisos: la estructura interna es creíble.';
+  $('intNote').textContent = n ? `${n} ${n === 1 ? 'aviso' : 'avisos'} de realismo: míralos en «Más», «Núcleo e interior».` : 'Sin avisos: la estructura interna es creíble.';
 }
 const noteLis = notes => notes.map(([lv, t]) => { const li = document.createElement('li'), s = document.createElement('span'); s.textContent = t; li.append(badge(lv), s); return li; });
+/* Escribe los avisos de un paso y, si hay alguno, lo marca también en su botón: así se ve desde los demás pasos. */
+function stepNotes(step, notes) {
+  const lv = ['irreal', 'raro'].find(x => notes.some(n => n[0] === x)) || '', tab = document.querySelector(`input[name=step][value=${step}]`).parentElement;
+  $(`${step}Notes`).replaceChildren(...noteLis(notes)); tab.dataset.lv = lv; tab.title = lv ? 'Tiene avisos de realismo' : '';
+}
 function updateReal() {
   const a = atmEff(), ph = a.ph, c = st.core;
   const cr = coreRange(), rs = c.type === 'ninguno' ? 'na' : rateVal(c.size, cr, 0.15);
@@ -4797,6 +5162,8 @@ function updateReal() {
   realLine($('atmReal'), ds, `Con su gravedad podría retener ${dr[1] >= 1 ? 'cualquier atmósfera' : 'una atmósfera ' + rngTxt(dr).replace('hasta', 'de hasta')}.`);
   $('atmDO').className = ds;
   const cn = atmColorNote(); realLine($('atmColNote'), cn[0], cn[1]);
+  const life = isGas() ? [] : lifeNotes(); stepNotes('clima', isGas() ? [] : climateNotes()); stepNotes('vida', life);
+  document.querySelectorAll('#lifeList [data-b]').forEach(li => { const n = life.find(x => x[2] === li.dataset.b); li.dataset.lv = n ? n[0] : ''; });
   if (isGas()) {
     const mr = gasMassRange(), M = gasMass(), ms = gasMassRate(M);
     realLine($('gMassR'), ms, mr ? `Para este tamaño, lo realista: de ${massTxt(mr[0])} a ${massTxt(mr[1])}.` : 'Ninguna masa haría realista un gigante de este tamaño.');
@@ -4832,8 +5199,9 @@ function updateReal() {
 /* Deslizadores cuyo id es el nombre del ajuste. */
 const SLIDERS = ['water', 'temp', 'hum', 'cont', 'relief', 'craters', 'volc', 'nations'];
 function buildControls() {
-  $('terrChips').innerHTML = Object.entries(TERR).map(([k, t]) => `<label><input type="radio" name="terrain" value="${k}"><span>${t.label}</span></label>`).join('');
-  $('bioChips').innerHTML = BIO.map(b => `<label><input type="checkbox" data-b="${b.id}"><span><i id="dot-${b.id}" data-bg="${b.dot}"></i>${b.label}</span></label>`).join('');
+  $('terrChips').innerHTML = Object.entries(TERR).filter(([, t]) => !t.old).map(([k, t]) => `<label><input type="radio" name="terrain" value="${k}"><span>${t.label}</span></label>`).join('');
+  $('seaQuick').innerHTML = SEAS.map(([n, w]) => `<button type="button" data-w="${w}">${n}</button>`).join('');
+  buildLife();
   $('waterSw').innerHTML = WATERS.map(([k, n, c]) => `<label><input type="radio" name="waterKey" value="${k}" aria-label="${n}"><b data-c="${c}"></b>${n}</label>`).join('') +
     `<label class="cust" id="custLbl"><input type="color" id="waterCustom" value="#1e5e9e" aria-label="Otro color de agua">Otro</label>`;
   $('treePresets').innerHTML = TREE_PRESETS.map(([n], i) => `<button type="button" data-t="${i}">${n}</button>`).join('');
@@ -4862,10 +5230,12 @@ function areaPresetList() {
 function renderAreaPresets() { $('areaPresets').innerHTML = areaPresetList().map(([n], i) => `<button type="button" data-i="${i}">${n}</button>`).join(''); }
 /* Qué se está creando: el título del editor y qué hacer. */
 const INTRO = {
-  planeta: ['Planeta o luna', 'Escribe una semilla y elige el tamaño, el terreno y los biomas. Con los mismos ajustes siempre sale igual.'],
+  planeta: ['Planeta o luna', 'La semilla trae el terreno; tú decides el clima, la vida y las naciones. Con los mismos ajustes siempre sale igual.'],
   estrella: ['Estrella', 'Escribe una semilla y elige el tipo, la masa y el tamaño. Con los mismos ajustes siempre sale igual.'],
   agujero: ['Agujero negro', 'Elige un ejemplo real o su tamaño, y ajusta el giro y el disco. Con los mismos ajustes siempre sale igual.']
 };
+/* Los pasos del panel: se ve uno a la vez. Las estrellas y los agujeros negros no tienen pasos, y muestran todo junto. */
+function showStep(name) { setRadio('step', name); document.querySelectorAll('.step').forEach(el => el.classList.toggle('off', el.dataset.step !== name)); }
 function applyMode() {
   const gas = isGas(), star = isStar(), bh = isBH(), stel = star || bh, [title, intro] = INTRO[kindOf(st.body)];
   $('kindT').textContent = title; $('kindP').textContent = intro; document.title = `${title} · Forja de Mundos`;
@@ -4875,10 +5245,10 @@ function applyMode() {
   else { $('areaR').min = gas ? '8.7' : '5'; $('areaR').max = gas ? '11.47' : '9.7'; }
   $('areaL').textContent = bh ? 'Superficie del horizonte (km²)' : 'Superficie (km²)';
   $('coreSum').textContent = star ? 'Interior de la estrella' : 'Núcleo e interior';
+  $('groundT').textContent = gas ? 'Planeta' : 'Terreno'; $('nationsT').textContent = gas ? 'Estaciones' : 'Naciones';
   $('nationsL').firstChild.textContent = gas ? 'Estaciones flotantes ' : 'Naciones ';
-  $('natSum').textContent = gas ? 'Estaciones flotantes' : 'Naciones y fronteras';
+  if (gas && document.querySelector('input[name=step]:checked').value === 'vida') showStep('terreno'); // en el gas no hay biomas
   $('citiesL').lastChild.textContent = gas ? 'Estaciones' : 'Ciudades';
-  $('climaH').textContent = gas ? 'Clima' : 'Clima y relieve';
   $('natTitle').textContent = gas ? 'Estaciones flotantes' : 'Naciones y capitales';
   const rc = document.querySelector('#coreChips input[value=roca] + span'); if (rc) rc.textContent = gas ? 'Roca y hielo' : 'Roca';
   $('shapeSum').textContent = star ? 'Forma de la estrella y 3D' : gas ? 'Forma del gigante y 3D' : 'Forma del planeta y 3D';
@@ -4888,27 +5258,14 @@ function renderTrees() {
   $('treeList').innerHTML = st.trees.map((c, i) => `<span class="tc"><input type="color" value="${esc(safeHex(c))}" data-i="${i}" aria-label="Color de árbol ${i + 1}">${st.trees.length > 1 ? `<button type="button" data-del="${i}" aria-label="Quitar color ${i + 1}">×</button>` : ''}</span>`).join('') +
     (st.trees.length < 5 ? `<button class="btn" type="button" id="addTree">+ Color</button>` : '');
 }
-function renderCoverage() {
-  const cov = world ? world.bcov : null;
-  $('covList').innerHTML = BIO.filter(b => st.biomes[b.id] > 0).map(b => {
-    const k = BIO.indexOf(b);
-    return `<div class="grp"><label class="lbl" for="cov-${b.id}">${b.label} <output id="covo-${b.id}">${cov ? shareTxt(cov[k]) + ' de la tierra' : ''}</output></label><input type="range" id="cov-${b.id}" data-b="${b.id}" min="0" max="100" step="1" value="${st.biomes[b.id]}"></div>`;
-  }).join('') || '<p class="note">No hay biomas activos: la tierra queda como roca desnuda.</p>';
-}
-function updateDots() {
-  BIO.forEach((b, k) => { $('dot-' + b.id).style.background = bioColor(k); });
-}
 function syncUI() {
   $('seed').value = st.seed;
   applyMode(); setArea(st.area); // en este orden: con los límites del cuerpo anterior, el deslizador del tamaño quedaría recortado
-  for (const k of ['body', 'terrain', 'style', 'proj', 'waterKey']) setRadio(k, st[k]);
+  for (const k of ['body', 'style', 'proj', 'waterKey']) setRadio(k, st[k]);
   $('custLbl').classList.toggle('on', st.waterKey === 'custom');
   $('waterCustom').value = st.waterColor;
   $('lang').value = st.lang;
-  SLIDERS.forEach(k => { $(k).value = st[k]; });
   ['rivers', 'cities', 'names', 'grid', 'title', 'legend', 'hq'].forEach(k => $(k).checked = !!st[k]);
-  syncShape();
-  document.querySelectorAll('#bioChips input').forEach(e => e.checked = st.biomes[e.dataset.b] > 0);
   $('spinBtn').setAttribute('aria-pressed', st.spin ? 'true' : 'false');
   ['gBands', 'gTurb', 'gStorms'].forEach((id, k) => $(id).value = st.gas[['bands', 'turb', 'storms'][k]]); $('gStorm').value = st.gas.storm;
   $('ringA').value = st.rings.a; $('cloudA').value = st.atm.clouds;
@@ -4916,7 +5273,7 @@ function syncUI() {
   setRadio('techG', st.nat.tech);
   $('natVar').value = st.nat.vari; $('natTribes').checked = st.nat.tribes;
   syncAtmCoreUI();
-  renderTrees(); renderGasCols(); renderCoverage(); outs();
+  renderTrees(); renderGasCols(); fillLife(); syncSliders();
 }
 function syncStellarUI() {
   setRadio('starStage', st.star.stage);
@@ -4940,11 +5297,22 @@ function syncAtmCoreUI() {
   $('cutBtn').setAttribute('aria-pressed', st.cut ? 'true' : 'false');
 }
 function syncShape() { $('achat').value = st.shape.achat; $('alarg').value = st.shape.alarg; $('irreg').value = st.shape.irreg; $('rel3').value = st.shape.rel; }
-function syncSliders() { SLIDERS.forEach(k => { $(k).value = st[k]; }); syncShape(); outs(); }
+/* Los dos terrenos que ya no se ofrecen (mundos de antes de la 1.5.0) tienen el mismo relieve que «Continentes». */
+function syncSliders() { SLIDERS.forEach(k => { $(k).value = st[k]; }); setRadio('terrain', TERR[st.terrain].old ? 'continentes' : st.terrain); syncShape(); outs(); }
+/* De dónde salió el suelo de este mundo: de su semilla o de las manos del usuario. */
+const GROUND_PARTS = { cont: 'los continentes', relief: 'las montañas', craters: 'los cráteres', volc: 'los volcanes' };
+function groundTxt(asSeed) {
+  if (asSeed) return 'Este es el terreno que trae la semilla. Puedes cambiarlo a tu gusto.';
+  if (!st.hand.length) return 'Este mundo es de una versión anterior y conserva su terreno. Con otra semilla vendrá el que ella traiga.';
+  if (st.hand.includes('terrain')) return 'Elegiste tú el terreno: se queda así aunque pruebes otra semilla.';
+  return `Cambiaste ${new Intl.ListFormat('es').format(st.hand.map(k => GROUND_PARTS[k]))}: se queda así aunque pruebes otra semilla.`;
+}
 function outs() {
   $('areaNote').textContent = areaNoteTxt(); // también depende de la masa, la temperatura, el núcleo…
   $('waterO').textContent = pctTxt(st.water);
-  const t = st.temp; $('tempO').textContent = t < 0.2 ? 'glacial' : t < 0.4 ? 'fría' : t < 0.62 ? 'templada' : t < 0.82 ? 'cálida' : 'abrasadora';
+  document.querySelectorAll('#seaQuick button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.w === st.water ? 'true' : 'false'));
+  $('tempO').textContent = tempTxt(); $('sunNote').textContent = sunTxt();
+  const seeds = groundOf({ ...st, hand: [] }), asSeed = GROUND.every(k => st[k] === seeds[k]); $('groundNote').textContent = groundTxt(asSeed); $('groundQa').hidden = asSeed;
   const h = st.hum; $('humO').textContent = h < 0.2 ? 'árida' : h < 0.45 ? 'seca' : h < 0.7 ? 'normal' : 'lluviosa';
   const c = st.cont; $('contO').textContent = c < 0.33 ? 'pocos y grandes' : c < 0.66 ? 'equilibrado' : 'muchos y pequeños';
   $('reliefO').textContent = pctTxt(st.relief); $('cratersO').textContent = pctTxt(st.craters);
@@ -4986,7 +5354,6 @@ function outs() {
   document.querySelector('#shapeQuick [data-s=auto]').setAttribute('aria-pressed', sh.auto ? 'true' : 'false');
   $('shapeMode').textContent = sh.auto ? 'Forma automática: se ajusta sola al tamaño y al tipo de mundo.' : 'Forma elegida a mano: no cambia aunque cambies el tamaño o el tipo de cuerpo.';
   $('cutOffBtn').hidden = !(st.cut && st.proj === '3d' && G3.ok && !isBH());
-  const n = Object.values(st.biomes).filter(v => v > 0).length; $('bioCount').textContent = n ? `${n} activos` : 'ninguno';
   const ae = atmEff(); $('atmDO').textContent = densTxt(ae.dens) + (st.atm.dens == null ? ' (auto)' : '') + (ae.dens > 0.01 ? ` · ~${nfSig(pressureBar(ae.dens))} bar` : '');
   if (document.activeElement !== $('atmD')) $('atmD').value = ae.dens;
   $('coreSizeO').textContent = `${pctTxt(st.core.size)} del radio · ${NF.format(Math.round(st.core.size * radiusKm()))} km`;
@@ -5041,7 +5408,7 @@ function fillSheetGas() {
   if (gi.hexagon) items.unshift(liItem('#cfd6dc', gi.hexagon, 'Una tormenta de seis lados sobre el polo norte, como la de Saturno'));
   $('gasList').replaceChildren(...items);
   const ul = $('natList'); ul.replaceChildren();
-  if (!gi.stations.length) ul.append(plainLi('Sube «Estaciones flotantes» en los ajustes avanzados para poblar sus nubes.'));
+  if (!gi.stations.length) ul.append(plainLi('Elige cuántas quieres en el paso «Estaciones» para poblar sus nubes.'));
   gi.stations.forEach(s => ul.append(liItem(s.capital ? '#c03030' : '#e8eef2', s.name, `${s.capital ? 'La mayor ciudad flotante · ' : ''}flota en ${/^Zona|^Región/.test(s.band) ? 'la ' : 'el '}${s.band} · ${latTxt(s.lat)}`)));
   outs();
 }
@@ -5119,7 +5486,7 @@ function fillSheet() {
   const ae = atmEff(), ph = ae.ph, g = ph.g * 9.81, vesc = ph.vesc;
   const rr = seedRand(c.seed);
   const day = c.moon ? 'Sincrónica' : nf1.format(8 + rr(1) * 36) + ' h', tilt = Math.round(rr(2) * (c.moon ? 8 : 34)) + '°';
-  const lava = c.waterFx === 'lava', tmed = Math.round(-55 + 140 * c.temp + (lava ? 160 : 0));
+  const lava = c.waterFx === 'lava', tmed = meanTemp(c.temp, lava && stt.hasWater);
   const sky = { azul: 'azul', celeste: 'celeste', blanca: 'blanco', dorada: 'amarillo', naranja: 'naranja', rosa: 'rosado', roja: 'rojo', verde: 'verde', violeta: 'violeta' };
   const skyK = st.atm.key === 'auto' ? (lava ? 'naranja' : st.waterKey === 'acido' ? 'verde' : 'azul') : st.atm.key === 'custom' ? hueClass(st.atm.color) : st.atm.key;
   const cv = c.clouds || 0, atm = ae.dens < 0.01 ? 'Ninguna' : `${densTxt(ae.dens)}, ~${nfSig(pressureBar(ae.dens))} bar, cielo ${sky[skyK] || 'extraño'}${cv >= 0.9 ? ', nubes que lo cubren todo' : cv >= 0.01 ? `, nubes ${Math.round(cv * 100)}%` : ''}`;
@@ -5189,9 +5556,9 @@ function readCfg() {
   const wk = st.waterKey;
   return {
     seed: seedKey(st.seed), area: st.area, moon: !isStel() && isMoon(), terrain: st.terrain,
-    water: st.water, temp: st.temp, hum: st.hum, cont: st.cont, relief: st.relief, craters: st.craters, volc: st.volc,
+    water: st.water, temp: st.temp, mild: st.mild, hum: st.hum, cont: st.cont, relief: st.relief, craters: st.craters, volc: st.volc,
     nations: isStel() ? 0 : st.nations, rivers: st.rivers, lang: st.lang, style: st.style, W: st.hq ? 2048 : 1024,
-    biomes: Object.fromEntries(Object.entries(st.biomes).filter(([, v]) => v > 0)),
+    biomes: Object.fromEntries(Object.entries(st.biomes).filter(([, v]) => v > 0)), pct: { ...st.pct },
     waterKey: wk, waterColor: st.waterColor, waterFx: wk === 'lava' ? 'lava' : '', trees: st.trees.slice(),
     gas: isGas() ? { colors: st.gas.colors.slice(), storm: st.gas.storm, bands: st.gas.bands, turb: st.gas.turb, storms: st.gas.storms } : null,
     star: isStar() ? { stage: starStage(), T: Math.round(starPhys().T), spots: st.star.spots, gran: st.star.gran, act: st.star.act } : null,
@@ -5222,7 +5589,7 @@ function regen() {
 }
 
 /* ===== nations.mjs ===== */
-/* Naciones: cambios que hace el usuario (nombre, color, gobierno, tecnología, fronteras) y su lista en «Naciones y fronteras».
+/* Naciones: cambios que hace el usuario (nombre, color, gobierno, tecnología, fronteras) y su lista en el paso «Naciones».
    Las fronteras se guardan como puntos [longitud×10, latitud×10, id de la nación] en st.nat.edits: caben en el código del mundo y no
    dependen de la resolución. El id no cambia al mover «Naciones»: 0 a 15 son las de la semilla y desde OWN_ID las que crea el usuario. */
 
@@ -5369,7 +5736,9 @@ function to3D(msg) {
   toast(msg || 'Cambié a la vista 3D para que veas la forma del planeta');
 }
 function autoCoreUpdate() { if (st.core.auto) { Object.assign(st.core, realCore(), { auto: true }); syncAtmCoreUI(); } }
-function sizeChanged() { st.craters = autoCraters(); if (st.shape.auto) Object.assign(st.shape, autoShape()); autoCoreUpdate(); syncSliders(); changed('shape'); }
+/* Cambió el suelo (su tipo, sus montañas, sus volcanes…) o el tamaño: de los dos dependen los cráteres, si no se eligieron a mano. */
+function groundChanged() { if (!st.hand.includes('craters')) st.craters = cratersOf(st); autoCoreUpdate(); syncSliders(); }
+function sizeChanged() { if (st.shape.auto) Object.assign(st.shape, autoShape()); groundChanged(); changed('shape'); }
 function setCore(patch) { Object.assign(st.core, patch, { auto: false }); syncAtmCoreUI(); outs(); if (world) fillSheet(); if (st.cut && st.proj === '3d' && active3) draw3(false); saveLocal(); }
 
 /* ===== paint.mjs ===== */
@@ -5417,7 +5786,7 @@ function exitPaint() {
   paint.on = false; stroke = null; touches.clear(); touchPan = null; hideCursor();
   document.body.classList.remove('painting', 'moving'); $('paintBar').hidden = true; $('paintBtn').setAttribute('aria-pressed', 'false');
   cv.removeAttribute('tabindex'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Mapa generado del mundo');
-  if (inside && $('natBox').open) $('paintBtn').focus({ preventScroll: true });
+  if (inside) ($('paintBtn').getClientRects().length ? $('paintBtn') : document.querySelector('input[name=step]:checked')).focus({ preventScroll: true });
   repaint();
 }
 let enterPaintSoon = false;
@@ -5603,51 +5972,46 @@ function syncSeedBack() {
   if (last) $('seedBack').textContent = last[0] === seedKey(st.seed) ? `Volver a la versión anterior de ${seedName(last[0])}` : `Volver a ${seedName(last[0])} y sus fronteras`;
   if (old) $('worldBack').textContent = `Volver a ${seedName(old[0])}`;
 }
+/* Otra semilla es otro terreno, con otros nombres. El clima, la vida y lo que se retocó a mano del terreno siguen igual. Si es la de un planeta del
+   estante, vuelven sus naciones con el terreno donde se hicieron: si no, sus fronteras caerían en el mar. */
 function changeSeed(value) {
   const seed = cleanSeed(value), key = seedKey(seed), from = seedKey(st.seed); $('seed').value = seed;
   if (key === from) { st.seed = seed; return; }
   const { tech, vari, tribes } = st.nat, had = shelveNat(); // los ajustes generales sí se mantienen
   forgetUndo(); dropStroke();
-  const kept = natShelf.filter(w => w[0] === key).pop();
-  st.seed = seed; st.nat = Object.assign(kept ? decodeCode(kept[1]).nat : { list: [], own: [], edits: [] }, { tech, vari, tribes });
+  const kept = natShelf.filter(w => w[0] === key).pop(), old = kept && decodeCode(kept[1]);
+  st.seed = seed; st.nat = Object.assign(old ? old.nat : { list: [], own: [], edits: [] }, { tech, vari, tribes });
+  if (old) for (const k of [...GROUND, 'hand', 'mild']) st[k] = old[k]; else Object.assign(st, groundOf(st), { mild: false });
+  groundChanged();
   if (kept) toast(`Volviste a «${key}»: recuperé las naciones y fronteras que le habías hecho.`);
   else if (had) toast(`Planeta nuevo, naciones nuevas. Lo que hiciste en «${from}» quedó guardado: usa el botón «Volver» o escribe otra vez esa semilla.`);
   settleShelf(); regen();
 }
 
 /* ===== on-surface.mjs ===== */
-/* Controles de la superficie: terreno, clima, biomas, agua, árboles y nubes. */
+/* Controles de la superficie, en el orden de los pasos: el terreno, el clima y la vida. Cada uno cambia solo lo suyo: el terreno no toca el agua, y el
+   clima no enciende ni apaga biomas. */
 
-const AUTO = [
-  { b: ['hielo', 'tundra'], when: c => c.temp < 0.3, why: 'por el frío', whyOff: 'ya no hace tanto frío' },
-  { b: ['taiga'], when: c => c.temp < 0.42 && c.hum > 0.35, why: 'por el frío húmedo', whyOff: 'ya no hay frío húmedo' },
-  { b: ['desierto'], when: c => c.hum < 0.32, why: 'por la sequía', whyOff: 'ya no hay sequía' },
-  { b: ['sabana'], when: c => c.temp > 0.65 && c.hum < 0.62, why: 'por el calor seco', whyOff: 'ya no hay calor seco' },
-  { b: ['selva'], when: c => c.temp > 0.6 && c.hum > 0.7, why: 'por el calor húmedo', whyOff: 'ya no hay calor húmedo' },
-  { b: ['pantano'], when: c => c.hum > 0.78, why: 'por la humedad', whyOff: 'ya no hay tanta humedad' },
-  { b: ['volcanico'], when: c => c.volc > 0.45, why: 'por los volcanes', whyOff: 'ya no hay tantos volcanes' }
-];
-const climate = () => ({ temp: st.temp, hum: st.hum, volc: st.volc });
-let lastClim = climate();
-/* Biomas que se activaron solos y que el usuario no ha tocado: si el clima vuelve atrás, se quitan solos. */
-const autoOn = new Set();
-/* Al abrir otro mundo se parte de su clima, sin biomas puestos solos. */
-function resetClimate() { autoOn.clear(); lastClim = climate(); }
-function autoActivate() {
-  if (isGas() || isStel()) { lastClim = climate(); return; }
-  const prev = lastClim, on = [], whys = [], off = [], offWhys = [], lbl = b => BIO.find(x => x.id === b).label;
-  for (const r of AUTO) {
-    const now = r.when(st), was = r.when(prev);
-    if (now && !was) r.b.forEach(b => { if (!(st.biomes[b] > 0)) { st.biomes[b] = 50; autoOn.add(b); on.push(lbl(b)); if (!whys.includes(r.why)) whys.push(r.why); } });
-    else if (!now && was) r.b.forEach(b => { if (autoOn.has(b) && st.biomes[b] > 0) { delete st.biomes[b]; autoOn.delete(b); off.push(lbl(b)); if (!offWhys.includes(r.whyOff)) offWhys.push(r.whyOff); } });
-  }
-  lastClim = climate();
-  if (on.length || off.length) {
-    document.querySelectorAll('#bioChips input').forEach(e => e.checked = st.biomes[e.dataset.b] > 0); renderCoverage(); outs();
-    toast([on.length ? `Se activó solo: ${on.join(', ')} (${whys.join(', ')})` : '', off.length ? `Se quitó solo: ${off.join(', ')} (${offWhys.join(', ')})` : ''].filter(Boolean).join('. '));
-  }
+/* ---------- Terreno ---------- */
+function initGround() {
+  $('terrChips').addEventListener('change', e => {
+    const terrain = e.target.value, { cont, relief, volc } = TERR[terrain];
+    Object.assign(st, { terrain, cont, relief, volc, hand: inGround(['terrain', 'cont', 'relief', 'volc']) });
+    groundChanged(); regen();
+  });
+  $('groundBack').addEventListener('click', () => {
+    st.hand = []; Object.assign(st, groundOf(st)); groundChanged(); regen();
+    document.querySelector('input[name=terrain]:checked').focus({ preventScroll: true }); // el botón que se acaba de usar desaparece
+  });
 }
-function initSurface() {
+/* ---------- Clima ---------- */
+function initClimate() {
+  $('seaQuick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.water = +b.dataset.w; $('water').value = st.water; outs(); regen(); });
+  $('waterSw').addEventListener('change', e => {
+    if (e.target.name !== 'waterKey') return;
+    const w = WATERS.find(x => x[0] === e.target.value); st.waterKey = w[0]; st.waterColor = w[2]; $('waterCustom').value = w[2]; $('custLbl').classList.remove('on'); outs(); regen();
+  });
+  $('waterCustom').addEventListener('input', () => { st.waterKey = 'custom'; st.waterColor = $('waterCustom').value; setRadio('waterKey', null); $('custLbl').classList.add('on'); outs(); colorSoon(); });
   $('cloudA').addEventListener('input', () => { st.atm.clouds = +$('cloudA').value; outs(); });
   $('cloudA').addEventListener('change', () => { st.atm.clouds = +$('cloudA').value; st.under = false; outs(); regen(); });
   $('venusBtn').addEventListener('click', () => {
@@ -5655,31 +6019,35 @@ function initSurface() {
     toast(`Atmósfera como la de Venus: unos 90 bar y nubes que tapan toda la superficie. ${mapNow() === 'normal' ? 'Toca «Ver superficie» para mirar debajo' : 'Se ven en el mapa «Normal»'}.`);
   });
   $('cloudBtn').addEventListener('click', () => { st.under = !st.under; repaint(); });
-  $('terrChips').addEventListener('change', e => {
-    const t = TERR[e.target.value]; if (!t) return;
-    st.terrain = e.target.value; st.water = t.water; st.cont = t.cont; st.relief = t.relief; st.volc = t.volc;
-    st.craters = t.craters != null ? t.craters : autoCraters();
-    autoCoreUpdate(); syncSliders(); autoActivate(); regen();
+}
+/* ---------- Vida ---------- */
+const without = (o, key) => Object.fromEntries(Object.entries(o).filter(([k]) => k !== key)), nameOf = id => BIO.find(b => b.id === id).label;
+const LEVEL = 50, FANTASY = 10; // el nivel normal de un bioma, y el porcentaje con que parten los que no dependen del clima
+function lifeChanged() { holdLife(null); fillLife(); outs(); regen(); }
+/* Deja un bioma ocupando justo v % de la tierra; con 0 se quita. Si entre todos se pasan de 100, se achican los que ya estaban fijos. */
+function setShare(id, v) {
+  const before = st.pct, n = Math.max(0, Math.min(100, Math.round(v)));
+  st.biomes = n ? { ...st.biomes, [id]: st.biomes[id] || LEVEL } : without(st.biomes, id); st.pct = n ? fixShare(before, id, n) : without(before, id);
+  const cut = Object.keys(before).filter(k => k !== id && st.pct[k] !== before[k]).map(k => `${nameOf(k)} a ${st.pct[k] || 0}%`);
+  if (cut.length) toast(`Entre todos no pueden pasar de 100%: bajé ${new Intl.ListFormat('es').format(cut)}.`);
+  lifeChanged();
+}
+function setAuto(id) { st.biomes = { ...st.biomes, [id]: st.biomes[id] || LEVEL }; st.pct = without(st.pct, id); lifeChanged(); }
+function initLife() {
+  const list = $('lifeList'), rowOf = e => e.target.closest('li').dataset.b, typed = e => e.target.type === 'text';
+  list.addEventListener('input', e => { const id = rowOf(e); holdLife(id); if (!typed(e)) $(`lifeN-${id}`).value = `${e.target.value}%`; });
+  list.addEventListener('change', e => { const v = parseFloat(e.target.value.replace(',', '.')); if (v >= 0) setShare(rowOf(e), v); else { holdLife(null); fillLife(); } });
+  list.addEventListener('focusin', e => { if (typed(e)) e.target.select(); });
+  list.addEventListener('focusout', () => holdLife(null));
+  list.addEventListener('keydown', e => { if (e.key === 'Enter' && typed(e)) { e.preventDefault(); e.target.blur(); } });
+  // al apagar «Auto», el bioma queda fijo en lo que tiene ahora
+  list.addEventListener('click', e => { if (!e.target.closest('button')) return; const id = rowOf(e); if (isAuto(id)) setShare(id, shareNow(id)); else setAuto(id); });
+  $('lifeQuick').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    st.biomes = b.dataset.q === 'nada' ? {} : natBiomes(); st.pct = {};
+    if (b.dataset.q === 'todos') for (const { id } of BIO) if (!NATURAL.includes(id)) { st.biomes[id] = LEVEL; st.pct[id] = FANTASY; }
+    lifeChanged();
   });
-  $('bioChips').addEventListener('change', e => { const b = e.target.dataset.b; if (!b) return; autoOn.delete(b); if (e.target.checked) st.biomes[b] = st.biomes[b] > 0 ? st.biomes[b] : 50; else delete st.biomes[b]; renderCoverage(); outs(); regen(); });
-  $('bioQuick').addEventListener('click', e => {
-    const q = e.target.closest('button'); if (!q) return;
-    autoOn.clear();
-    st.biomes = q.dataset.q === 'nat' ? natBiomes() : q.dataset.q === 'all' ? Object.fromEntries(BIO.map(b => [b.id, 50])) : {};
-    document.querySelectorAll('#bioChips input').forEach(x => x.checked = st.biomes[x.dataset.b] > 0); renderCoverage(); outs(); regen();
-  });
-  $('covList').addEventListener('input', e => { const b = e.target.dataset.b; if (!b) return; const o = $('covo-' + b); if (o) o.textContent = +e.target.value === 0 ? 'se quitará' : 'nivel ' + e.target.value; });
-  $('covList').addEventListener('change', e => {
-    const b = e.target.dataset.b; if (!b) return; const v = +e.target.value;
-    autoOn.delete(b);
-    if (v <= 0) { delete st.biomes[b]; document.querySelector(`#bioChips input[data-b="${b}"]`).checked = false; renderCoverage(); } else st.biomes[b] = v;
-    outs(); regen();
-  });
-  $('waterSw').addEventListener('change', e => {
-    if (e.target.name !== 'waterKey') return;
-    const w = WATERS.find(x => x[0] === e.target.value); st.waterKey = w[0]; st.waterColor = w[2]; $('waterCustom').value = w[2]; $('custLbl').classList.remove('on'); regen();
-  });
-  $('waterCustom').addEventListener('input', () => { st.waterKey = 'custom'; st.waterColor = $('waterCustom').value; setRadio('waterKey', null); $('custLbl').classList.add('on'); colorSoon(); });
   $('treeList').addEventListener('input', e => { const i = e.target.dataset.i; if (i == null) return; st.trees[+i] = e.target.value; colorSoon(); });
   $('treeList').addEventListener('click', e => {
     const del = e.target.closest('[data-del]'), add = e.target.closest('#addTree');
@@ -5687,10 +6055,17 @@ function initSurface() {
     if (add && st.trees.length < 5) { const pal = ['#2f5d34', '#7a8f3a', '#c0622c', '#e59ab8', '#7b4bb7']; st.trees.push(pal[st.trees.length % pal.length]); renderTrees(); colorSoon(); }
   });
   $('treePresets').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.trees = TREE_PRESETS[+b.dataset.t][1].slice(); renderTrees(); colorSoon(); });
+}
+function initSurface() {
+  initGround(); initClimate(); initLife();
   $('lang').addEventListener('change', () => { st.lang = $('lang').value; regen(); });
   SLIDERS.forEach(k => {
     $(k).addEventListener('input', () => { st[k] = +$(k).value; outs(); });
-    $(k).addEventListener('change', () => { st[k] = +$(k).value; if (k === 'temp' || k === 'volc') autoCoreUpdate(); outs(); if (k === 'temp' || k === 'hum' || k === 'volc') autoActivate(); if (k === 'nations') warnHidden(st.nations); regen(); });
+    $(k).addEventListener('change', () => {
+      st[k] = +$(k).value; if (GROUND.includes(k)) st.hand = inGround([...st.hand, k]);
+      if (k === 'temp' || k === 'volc') autoCoreUpdate(); if (k === 'nations') warnHidden(st.nations);
+      outs(); regen();
+    });
   });
 }
 
@@ -5836,13 +6211,14 @@ function toggleZoom(ev) {
 let pan = null, panMoved = false;
 const panEnd = () => { if (!pan) return; pan = null; $('view').classList.remove('panning'); };
 function initView() {
+  document.querySelectorAll('input[name=step]').forEach(el => el.addEventListener('change', () => showStep(el.value)));
   document.querySelectorAll('input[name=style]').forEach(el => el.addEventListener('change', () => { st.style = el.value; regen(); }));
   ['rivers', 'hq'].forEach(k => $(k).addEventListener('change', () => { st[k] = $(k).checked; regen(); }));
   ['names', 'grid', 'title', 'cities', 'legend'].forEach(k => $(k).addEventListener('change', () => { st[k] = $(k).checked; if (k === 'grid') changed('map'); if (st.proj === '3d' && active3) { if (k === 'grid') show3D(); else draw3(false); } else render(); saveLocal(); }));
   document.querySelectorAll('input[name=proj]').forEach(el => el.addEventListener('change', () => { st.proj = el.value; if (el.value === '3d') exitPaint(); $('view').classList.remove('zoom'); $('zoomBtn').textContent = 'Ampliar'; render(); outs(); saveLocal(); }));
   document.querySelectorAll('input[name=map]').forEach(el => el.addEventListener('change', () => {
     st.map = el.value; if (paint.on) exitPaint(); else repaint(); // las fronteras se pintan sobre el mapa de naciones: elegir otro termina de pintar
-    if (world) { fillSheet(); updateDots(); } // los biomas toman ahí los colores del mapa
+    if (world) { fillSheet(); fillLife(); } // los biomas toman ahí los colores del mapa
   }));
   $('zoomBtn').addEventListener('click', () => toggleZoom(null));
   cv.addEventListener('pointerdown', e => {
@@ -5918,7 +6294,6 @@ function openWorld(next) {
   next.cut = st.cut && next.body !== 'agujero'; next.view3 = clone(st.view3);
   setState(next); fixShapeAuto();
   if ([isStar(), isBH(), st.rings.a >= 0.01].join() !== was) { st.view3.dist = fitDist(); st.view3.pitch = isBH() ? 0.18 : DEF.view3.pitch; }
-  resetClimate();
   if (st.core.auto) Object.assign(st.core, realCore(), { auto: true });
   syncUI(); leavePaint(); settleShelf(); regen();
 }
@@ -5928,7 +6303,7 @@ const FIRST = { planeta: {}, estrella: { body: 'estrella', area: 6.087e12 }, agu
    mirado el último de ese tipo. */
 function createWorld(kind) {
   st.cut = false; if (kind !== 'planeta' && kind !== kindOf(st.body) && G3.ok) st.proj = '3d';
-  openWorld({ ...clone(DEF), ...FIRST[kind], seed: rnd() }); centerView();
+  openWorld(newWorld(rnd(), FIRST[kind])); centerView();
 }
 /* Abre un mundo que se había dejado: [semilla, código]. */
 function goBack(entry, more) {
@@ -6173,13 +6548,12 @@ function asked() {
 }
 function start(d) {
   const { kind, fresh } = asked(), saved = savedState(d, kind);
-  loadShelf(); setState(sanitize(saved || DEF)); st.cut = false; fixShapeAuto(); freeNations();
+  loadShelf(); setState(saved ? sanitize(saved) : newWorld(DEF.seed)); st.cut = false; fixShapeAuto(); freeNations();
   // hasta la 1.2.0 el encuadre inicial cortaba el disco de los agujeros negros y la corona de las estrellas
   const old = isBH() ? Math.min(40, Math.max(4.2, (st.bh.disk >= 0.01 ? bhGeom().dOut : 2.5) * 3.3)) : 4.2;
   if (isStel() && Math.abs(st.view3.dist - old) < 1e-6) st.view3.dist = fitDist();
   window.addEventListener('pagehide', saveOnLeave); // recién aquí: antes no hay ningún mundo abierto que guardar
   if (fresh || (kind && !saved)) { createWorld(kind); return; }
-  resetClimate();
   if (st.core.auto) Object.assign(st.core, realCore(), { auto: true });
   syncUI(); syncSeedBack(); regen();
 }
@@ -6189,7 +6563,7 @@ startEngine();
 init3D();
 // El orden importa en el mapa, donde escuchan varios: primero arrastrar, después pintar y al final girar el globo.
 initBody(); initSpace(); initSurface(); initInside(); initView(); initNations(); initPaint(); initGlobeDrag(); initExport();
-onWorld(() => { render(); fillSheet(); renderNatEdit(); renderCoverage(); updateDots(); afterWorld(); });
+onWorld(() => { render(); fillSheet(); renderNatEdit(); fillLife(); afterWorld(); });
 onSave(showCode);
 PLATFORM.onSnapshot(() => st);
 if (document.fonts && document.fonts.load) {
