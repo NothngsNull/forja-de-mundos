@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yJNyVQ8qnLH3uF8Lm1W+stjKNJBn1NeMmZJh6plsxwA=' 'sha256-XxDbKF/dzsLnmjct39bLgOMLEEPO7dW67gWGKLFXXFA=' 'sha256-aj/5WaK+1AmXptpDhbyfIkiVXHkv/sF1USJQ+sq68Wo=' 'sha256-vTV1WgMfRGjrNpaX4jHdba7D0XHJ4/dy9nTwRQH6LpI='; style-src 'sha256-cgaJf9GS0q15yXzSY+vR1nia0OEkIwN43k9pQBuYbgI=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; worker-src blob:; child-src blob:; img-src blob: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QBKYhIxDmCpd4ruFs8mEfOEnN++ukpZ3DfiTzfi49bg=' 'sha256-NP1MrRltc6GOzlGJBhppqINx+gGFdZM+lEQT3C4A3V8=' 'sha256-la81BIgebrdUM4Pz28jfl+5F8lwuu+yLo6NP7R3ZIX4=' 'sha256-HHwYakEGYM1bdQwxnva1lmAmxicMInpCJju6yuYgwAA='; style-src 'sha256-BKXX8imDR1OllKr3WWuNYAjLeuCJrV5TVPwVOT3MyPY=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; worker-src blob:; child-src blob:; img-src blob: data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Editor · Forja de Mundos</title>
 <meta name="description" content="Forja un planeta, una luna, una estrella o un agujero negro a partir de una semilla: míralo en mapa o en 3D, cámbiale lo que quieras y expórtalo.">
@@ -11,7 +11,7 @@
 <meta property="og:title" content="Editor de mundos · Forja de Mundos">
 <meta property="og:description" content="Forja un planeta, una luna, una estrella o un agujero negro a partir de una semilla: míralo en mapa o en 3D, cámbiale lo que quieras y expórtalo.">
 <meta property="og:url" content="https://nothngsnull.github.io/forja-de-mundos/editor.html">
-<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.5.0">
+<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.6.0">
 <meta property="og:image:alt" content="Mapa de un planeta inventado con continentes, océanos y naciones">
 <meta property="og:locale" content="es_CL">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:ital,wght@0,600;0,700;1,600;1,700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
 <style>
-/* Lo que comparten las tres páginas (portada, «Crear» y editor): colores, letras, botones y encabezado. */
+/* Lo que comparten todas las páginas: colores, letras, botones, avisos y encabezado. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b161c);--panel:light-dark(#eef4f4,#13232b);--ink:light-dark(#11202a,#e4eef0);--soft:light-dark(#4c6470,#9db4bb);--acc:light-dark(#0c7480,#5cc8cf);--acc-ink:light-dark(#ffffff,#06242a);--edge:light-dark(#b9cfd1,#2c4752);--space:#060a10}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -37,19 +37,38 @@ button,input,select{font:inherit;color:inherit}
 .top nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;font-weight:600;color:inherit;text-decoration:none}
 .top nav a:hover{background:var(--panel)}
 .top nav a[aria-current]{color:var(--acc)}
+@media(max-width:640px){.top{flex-wrap:wrap;padding-bottom:0}.brand{min-height:36px}.top nav{gap:0;margin:0 calc(-1*min(2vw,10px))}.top nav a{padding:0 min(2vw,10px);font-size:15px}} /* en un celular, el menú va debajo del nombre */
 .btn{min-height:44px;padding:0 15px;border-radius:10px;border:1px solid var(--edge);background:var(--bg);cursor:pointer;font-weight:600}
 .btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
 .btn[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
 .btn:disabled{opacity:.5}
 a.btn{display:inline-flex;align-items:center;justify-content:center;padding-block:8px;line-height:1.25;color:var(--ink);text-align:center;text-decoration:none}
 a.btn.pri{color:var(--acc-ink)}
+/* Opciones unidas, de las que se elige una */
+.seg{display:inline-flex;border:1px solid var(--edge);border-radius:10px;overflow:hidden;background:var(--bg)}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg span{display:flex;align-items:center;min-height:42px;padding:0 13px;font-weight:600;font-size:15px}
+.seg input:checked+span{background:var(--acc);color:var(--acc-ink)}
+.seg input:focus-visible+span{outline:3px solid var(--acc);outline-offset:-3px}
+.sub{color:var(--soft)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0e2a31;color:#e4eef0;padding:10px 16px;border-radius:10px;display:none;z-index:9;width:max-content;max-width:min(92vw,520px);text-align:center;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.28)}
+.toast.on{display:block}
+/* En pantallas grandes los botones del mapa suelen quedar abajo: el aviso sale arriba para no taparlos. */
+@media(min-width:960px){.toast{bottom:auto;top:16px}}
 details{border-top:1px solid light-dark(#cddcdd,#25404a);padding-top:10px}
 summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
 /* El editor (editor.html). Lo que comparte con las otras páginas está en base.css. */
 .app{max-width:1400px;margin:0 auto;padding:0 16px 40px;display:grid;gap:18px}
 @media(min-width:960px){.app{grid-template-columns:minmax(0,1fr) 390px;align-items:start}.intro,.mapSec,.sheetSec{grid-column:1}.side{grid-column:2;grid-row:1 / span 3;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+.intro{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px}
 .intro h1{font-size:clamp(28px,4vw,36px)}
-.intro p{margin:2px 0 0;color:var(--soft);min-height:1.5em}
+.keep{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.keep span{color:var(--soft);font-size:15px}
+.ask{width:min(92vw,470px);padding:18px 20px 20px}
+.ask[open]{display:grid;gap:12px}
+.ask .go{display:flex;flex-wrap:wrap;gap:8px}
+.intro p{flex-basis:100%;margin:2px 0 0;color:var(--soft);min-height:1.5em}
 @media(max-width:600px){.intro p{font-size:15px;min-height:3em}}
 .stage{background:#071015;border-radius:14px;overflow:hidden;position:relative}
 .view{position:relative;overflow:auto;-webkit-overflow-scrolling:touch;max-height:78vh}
@@ -81,12 +100,6 @@ summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:
 .key li b{font-weight:400;margin-right:2px}
 .key p{margin:6px 0 0;color:var(--soft);font-size:14px}
 .hint{color:var(--soft);font-size:14px;padding:0 4px;margin:8px 0 0}
-.seg{display:inline-flex;border:1px solid var(--edge);border-radius:10px;overflow:hidden;background:var(--bg)}
-.seg label{position:relative}
-.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
-.seg span{display:flex;align-items:center;min-height:42px;padding:0 13px;font-weight:600;font-size:15px}
-.seg input:checked+span{background:var(--acc);color:var(--acc-ink)}
-.seg input:focus-visible+span{outline:3px solid var(--acc);outline-offset:-3px}
 .side,.step{display:grid;gap:16px;align-content:start}
 /* Los biomas: nombre, deslizador, porcentaje escrito y «Auto» */
 .life{list-style:none;margin:0;padding:0;display:grid;gap:2px}
@@ -136,6 +149,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 .step *{scroll-margin-top:72px}
 .ends{display:flex;justify-content:space-between;gap:8px;margin-top:-8px;font-size:13px;color:var(--soft)}
 .note{font-size:14px;color:var(--soft);margin:0}
+.note.bad{color:light-dark(#a3271b,#ff9f94)}
 .sw{display:flex;flex-wrap:wrap;gap:8px}
 .sw label{position:relative;display:grid;justify-items:center;gap:2px;font-size:12px;color:var(--soft);width:52px}
 .sw input[type=radio]{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
@@ -176,10 +190,6 @@ body:not(.isbh) .bh{display:none!important}
 .facts.mini dd{font-size:18px}
 .qa button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-style:solid}
 code#codeOut{display:block;background:var(--bg);border-radius:8px;padding:8px 10px;font-size:13px;overflow-wrap:anywhere;max-height:120px;overflow:auto}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0e2a31;color:#e4eef0;padding:10px 16px;border-radius:10px;display:none;z-index:9;width:max-content;max-width:min(92vw,520px);text-align:center;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.28)}
-.toast.on{display:block}
-/* En pantallas grandes los botones del mapa suelen quedar abajo: el aviso sale arriba para no taparlos. */
-@media(min-width:960px){.toast{bottom:auto;top:16px}}
 dialog{border:0;border-radius:14px;padding:14px;max-width:min(96vw,900px);background:var(--bg);color:var(--ink)}
 dialog img{width:100%;height:auto;display:block;border-radius:8px}
 dialog::backdrop{background:rgba(0,0,0,.6)}
@@ -188,7 +198,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .card{background:var(--panel);border-radius:14px;padding:16px}
 .card h2{font-size:26px;margin-bottom:2px}
 .card h3{font-size:20px;margin:0 0 8px}
-.sub{color:var(--soft);margin:0 0 12px}
+.card .sub{margin:0 0 12px}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:0}
 .facts div{border-top:1px solid light-dark(#cddcdd,#25404a);padding-top:6px}
 .facts dt{font-size:13px;color:var(--soft)}
@@ -237,11 +247,15 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 <body>
 <header class="top">
   <a class="brand" href="index.html">Forja de Mundos</a>
-  <nav aria-label="Páginas"><a href="index.html">Inicio</a><a href="crear.html">Crear</a></nav>
+  <nav aria-label="Páginas"><a href="index.html">Inicio</a><a href="crear.html">Crear</a><a href="actualizaciones.html">Actualizaciones</a><a href="descargar.html">Descargar</a></nav>
 </header>
 <main class="app">
 <div class="intro">
   <h1 id="kindT">Editor</h1>
+  <div class="keep" id="keep" hidden>
+    <span id="keepSt" role="status"></span>
+    <button class="btn pri" id="keepBtn" type="button" title="Ctrl + S">Guardar mundo</button>
+  </div>
   <p id="kindP"></p>
 </div>
 <section class="mapSec" aria-label="Mapa">
@@ -444,6 +458,13 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       <span>Colores de los árboles <small>hasta 5</small></span>
       <div class="trees" id="treeList"></div>
       <div class="qa" id="treePresets"></div>
+      <p class="note" id="treeNote"></p>
+    </div>
+    <div class="grp rk">
+      <span>Colores de la vegetación <small>hasta 5</small></span>
+      <div class="trees" id="grassList"></div>
+      <div class="qa" id="grassPresets"></div>
+      <p class="note" id="grassNote"></p>
     </div>
   </section>
   <section class="step off pl" data-step="naciones" aria-label="Naciones">
@@ -577,6 +598,13 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 </main>
 <div class="toast" id="toast" role="status"></div>
 <dialog id="dlg"><p class="mb10">Mantén presionada la imagen (o clic derecho) para guardarla.</p><img id="dlgImg" alt="Mapa para guardar"><div class="tr mt10"><button class="btn" id="dlgClose" type="button">Cerrar</button></div></dialog>
+<dialog class="ask" id="keepDlg" aria-labelledby="keepT">
+  <h2 id="keepT">Guardar en «Mis mundos»</h2>
+  <label class="grp"><span>Nombre</span><input type="text" id="keepName" maxlength="40" autocomplete="off" spellcheck="false"></label>
+  <p class="note" id="keepWhere"></p>
+  <p class="note bad" id="keepErr" role="alert" hidden></p>
+  <div class="go"><button class="btn pri" id="keepOld" type="button">Guardar cambios</button><button class="btn" id="keepNew" type="button"></button><button class="btn" id="keepNo" type="button">Cancelar</button></div>
+</dialog>
 
 <script id="gen">
 /* ============ Motor de generación de mundos (corre en un Web Worker) ============
@@ -1884,6 +1912,8 @@ function hex2rgb(hx) {
 function mixc(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
 function hash01(i) { var t = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b); t ^= t >>> 13; t = Math.imul(t, 0xc2b2ae35); t ^= t >>> 16; return (t >>> 0) / 4294967296; }
 function rgbHex(c) { return '#' + c.map(function (v) { var s = Math.round(clamp(v, 0, 255)).toString(16); return s.length < 2 ? '0' + s : s; }).join(''); }
+/* El color natural del pasto, cuando nadie eligió otro: verde amarillento, con un toque del primer color de los árboles. */
+function grassAuto(tree) { return mixc([160, 174, 96], mixc(tree, [255, 255, 255], 0.3), 0.22); }
 function stageColor(S, Hd, Bd, c, Nd) {
   var W = S.W, H = S.H, N = W * H, tex = new Uint8ClampedArray(N * 4), h = Hd.hEff || S.h, cw = S.cw, cany = S.cany;
   var light = new Uint8Array(N); // cómo le da la luz a cada ladera (128 = terreno plano): los mapas temáticos la usan para que se note el relieve
@@ -1891,18 +1921,20 @@ function stageColor(S, Hd, Bd, c, Nd) {
   var rv = upl(S, 'rv'), bv = Bd.cov[10] > 0 ? upl(S, 'bv') : null, bxn = Bd.cov[13] > 0 ? upl(S, 'bx') : null;
   var vr = makeRng(c.seed + '#v'), variant = Math.floor(vr() * 4), barren = BARREN[variant];
   var style = c.style, cfgB = c.biomes || {}, iceOn = (+cfgB.hielo || 0) > 0;
-  var trees = (c.trees && c.trees.length ? c.trees : ['#58843c']).map(hex2rgb), nT = trees.length, t0 = trees[0];
+  var trees = (c.trees && c.trees.length ? c.trees : ['#58843c']).map(hex2rgb), t0 = trees[0], grass = (c.grass || []).map(hex2rgb);
   var Wc = hex2rgb(c.waterColor || '#1e5e9e'), lava = c.waterFx === 'lava';
   var wSh = lava ? [255, 176, 52] : mixc(Wc, [235, 250, 255], 0.3), wMd = lava ? [214, 70, 16] : Wc, wDp = lava ? [104, 18, 6] : [Wc[0] * 0.45, Wc[1] * 0.45, Wc[2] * 0.55];
   var barrenWorld = Bd.cov[9] > 0.5, hasW = Hd.hasWater, rLo = hasW ? 0.05 : Hd.dryLo, rHi = hasW ? 0.9 : Hd.dryHi;
-  var grassT = mixc(t0, [255, 255, 255], 0.3);
-  var FIX = [[236, 241, 246], [150, 156, 122], t0, t0, mixc([160, 174, 96], grassT, 0.22), [222, 202, 150], mixc([190, 180, 104], grassT, 0.12), t0, t0, [134, 124, 111], [58, 48, 46], [166, 90, 176], [146, 220, 230], [74, 40, 76]];
+  var FIX = [[236, 241, 246], [150, 156, 122], t0, t0, grassAuto(t0), [222, 202, 150], mixc([190, 180, 104], mixc(t0, [255, 255, 255], 0.3), 0.12), t0, t0, [134, 124, 111], [58, 48, 46], [166, 90, 176], [146, 220, 230], [74, 40, 76]];
+  if (grass.length) [1, 4, 6].forEach(function (k) { herb(k, FIX[k] = grass[0].slice()); });
   var cA = [0, 0, 0], cB = [0, 0, 0];
-  function treeAt(i, o) {
-    if (nT === 1) { o[0] = t0[0]; o[1] = t0[1]; o[2] = t0[2]; }
+  /* Uno de los colores elegidos (cols) para los árboles o para el pasto: cambia de una zona a otra, y apenas de un punto a otro. */
+  function tint(cols, i, o) {
+    var n = cols.length, a = cols[0];
+    if (n === 1) { o[0] = a[0]; o[1] = a[1]; o[2] = a[2]; }
     else {
-      var u = clamp(0.5 + rv[i] * 1.8, 0, 0.9999) * nT, ix = Math.floor(u), t = smooth(0.42, 0.58, u - ix), a = trees[ix], b = trees[Math.min(nT - 1, ix + 1)];
-      o[0] = a[0] + (b[0] - a[0]) * t; o[1] = a[1] + (b[1] - a[1]) * t; o[2] = a[2] + (b[2] - a[2]) * t;
+      var u = clamp(0.5 + rv[i] * 1.8, 0, 0.9999) * n, ix = Math.floor(u), t = smooth(0.42, 0.58, u - ix), b = cols[Math.min(n - 1, ix + 1)];
+      a = cols[ix]; o[0] = a[0] + (b[0] - a[0]) * t; o[1] = a[1] + (b[1] - a[1]) * t; o[2] = a[2] + (b[2] - a[2]) * t;
     }
     var j = 1 + rm[i] * 0.18; o[0] *= j; o[1] *= j; o[2] *= j;
   }
@@ -1912,9 +1944,15 @@ function stageColor(S, Hd, Bd, c, Nd) {
     else if (k === 7) { var m = (o[0] + o[1] + o[2]) / 3 * 0.74; o[0] = m + (o[0] * 0.74 - m) * 1.18; o[1] = m + (o[1] * 0.74 - m) * 1.18; o[2] = m + (o[2] * 0.74 - m) * 1.18; }
     else if (k === 8) { o[0] = o[0] * 0.78 + (90 - o[0] * 0.78) * 0.45; o[1] = o[1] * 0.78 + (96 - o[1] * 0.78) * 0.45; o[2] = o[2] * 0.78 + (62 - o[2] * 0.78) * 0.45; }
   }
+  /* Lo mismo con el color que se eligió para el pasto: en la sabana queda más seco, y en la tundra, más apagado. La pradera lo deja igual. */
+  function herb(k, o) {
+    if (k === 6) { o[0] += (214 - o[0]) * 0.36; o[1] += (190 - o[1]) * 0.36; o[2] += (116 - o[2]) * 0.36; }
+    else if (k === 1) { var m = (o[0] + o[1] + o[2]) / 3; o[0] = m + (o[0] - m) * 0.55; o[1] = m + (o[1] - m) * 0.55; o[2] = m + (o[2] - m) * 0.55; }
+  }
   function bcol(k, i, o) {
     var f;
-    if (k === 2 || k === 3 || k === 7 || k === 8) { treeAt(i, o); wood(k, o); }
+    if (k === 2 || k === 3 || k === 7 || k === 8) { tint(trees, i, o); wood(k, o); }
+    else if (grass.length && (k === 1 || k === 4 || k === 6)) { tint(grass, i, o); herb(k, o); }
     else if (k === 9) {
       if (barrenWorld) { f = clamp(0.04 + smooth(rLo, rHi, e[i]) * 0.92 + rm[i] * 0.14, 0, 1); o[0] = barren.lo[0] + (barren.hi[0] - barren.lo[0]) * f; o[1] = barren.lo[1] + (barren.hi[1] - barren.lo[1]) * f; o[2] = barren.lo[2] + (barren.hi[2] - barren.lo[2]) * f; }
       else { f = smooth(0.5, 1.1, e[i]); o[0] = 112 + 44 * f; o[1] = 102 + 44 * f; o[2] = 90 + 42 * f; }
@@ -2017,12 +2055,12 @@ function stageColor(S, Hd, Bd, c, Nd) {
         var ev = e[i], bk = bio[i], lo2 = lonOf(jx, W), la2 = latOf(jy, H), typ = 0, col = 0, sz = 0.8;
         if (ev > 0.42 && bk !== 10) { typ = 1; sz = clamp(0.7 + (ev - 0.42) * 1.6, 0.7, 1.7); }
         else if (ev > 0.27 && rnd < 0.45) typ = 2;
-        else if (bk === 3 && rnd < 0.75) { typ = 3; treeAt(i, cA); col = pack(cA); sz = 0.7 + sr() * 0.35; }
+        else if (bk === 3 && rnd < 0.75) { typ = 3; tint(trees, i, cA); col = pack(cA); sz = 0.7 + sr() * 0.35; }
         else if (bk === 2 && rnd < 0.75) { typ = 5; bcol(2, i, cA); col = pack(cA); sz = 0.75 + sr() * 0.3; }
         else if (bk === 7 && rnd < 0.8) { typ = 4; bcol(7, i, cA); col = pack(cA); sz = 0.8 + sr() * 0.3; }
         else if (bk === 8 && rnd < 0.55) typ = 6;
         else if (bk === 5 && rnd < 0.35) typ = 7;
-        else if ((bk === 4 || bk === 6) && rnd < 0.22) typ = 8;
+        else if ((bk === 4 || bk === 6) && rnd < 0.22) { typ = 8; if (grass.length) { bcol(bk, i, cA); col = pack(cA); } }
         else if (bk === 10 && rnd < 0.35) typ = 9;
         else if (bk === 11 && rnd < 0.6) { typ = 11; col = pack(FIX[11]); sz = 0.7 + sr() * 0.4; }
         else if (bk === 12 && rnd < 0.5) { typ = 12; col = pack(FIX[12]); sz = 0.7 + sr() * 0.4; }
@@ -2589,7 +2627,7 @@ function runSolid(c, prog) {
     Pg = stage(C, 'places', kP, function () { return placesFrom(G.S, G.Hd, Pl, A.S.W); });
   }
   var W = G.S.W, H = G.S.H, Bo = stage(C, 'borders', kN, function () { return stageBorders(W, H, G.Hd.land, Pg.prov, Nd.own); });
-  var k3 = [G.kB, c.style, c.waterKey, c.waterColor, c.waterFx, (c.trees || []).join(','), c.style === 'atlas' ? kN : ''].join('|');
+  var k3 = [G.kB, c.style, c.waterKey, c.waterColor, c.waterFx, (c.trees || []).join(','), (c.grass || []).join(','), c.style === 'atlas' ? kN : ''].join('|');
   var Cl = stage(C, 'color', k3, function () { say('Pintando el mapa'); return stageColor(G.S, G.Hd, G.Bd, c, { nations: Nd.nations, owner: Bo.owner }); });
   var P = Pl.provs;
   return {
@@ -2629,7 +2667,8 @@ function runPipeline(c, prog) {
 globalThis.ForjaEngine = Object.freeze({
   runPipeline: runPipeline, starVisual: starVisual, GOVS: GOVS, TECHS: TECHS, govById: govById, OWN_ID: OWN_ID,
   provFind: provFind, provFlood: provFlood, provFillHoles: provFillHoles,
-  clamp: clamp, smooth: smooth, lerp: lerp, makeRng: makeRng, makeNoise3: makeNoise3, fbm: fbm, hex2rgb: hex2rgb, mixc: mixc, rgbHex: rgbHex
+  clamp: clamp, smooth: smooth, lerp: lerp, makeRng: makeRng, makeNoise3: makeNoise3, fbm: fbm, hex2rgb: hex2rgb, mixc: mixc, rgbHex: rgbHex,
+  grassAuto: grassAuto
 });
 
 /* ============ Modo Web Worker ============
@@ -2699,6 +2738,8 @@ const BIO = [
 const NATURAL = ['hielo', 'tundra', 'taiga', 'bosque', 'pradera', 'desierto', 'sabana', 'selva', 'pantano', 'roca'];
 const WATERS = [['azul', 'Azul', '#1e5e9e'], ['turquesa', 'Turquesa', '#178f9c'], ['esmeralda', 'Esmeralda', '#1d7f58'], ['purpura', 'Púrpura', '#55308a'], ['carmesi', 'Carmesí', '#7d1b2a'], ['lava', 'Lava', '#e0521b'], ['acido', 'Ácido', '#86c41c'], ['mercurio', 'Mercurio', '#8f99a3']];
 const TREE_PRESETS = [['Natural', ['#58843c']], ['Mixto', ['#4f7d36', '#2f5d34', '#7a8f3a']], ['Otoño', ['#c0622c', '#d8a136', '#8c3a26', '#6b7a32']], ['Cerezos', ['#e59ab8', '#5f8a45']], ['Alienígena', ['#7b4bb7', '#2f9e9a', '#b0407a']], ['Ceniza', ['#6d6a5e', '#8b8574']]];
+/* La vegetación baja: praderas, y la sabana y la tundra, que toman el mismo color más seco o más apagado. Sin colores (Natural), los de siempre. */
+const GRASS_PRESETS = [['Natural', []], ['Verde vivo', ['#6fae3c']], ['Dorada', ['#dcb74e', '#b99a3f']], ['Florida', ['#94b655', '#e2a0c2', '#ecd069']], ['Rojiza', ['#b8503a', '#93404a']], ['Alienígena', ['#8a5fd6', '#3bb5a4', '#c9518f']], ['Ceniza', ['#9b978a', '#7d7a70']]];
 const ATMS = [['auto', 'Auto', ''], ['azul', 'Azul', '#6fa8ff'], ['celeste', 'Celeste', '#a9dcff'], ['blanca', 'Blanca', '#e9eef5'], ['dorada', 'Dorada', '#f2cf6b'], ['naranja', 'Naranja', '#f0904a'], ['rosa', 'Rosa', '#f29bc0'], ['roja', 'Roja', '#d9453a'], ['verde', 'Verde', '#7fe07a'], ['violeta', 'Violeta', '#a77bf0']];
 const ATM_NOTES = {
   azul: ['ok', 'Como la Tierra: el nitrógeno y el oxígeno dispersan la luz azul.'], celeste: ['ok', 'Un cielo claro y limpio, como la Tierra en un día despejado.'],
@@ -2746,8 +2787,8 @@ const DEF = {
   v: 2, seed: 'Aldoria', area: 510072000, body: 'auto', terrain: 'continentes',
   water: 0.68, temp: 0.5, hum: 0.55, cont: 0.5, relief: 0.5, craters: 0.06, volc: 0, nations: 8, rivers: true,
   lang: 'auto', style: 'realista', hq: false, biomes: natBiomes(),
-  waterKey: 'azul', waterColor: '#1e5e9e', trees: ['#58843c'],
-  proj: 'oval', map: 'normal', names: true, cities: true, grid: false, title: true, legend: false,
+  waterKey: 'azul', waterColor: '#1e5e9e', trees: ['#58843c'], grass: [], // grass: los colores de la vegetación baja; sin ninguno, el natural
+  file: null, proj: 'oval', map: 'normal', names: true, cities: true, grid: false, title: true, legend: false,
   shape: { achat: 0, alarg: 0, irreg: 0, rel: 0.3, auto: true }, view3: { yaw: -0.5, pitch: 0.35, dist: 4.2 }, spin: false,
   atm: { key: 'auto', color: '#6fa8ff', dens: null, clouds: 0 }, core: { type: 'hierro', size: 0.55, heat: 0.6, mantle: 'roca', env: 'hidrogeno', auto: true }, cut: false,
   gas: { colors: ['#f1e6d0', '#d9b98c', '#b88457', '#8c5a3c', '#6b4a3a'], storm: '#c0563a', bands: 0.55, turb: 0.6, storms: 0.45, mass: null },
@@ -2902,7 +2943,7 @@ const coronaR = act => 1.18 + 0.3 * act;
    conocidas y cada valor se ajusta a su rango. Lo que falta o no sirve queda en su valor por defecto. */
 const AREA_LIM = { gaseoso: [5e8, 3e11], estrella: [1e3, 2e19], agujero: [10, 1e24] };
 const areaLimitsFor = body => AREA_LIM[body] || [1e4, 2e10];
-const SEED_MAX = 80, NAME_MAX = 40;
+const SEED_MAX = 80, NAME_MAX = 40, COLORS_MAX = 5; // COLORS_MAX: cuántos caben en una lista de colores (árboles, vegetación, bandas)
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k) && o[k] !== undefined;
 const isHex = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
@@ -2914,6 +2955,8 @@ function cut(s, max) { s = String(s); if (s.length <= max) return s; const last 
 const cleanSeed = s => cut(s == null ? DEF.seed : s, SEED_MAX);
 /* Nombre escrito por el usuario: sin saltos de línea ni marcas invisibles que inviertan el texto. */
 const cleanName = s => typeof s === 'string' ? cut(s.replace(/\p{Cc}/gu, ' ').replace(/[\u202a-\u202e\u2066-\u2069]/g, '').trim(), NAME_MAX).trim() : '';
+/* En qué archivo de «Mis mundos» está guardado (solo en la app de PC), con qué nombre y semilla, y cómo era entonces (mark): así se sabe si cambió. */
+const cleanFile = f => isObj(f) && typeof f.id === 'string' && /^[0-9a-f]{16}$/.test(f.id) ? { id: f.id, name: cleanName(f.name), seed: cleanSeed(f.seed), mark: cleanName(f.mark) } : null;
 /* Biomas activos, en el orden de la lista y no en el que se fueron marcando. */
 function cleanBiomes(marked) {
   const from = isObj(marked) ? marked : DEF.biomes, out = {};
@@ -2991,7 +3034,9 @@ function sanitize(raw) {
   const known = Array.isArray(n.hand); // los mundos de antes de la 1.5.0 no lo traen
   o.hand = known ? inGround(n.hand) : handBefore(o); o.mild = typeof n.mild === 'boolean' ? n.mild : !known;
   o.waterColor = hexOr(o.waterColor, DEF.waterColor); o.waterKey = oneOf(o.waterKey, ['custom', ...WATERS.map(w => w[0])], DEF.waterKey);
-  o.trees = (Array.isArray(o.trees) && o.trees.length ? o.trees : DEF.trees).slice(0, 5).map(c => hexOr(c, DEF.trees[0]));
+  o.file = cleanFile(o.file);
+  o.trees = (Array.isArray(o.trees) && o.trees.length ? o.trees : DEF.trees).slice(0, COLORS_MAX).map(c => hexOr(c, DEF.trees[0]));
+  o.grass = (Array.isArray(o.grass) ? o.grass : []).filter(isHex).slice(0, COLORS_MAX);
   const sh = o.shape = part(n, 'shape');
   for (const k of ['achat', 'alarg', 'irreg', 'rel']) sh[k] = num(sh[k], 0, 1, DEF.shape[k]);
   // sin este dato (mundos antiguos) la interfaz decide si la forma era automática: ver fixShapeAuto()
@@ -3005,7 +3050,7 @@ function sanitize(raw) {
   core.type = own(CORE_T, core.type) ? core.type : 'hierro'; core.mantle = own(MANTLE_T, core.mantle) ? core.mantle : 'roca'; core.env = oneOf(core.env, ['hidrogeno', 'hielos'], 'hidrogeno');
   core.size = num(core.size, 0.05, 0.95, 0.55); core.heat = num(core.heat, 0, 1, 0.6); core.auto = core.auto !== false;
   const gas = o.gas = part(n, 'gas');
-  gas.colors = (Array.isArray(gas.colors) && gas.colors.length ? gas.colors : DEF.gas.colors).slice(0, 5).map(c => hexOr(c, '#d9b98c')); gas.storm = hexOr(gas.storm, DEF.gas.storm);
+  gas.colors = (Array.isArray(gas.colors) && gas.colors.length ? gas.colors : DEF.gas.colors).slice(0, COLORS_MAX).map(c => hexOr(c, '#d9b98c')); gas.storm = hexOr(gas.storm, DEF.gas.storm);
   for (const k of ['bands', 'turb', 'storms']) gas[k] = num(gas[k], 0, 1, DEF.gas[k]);
   gas.mass = gas.mass == null ? null : num(gas.mass, 1, 28200, null);
   const rings = o.rings = part(n, 'rings');
@@ -3026,7 +3071,7 @@ function sanitize(raw) {
 /* ---------- Código del mundo ----------
    «FM2-» + base64 (apto para direcciones web) del JSON de una lista con los ajustes en el orden de CODE_KEYS.
    Los ajustes nuevos se agregan al final: así un código antiguo solo trae menos valores y el resto queda por defecto. */
-const CODE_KEYS = ['seed', 'area', 'body', 'terrain', 'water', 'temp', 'hum', 'cont', 'relief', 'craters', 'volc', 'nations', 'rivers', 'lang', 'style', 'hq', 'biomes', 'waterKey', 'waterColor', 'trees', 'shape', 'atm', 'core', 'gas', 'rings', 'star', 'mega', 'bh', 'nat', 'pct', 'hand', 'mild'];
+const CODE_KEYS = ['seed', 'area', 'body', 'terrain', 'water', 'temp', 'hum', 'cont', 'relief', 'craters', 'volc', 'nations', 'rivers', 'lang', 'style', 'hq', 'biomes', 'waterKey', 'waterColor', 'trees', 'shape', 'atm', 'core', 'gas', 'rings', 'star', 'mega', 'bh', 'nat', 'pct', 'hand', 'mild', 'grass'];
 const V1_KEYS = ['seed', 'area', 'body', 'water', 'temp', 'hum', 'cont', 'relief', 'craters', 'nations', 'rivers', 'lang', 'preset', 'style', 'W'];
 const CODE_MAX = 400000;
 function toB64(text) {
@@ -3066,8 +3111,8 @@ function decodeCode(text) {
 
 globalThis.ForjaModel = Object.freeze({
   NF, nf1, nf2, nfSig, bigTxt, qty, yearsTxt, sunMassTxt, roundK, MJ_SUN,
-  TERR, SEAS, BIO, NATURAL, WATERS, TREE_PRESETS, ATMS, ATM_NOTES, CORE_T, MANTLE_T, GAS_PRESETS, GAS_AREAS, RINGS, AREAS, STAR_AREAS, BH_MASSES, STAGES, MEGAS, DISKS,
-  DEF, NAT_OWN, NAME_MAX, clone, natBiomes, areaLimitsFor, cleanSeed, cleanName, sanitize, fromV1, encodeCode, decodeCode,
+  TERR, SEAS, BIO, NATURAL, WATERS, TREE_PRESETS, GRASS_PRESETS, ATMS, ATM_NOTES, CORE_T, MANTLE_T, GAS_PRESETS, GAS_AREAS, RINGS, AREAS, STAR_AREAS, BH_MASSES, STAGES, MEGAS, DISKS,
+  DEF, NAT_OWN, NAME_MAX, COLORS_MAX, clone, natBiomes, areaLimitsFor, cleanSeed, cleanName, sanitize, fromV1, encodeCode, decodeCode,
   GROUND, inGround, seedKey, moonLike, cratersOf, groundOf, newWorld, fixShare, meanTemp, sunDist,
   radiusOf, starStageOf, starPhysOf, starClassOf, specFull, starColorName, eyeColorName, msR, msRinv, wdR, wdMass,
   bhFromMass, bhPhysOf, bhClassOf, bhGeomOf, FOV3, DIST_MIN, distFor, maxDistOf, coronaR
@@ -3106,6 +3151,9 @@ globalThis.ForjaModel = Object.freeze({
 
     /* Lo que se anuncia en «Crear» sin que se pueda usar todavía: en la web, nada. */
     soon: [],
+
+    /* Los mundos guardados en una carpeta son de la app de PC: aquí un mundo se lleva con su código. */
+    worlds: null,
 
     /* El motor va incrustado en <script id="gen">; se lanza como Worker desde un Blob. */
     createWorker() {
@@ -3156,12 +3204,12 @@ globalThis.ForjaModel = Object.freeze({
    sueltas sin pantalla. Los demás módulos toman de aquí lo que necesitan: así se ve de qué depende cada uno. */
 
 const {
-  clamp, smooth, lerp, makeRng, makeNoise3, fbm, hex2rgb, mixc, rgbHex, starVisual, GOVS, TECHS, govById, OWN_ID, provFlood, provFillHoles, provFind, runPipeline
+  clamp, smooth, lerp, makeRng, makeNoise3, fbm, hex2rgb, mixc, rgbHex, starVisual, grassAuto, GOVS, TECHS, govById, OWN_ID, provFlood, provFillHoles, provFind, runPipeline
 } = globalThis.ForjaEngine;
 const {
   NF, nf1, nf2, nfSig, bigTxt, qty, yearsTxt, sunMassTxt, roundK, MJ_SUN,
-  TERR, SEAS, BIO, NATURAL, WATERS, TREE_PRESETS, ATMS, ATM_NOTES, CORE_T, MANTLE_T, GAS_PRESETS, GAS_AREAS, RINGS, AREAS, STAR_AREAS, BH_MASSES, STAGES, MEGAS, DISKS,
-  DEF, NAT_OWN, NAME_MAX, clone, natBiomes, areaLimitsFor, cleanSeed, cleanName, sanitize, fromV1, encodeCode, decodeCode,
+  TERR, SEAS, BIO, NATURAL, WATERS, TREE_PRESETS, GRASS_PRESETS, ATMS, ATM_NOTES, CORE_T, MANTLE_T, GAS_PRESETS, GAS_AREAS, RINGS, AREAS, STAR_AREAS, BH_MASSES, STAGES, MEGAS, DISKS,
+  DEF, NAT_OWN, NAME_MAX, COLORS_MAX, clone, natBiomes, areaLimitsFor, cleanSeed, cleanName, sanitize, fromV1, encodeCode, decodeCode,
   GROUND, inGround, seedKey, moonLike, cratersOf, groundOf, newWorld, fixShare, meanTemp, sunDist,
   radiusOf, starStageOf, starPhysOf, starClassOf, specFull, starColorName, eyeColorName, msR, msRinv, wdR, wdMass,
   bhFromMass, bhPhysOf, bhClassOf, bhGeomOf, FOV3, DIST_MIN, distFor, maxDistOf, coronaR
@@ -3183,9 +3231,9 @@ function seedRand(seed) { let n = 0; for (const ch of String(seed)) n = (n * 31 
 /* Lo que se guarda en este navegador (en la app de PC, en su carpeta de datos). Es el único módulo que usa localStorage, y no necesita el
    motor: así la portada y «Crear» saben qué mundos hay guardados sin tener que cargarlo. */
 
-/* Lo que se puede crear. Las lunas y los gigantes gaseosos se hacen en el editor de planetas. */
-const KINDS = ['planeta', 'estrella', 'agujero'];
-const kindOf = body => (KINDS.includes(body) ? body : 'planeta');
+/* Lo que se puede crear, y cómo se llama: uno y varios. Las lunas y los gigantes gaseosos se hacen en el editor de planetas. */
+const KIND_NAMES = { planeta: ['Planeta o luna', 'Planetas y lunas'], estrella: ['Estrella', 'Estrellas'], agujero: ['Agujero negro', 'Agujeros negros'] };
+const KINDS = Object.keys(KIND_NAMES), kindOf = body => (KINDS.includes(body) ? body : 'planeta');
 
 const LAST_KEY = 'forja-mundos-v2', V1_KEY = 'forja-mundos';
 const lastKeyOf = kind => `${LAST_KEY}-${kind}`;
@@ -3797,7 +3845,7 @@ function drawSymbols(ctx, P, s, mask) {
       ctx.beginPath(); ctx.arc(x - r * 0.6, y + r * 0.5, r * 0.75, PI * 1.15, PI * 1.85); ctx.stroke();
       ctx.beginPath(); ctx.arc(x + r * 0.6, y + r * 0.2, r * 0.6, PI * 1.15, PI * 1.85); ctx.stroke();
     } else if (t === 8) {
-      ctx.strokeStyle = 'rgba(52,34,18,.55)'; ctx.beginPath();
+      ctx.strokeStyle = col ? colStr(col, 0.95) : 'rgba(52,34,18,.55)'; ctx.beginPath(); // con tinta, salvo que se haya elegido un color para el pasto
       ctx.moveTo(x - r * 0.5, y - r * 0.6); ctx.lineTo(x, y); ctx.lineTo(x + r * 0.5, y - r * 0.6); ctx.moveTo(x, y); ctx.lineTo(x, y - r * 0.8); ctx.stroke();
     } else if (t === 9) {
       ctx.beginPath(); ctx.moveTo(x - r * 0.8, y + r * 0.3); ctx.lineTo(x, y - r * 0.8); ctx.lineTo(x + r * 0.8, y + r * 0.3); ctx.closePath();
@@ -4686,6 +4734,29 @@ function draw3(fast, want) {
   if (v.legend && (!cut || mapKey())) reserved.push(drawLegend(ctx, P, sc));
   drawLabels(ctx, P, v, fast, reserved);
 }
+/* El giro que deja al frente el lado con más tierra firme. */
+function landSide() {
+  const { wmask, EW, EH } = world; let x = 0, y = 0;
+  for (let j = 0; j < EH; j += 4) for (let i = 0; i < EW; i += 4) {
+    if (wmask[j * EW + i] > 127) continue; // es mar
+    const lon = (i / EW - 0.5) * TAU, size = Math.cos((j / EH - 0.5) * PI); x += size * Math.cos(lon); y += size * Math.sin(lon);
+  }
+  return -Math.atan2(y, x);
+}
+/* El retrato de un mundo, para su tarjeta en «Mis mundos»: el cuerpo entero en 3D y sin letras. Si se está mirando en 3D, desde ese lado; si no,
+   desde donde se vea más tierra, para que no salga puro mar. Sin tarjeta gráfica, el centro de lo que se ve. */
+function portrait(w, h) {
+  const c = document.createElement('canvas'), pen = c.getContext('2d'); c.width = w; c.height = h; pen.imageSmoothingQuality = 'high';
+  const copy = k => { const s = Math.max(w / k.width, h / k.height); pen.drawImage(k, (w - k.width * s) / 2, (h - k.height * s) / 2, k.width * s, k.height * s); };
+  if (!G3.ok) copy($('map'));
+  else {
+    const { view3, cut } = st, was = active3; st.cut = false;
+    st.view3 = { ...view3, yaw: was || !world.provs ? view3.yaw : landSide(), dist: Math.max(DEF.view3.dist, fitDist()) };
+    show3D(); draw3(true, [2 * w, 2 * h]); copy($('g3bg')); copy($('g3gl'));
+    st.cut = cut; st.view3 = view3; if (was) draw3(false); else stop3D();
+  }
+  return c.toDataURL('image/webp', 0.84);
+}
 function setMeshes() { mesh3 = buildMesh(256, 128, { noRelief: cloudsTotalOn() }); G3.setMesh(mesh3); G3.setAtmMesh(buildMesh(96, 48, { noRelief: true, norm: mesh3.maxR })); G3.setCut(buildCut(mesh3, 256, 128)); dirty.mesh = false; }
 function rebuildMeshSoon() { changed('shape'); if (st.proj === '3d' && active3) { setMeshes(); req3(); } }
 /* Girar y acercar */
@@ -5088,6 +5159,11 @@ function buildLife() {
     `<input type="text" id="lifeN-${id}" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="${label}, en porcentaje">` +
     (NATURAL.includes(id) ? `<button type="button" aria-label="Auto: que el clima decida cuánto hay de ${label}" title="Que lo decida el clima">Auto</button>` : '') + '</li>').join('');
 }
+/* Qué pinta cada lista de colores. Si en este mundo no hay nada de eso, se dice: si no, uno elige un color y no ve ningún cambio. */
+const PAINTED = {
+  treeNote: ['Pintan los bosques, las taigas, las selvas y los pantanos.', ['bosque', 'taiga', 'selva', 'pantano']],
+  grassNote: ['Pintan las praderas. La sabana toma los mismos, más secos, y la tundra, más apagados.', ['pradera', 'sabana', 'tundra']]
+};
 let held = null; // el bioma que se está moviendo o escribiendo: no se le cambia el valor de las manos
 function holdLife(id) { held = id; }
 function fillLife() {
@@ -5101,6 +5177,136 @@ function fillLife() {
     $(`lifeN-${id}`).value = v > 0 && !n ? '<1%' : `${n}%`;
   });
   $('lifeRest').textContent = restTxt();
+  for (const [note, [text, kinds]] of Object.entries(PAINTED)) $(note).textContent = kinds.some(id => shareNow(id) > 0) ? text : `${text} Ahora no hay nada de eso en este mundo.`;
+}
+
+/* ===== generate.mjs ===== */
+/* Pide los mundos al motor, que corre aparte (Worker) para no congelar la página. */
+
+let worker = null, reqId = 0;
+const pending = {};
+/* Enciende el motor aparte. Si no se puede, o si falla, los mundos se generan en la misma página. */
+function startEngine() {
+  try {
+    worker = PLATFORM.createWorker();
+    if (worker) {
+      worker.onmessage = ev => {
+        const m = ev.data;
+        if (m.progress) { if (m.id === reqId) busy(m.progress); return; }
+        const p = pending[m.id]; delete pending[m.id];
+        if (p) m.error ? p.rej(new Error(m.error)) : p.res(m.out);
+      };
+      worker.onerror = () => {
+        worker = null;
+        for (const id in pending) { const p = pending[id]; delete pending[id]; localRun(p.cfg).then(p.res, p.rej); }
+      };
+    }
+  } catch (e) { worker = null; }
+}
+function localRun(cfg) { return new Promise((res, rej) => setTimeout(() => { try { res(runPipeline(cfg)); } catch (e) { rej(e); } }, 40)); }
+function generate(cfg) {
+  const id = ++reqId;
+  if (!worker) return localRun(cfg).then(out => ({ id, out }));
+  return new Promise((res, rej) => { pending[id] = { res: out => res({ id, out }), rej, cfg }; worker.postMessage({ id, cfg }); });
+}
+function readCfg() {
+  const wk = st.waterKey;
+  return {
+    seed: seedKey(st.seed), area: st.area, moon: !isStel() && isMoon(), terrain: st.terrain,
+    water: st.water, temp: st.temp, mild: st.mild, hum: st.hum, cont: st.cont, relief: st.relief, craters: st.craters, volc: st.volc,
+    nations: isStel() ? 0 : st.nations, rivers: st.rivers, lang: st.lang, style: st.style, W: st.hq ? 2048 : 1024,
+    biomes: Object.fromEntries(Object.entries(st.biomes).filter(([, v]) => v > 0)), pct: { ...st.pct },
+    waterKey: wk, waterColor: st.waterColor, waterFx: wk === 'lava' ? 'lava' : '', trees: st.trees.slice(), grass: st.grass.slice(),
+    gas: isGas() ? { colors: st.gas.colors.slice(), storm: st.gas.storm, bands: st.gas.bands, turb: st.gas.turb, storms: st.gas.storms } : null,
+    star: isStar() ? { stage: starStage(), T: Math.round(starPhys().T), spots: st.star.spots, gran: st.star.gran, act: st.star.act } : null,
+    bh: isBH() ? { a: st.bh.spin } : null,
+    nat: isStel() || isGas() ? null : Object.assign({}, st.nat),
+    clouds: isGas() || isStel() ? 0 : st.atm.clouds
+  };
+}
+let queued = false, running = false;
+/* Qué hacer cada vez que llega un mundo nuevo: lo define editor.mjs, para que este módulo no dependa de las pantallas. */
+let showWorld = () => {};
+function onWorld(fn) { showWorld = fn; }
+function regen() {
+  queued = true;
+  if (running) return;
+  queued = false; running = true; busy('Forjando…');
+  const c = readCfg(), nat = st.nat;
+  generate(c).then(({ out }) => {
+    running = false;
+    // Las naciones de un mundo de la versión 1.2.0 vuelven del motor convertidas al formato actual.
+    if (out.nat && st.nat === nat && !nat.own) { Object.assign(nat, { list: out.nat.list, own: out.nat.own, edits: out.nat.edits }); delete nat.extra; }
+    setWorld(out, c); prepTexture();
+    if (queued) { regen(); return; }
+    changed('world');
+    showWorld(); saveLocal();
+    busy(null);
+  }).catch(err => { running = false; busy(null); console.error(err); toast('No se pudo generar el mapa'); if (queued) regen(); });
+}
+
+/* ===== colors.mjs ===== */
+/* Las listas de colores: los árboles, la vegetación y las bandas de los gigantes gaseosos. En todas se cambia, se quita o se agrega un color de la
+   misma forma, y todas traen ejemplos listos. El mundo se pinta de nuevo un momento después del último cambio. */
+
+let timer = 0;
+const colorSoon = () => { clearTimeout(timer); timer = setTimeout(regen, 260); };
+
+/* Al agregar un color se propone el primero de estos que la lista todavía no tenga. */
+const fresh = (cols, ideas) => ideas.find(c => !cols.includes(c));
+/* De cada lista: cómo se llama un color, los que eligió el usuario (get y set), el que se propone al agregar otro (next), sus ejemplos y, si puede
+   no haber ninguno elegido, el que se ve entonces (auto). */
+const LISTS = {
+  treeList: {
+    name: 'Color de árbol', examples: ['treePresets', TREE_PRESETS], get: () => st.trees, set(cols) { st.trees = cols; },
+    next: cols => fresh(cols, ['#7a8f3a', '#c0622c', '#e59ab8', '#7b4bb7', '#2f5d34'])
+  },
+  grassList: {
+    name: 'Color de vegetación', examples: ['grassPresets', GRASS_PRESETS], get: () => st.grass, set(cols) { st.grass = cols; }, auto: () => rgbHex(grassAuto(hex2rgb(st.trees[0]))),
+    next: cols => fresh(cols, ['#dcb74e', '#e2a0c2', '#3bb5a4', '#8a5fd6', '#6fae3c'])
+  },
+  gasCols: {
+    name: 'Color de banda', examples: ['gasPresets', GAS_PRESETS], get: () => st.gas.colors, set(cols) { st.gas.colors = cols; },
+    next: cols => rgbHex(mixc(hex2rgb(cols.at(-1)), [40, 26, 20], 0.3)) // un poco más oscuro que el último
+  }
+};
+const shown = ({ get, auto }) => (get().length ? get() : [auto()]);
+
+function buildColors() { for (const { examples: [id, ready] } of Object.values(LISTS)) $(id).innerHTML = ready.map(([name]) => `<button type="button">${name}</button>`).join(''); }
+/* Marca el ejemplo que está puesto, si es uno de ellos. */
+function markExample({ examples: [id, ready], get }) { const now = get().join(); [...$(id).children].forEach((b, i) => b.setAttribute('aria-pressed', ready[i][1].join() === now ? 'true' : 'false')); }
+/* Dibuja una lista, o todas. */
+function renderColors(only) {
+  for (const [id, list] of Object.entries(LISTS)) {
+    if (only && only !== id) continue;
+    const cols = shown(list);
+    $(id).innerHTML = cols.map((c, i) => `<span class="tc"><input type="color" value="${esc(safeHex(c))}" data-i="${i}" aria-label="${list.name} ${i + 1}">${cols.length > 1 ? `<button type="button" data-del="${i}" aria-label="Quitar color ${i + 1}">×</button>` : ''}</span>`).join('') +
+      (cols.length < COLORS_MAX ? '<button class="btn" type="button">+ Color</button>' : '');
+    markExample(list);
+  }
+}
+/* Guarda una lista nueva. redraw: hay más colores o menos; si solo cambió uno, no se vuelve a dibujar, para no cerrarle el selector al usuario. */
+function setColors(id, cols, redraw) {
+  LISTS[id].set(cols);
+  if (redraw) renderColors(id); else markExample(LISTS[id]);
+  if (id === 'treeList') renderColors('grassList'); // el color natural del pasto toma algo del de los árboles
+  colorSoon();
+}
+function initColors() {
+  for (const [id, list] of Object.entries(LISTS)) {
+    const box = $(id), [readyId, ready] = list.examples;
+    box.addEventListener('input', e => setColors(id, shown(list).map((c, i) => (i === +e.target.dataset.i ? e.target.value : c))));
+    box.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const cols = shown(list), del = b.dataset.del == null ? -1 : +b.dataset.del, now = del < 0 ? [...cols, list.next(cols)] : cols.filter((_, i) => i !== del);
+      setColors(id, now, true); box.querySelectorAll('input')[Math.min(del < 0 ? cols.length : del, now.length - 1)].focus({ preventScroll: true }); // el botón que se usó ya no está
+    });
+    $(readyId).addEventListener('click', e => {
+      const pick = ready[[...$(readyId).children].indexOf(e.target.closest('button'))]; if (!pick) return;
+      const [, cols, storm] = pick; if (storm) { st.gas.storm = storm; $('gStorm').value = storm; } // los de gigantes gaseosos traen también el de las tormentas
+      setColors(id, cols.slice(), true);
+    });
+  }
 }
 
 /* ===== realism-ui.mjs ===== */
@@ -5204,12 +5410,11 @@ function buildControls() {
   buildLife();
   $('waterSw').innerHTML = WATERS.map(([k, n, c]) => `<label><input type="radio" name="waterKey" value="${k}" aria-label="${n}"><b data-c="${c}"></b>${n}</label>`).join('') +
     `<label class="cust" id="custLbl"><input type="color" id="waterCustom" value="#1e5e9e" aria-label="Otro color de agua">Otro</label>`;
-  $('treePresets').innerHTML = TREE_PRESETS.map(([n], i) => `<button type="button" data-t="${i}">${n}</button>`).join('');
+  buildColors();
   $('atmSw').innerHTML = ATMS.map(([k, n, c]) => `<label><input type="radio" name="atmKey" value="${k}" aria-label="${n}"><b data-c="${c || 'conic-gradient(#6fa8ff,#f0904a,#a77bf0,#7fe07a,#6fa8ff)'}"></b>${n}</label>`).join('') +
     `<label class="cust" id="atmCustLbl"><input type="color" id="atmCustom" value="#6fa8ff" aria-label="Otro color de atmósfera">Otro</label>`;
   $('coreChips').innerHTML = Object.entries(CORE_T).map(([k, t]) => `<label><input type="radio" name="coreType" value="${k}"><span>${t.label}</span></label>`).join('');
   paintSwatches(document);
-  $('gasPresets').innerHTML = GAS_PRESETS.map(([n], i) => `<button type="button" data-g="${i}">${n}</button>`).join('');
   $('ringSw').innerHTML = RINGS.map(([k, n, c]) => `<label><input type="radio" name="ringKey" value="${k}" aria-label="${n}"><b data-c="${c}"></b>${n}</label>`).join('') +
     `<label class="cust" id="ringCustLbl"><input type="color" id="ringCustom" value="#e9dfc6" aria-label="Otro color de anillos">Otro</label>`;
   $('starStage').innerHTML = STAGES.map(([k, n]) => `<label><input type="radio" name="starStage" value="${k}"><span>${n}</span></label>`).join('');
@@ -5218,27 +5423,22 @@ function buildControls() {
     `<label class="cust" id="diskCustLbl"><input type="color" id="diskCustom" value="#ffa64d" aria-label="Otro color del disco">Otro</label>`;
   paintSwatches(document);
 }
-function renderGasCols() {
-  const g = st.gas.colors;
-  $('gasCols').innerHTML = g.map((c, i) => `<span class="tc"><input type="color" value="${esc(safeHex(c))}" data-i="${i}" aria-label="Color de banda ${i + 1}">${g.length > 1 ? `<button type="button" data-del="${i}" aria-label="Quitar color ${i + 1}">×</button>` : ''}</span>`).join('') +
-    (g.length < 5 ? `<button class="btn" type="button" id="addGasCol">+ Color</button>` : '');
-}
 function areaPresetList() {
   if (isBH()) return BH_MASSES.map(([n, m]) => [n, bhFromMass(m, st.bh.spin)]);
   return isStar() ? STAR_AREAS : isGas() ? GAS_AREAS : AREAS;
 }
 function renderAreaPresets() { $('areaPresets').innerHTML = areaPresetList().map(([n], i) => `<button type="button" data-i="${i}">${n}</button>`).join(''); }
-/* Qué se está creando: el título del editor y qué hacer. */
+/* Qué hacer con cada tipo de mundo: va bajo el título del editor. */
 const INTRO = {
-  planeta: ['Planeta o luna', 'La semilla trae el terreno; tú decides el clima, la vida y las naciones. Con los mismos ajustes siempre sale igual.'],
-  estrella: ['Estrella', 'Escribe una semilla y elige el tipo, la masa y el tamaño. Con los mismos ajustes siempre sale igual.'],
-  agujero: ['Agujero negro', 'Elige un ejemplo real o su tamaño, y ajusta el giro y el disco. Con los mismos ajustes siempre sale igual.']
+  planeta: 'La semilla trae el terreno; tú decides el clima, la vida y las naciones. Con los mismos ajustes siempre sale igual.',
+  estrella: 'Escribe una semilla y elige el tipo, la masa y el tamaño. Con los mismos ajustes siempre sale igual.',
+  agujero: 'Elige un ejemplo real o su tamaño, y ajusta el giro y el disco. Con los mismos ajustes siempre sale igual.'
 };
 /* Los pasos del panel: se ve uno a la vez. Las estrellas y los agujeros negros no tienen pasos, y muestran todo junto. */
 function showStep(name) { setRadio('step', name); document.querySelectorAll('.step').forEach(el => el.classList.toggle('off', el.dataset.step !== name)); }
 function applyMode() {
-  const gas = isGas(), star = isStar(), bh = isBH(), stel = star || bh, [title, intro] = INTRO[kindOf(st.body)];
-  $('kindT').textContent = title; $('kindP').textContent = intro; document.title = `${title} · Forja de Mundos`;
+  const gas = isGas(), star = isStar(), bh = isBH(), stel = star || bh, kind = kindOf(st.body), [title] = KIND_NAMES[kind];
+  $('kindT').textContent = title; $('kindP').textContent = INTRO[kind]; document.title = `${title} · Forja de Mundos`;
   document.body.classList.toggle('isgas', gas); document.body.classList.toggle('isstar', star); document.body.classList.toggle('isbh', bh); document.body.classList.toggle('isstel', stel);
   renderAreaPresets();
   if (stel) { const [lo, hi] = areaLimits(); $('areaR').min = Math.log10(lo).toFixed(2); $('areaR').max = Math.log10(hi).toFixed(2); }
@@ -5253,10 +5453,6 @@ function applyMode() {
   const rc = document.querySelector('#coreChips input[value=roca] + span'); if (rc) rc.textContent = gas ? 'Roca y hielo' : 'Roca';
   $('shapeSum').textContent = star ? 'Forma de la estrella y 3D' : gas ? 'Forma del gigante y 3D' : 'Forma del planeta y 3D';
   if (star) $('natTitle').textContent = 'Lugares del sistema'; else if (bh) $('natTitle').textContent = 'Alrededores del agujero';
-}
-function renderTrees() {
-  $('treeList').innerHTML = st.trees.map((c, i) => `<span class="tc"><input type="color" value="${esc(safeHex(c))}" data-i="${i}" aria-label="Color de árbol ${i + 1}">${st.trees.length > 1 ? `<button type="button" data-del="${i}" aria-label="Quitar color ${i + 1}">×</button>` : ''}</span>`).join('') +
-    (st.trees.length < 5 ? `<button class="btn" type="button" id="addTree">+ Color</button>` : '');
 }
 function syncUI() {
   $('seed').value = st.seed;
@@ -5273,7 +5469,7 @@ function syncUI() {
   setRadio('techG', st.nat.tech);
   $('natVar').value = st.nat.vari; $('natTribes').checked = st.nat.tribes;
   syncAtmCoreUI();
-  renderTrees(); renderGasCols(); fillLife(); syncSliders();
+  renderColors(); fillLife(); syncSliders();
 }
 function syncStellarUI() {
   setRadio('starStage', st.star.stage);
@@ -5388,12 +5584,13 @@ function setArea(a) {
 /* ===== sheet.mjs ===== */
 /* Ficha técnica del mundo: datos, biomas o tormentas, naciones o lugares, y su código. */
 
+let about = ''; // qué es el mundo, en pocas palabras: se lee bajo su nombre y en su tarjeta de «Mis mundos»
+function headline(text) { about = text; $('wName').textContent = world.worldName; $('wClass').textContent = `${text} · semilla «${wcfg.seed}»`; }
 function fillSheetGas() {
   const c = wcfg, R = Math.sqrt(c.area / (4 * PI)), ph = physics(), gi = world.gasInfo || { bands: [], storms: [], stations: [] };
   const rr = seedRand(c.seed);
   const T = st.temp, K = T <= 0.75 ? 50 + 230 * T : 222.5 + (T - 0.75) / 0.25 * 1300, ra = st.rings.a;
-  $('wName').textContent = world.worldName;
-  $('wClass').textContent = `${isGas() ? gasClass() : 'Gigante gaseoso'} · semilla «${c.seed}»`;
+  headline(isGas() ? gasClass() : 'Gigante gaseoso');
   factRows('facts', [
     ['Radio', NF.format(Math.round(R)) + ' km'], ['Circunferencia', NF.format(Math.round(TAU * R)) + ' km'],
     ['Superficie de las nubes', NF.format(Math.round(c.area)) + ' km²'], ['Masa', massTxt(ph.mEarth)],
@@ -5418,8 +5615,7 @@ function fillSheetStar() {
   const rotD = p.stage === 'neutrones' ? null : p.stage === 'enana' ? 0.05 + rr(1) * 2 : p.stage === 'gigante' ? 300 + rr(1) * 3000 : p.stage === 'marron' ? 0.1 + rr(1) * 0.4 : 10 + rr(1) * 30 * Math.max(0.3, 1 / Math.sqrt(p.M));
   const mt = st.mega.type, mName = (MEGAS.find(m => m[0] === mt) || MEGAS[0])[1];
   const capt = mt === 'esfera' ? st.mega.cov : mt === 'enjambre' ? 0.05 + 0.6 * st.mega.cov : mt === 'anillo' ? 0.004 + 0.03 * st.mega.cov : 0;
-  $('wName').textContent = world.worldName;
-  $('wClass').textContent = `${starClass(p)} · ${specFull(p)} · semilla «${c.seed}»`;
+  headline(`${starClass(p)} · ${specFull(p)}`);
   factRows('facts', [
     ['Radio', `${qty(R, 'km')}${R > 3e4 ? ` (${nfSig(p.R)} × Sol)` : ''}`], ['Masa', sunMassTxt(p.M)],
     ['Temperatura de la superficie', `${NF.format(roundK(p.T))} K`], ['Color a simple vista', eyeColorName(p.T)],
@@ -5451,8 +5647,7 @@ function fillSheetStar() {
 function fillSheetBH() {
   const c = wcfg, p = bhPhys();
   const safe = Math.cbrt(2 * 6.674e-11 * p.M * 1.989e30 * 2 / (10 * 9.81)) / 1000;
-  $('wName').textContent = world.worldName;
-  $('wClass').textContent = `${bhClass(p)} · semilla «${c.seed}»`;
+  headline(bhClass(p));
   factRows('facts', [
     ['Masa', sunMassTxt(p.M)], ['Radio del horizonte', qty(p.R, 'km')],
     ['Superficie del horizonte', areaFmt(c.area) + ' km²'], ['Giro', `${nf2.format(p.a)} del máximo`],
@@ -5490,8 +5685,7 @@ function fillSheet() {
   const sky = { azul: 'azul', celeste: 'celeste', blanca: 'blanco', dorada: 'amarillo', naranja: 'naranja', rosa: 'rosado', roja: 'rojo', verde: 'verde', violeta: 'violeta' };
   const skyK = st.atm.key === 'auto' ? (lava ? 'naranja' : st.waterKey === 'acido' ? 'verde' : 'azul') : st.atm.key === 'custom' ? hueClass(st.atm.color) : st.atm.key;
   const cv = c.clouds || 0, atm = ae.dens < 0.01 ? 'Ninguna' : `${densTxt(ae.dens)}, ~${nfSig(pressureBar(ae.dens))} bar, cielo ${sky[skyK] || 'extraño'}${cv >= 0.9 ? ', nubes que lo cubren todo' : cv >= 0.01 ? `, nubes ${Math.round(cv * 100)}%` : ''}`;
-  $('wName').textContent = world.worldName;
-  $('wClass').textContent = `${bodyClass(R, c.moon)} · ${TERR[c.terrain] ? TERR[c.terrain].label.toLowerCase() : ''} · semilla «${c.seed}»`;
+  headline(`${bodyClass(R, c.moon)} · ${TERR[c.terrain] ? TERR[c.terrain].label.toLowerCase() : ''}`);
   const facts = [
     ['Radio', NF.format(Math.round(R)) + ' km'], ['Circunferencia', NF.format(Math.round(TAU * R)) + ' km'],
     ['Superficie', NF.format(Math.round(c.area)) + ' km²'], ['Tierra emergida', stt.hasWater ? NF.format(Math.round(stt.landArea)) + ' km²' : 'Toda'],
@@ -5522,71 +5716,6 @@ function fillSheet() {
 /* El código del mundo se escribe aparte, cada vez que se guarda: cambia también con ajustes que no tocan la ficha (la forma 3D, el
    color de los anillos), y «Copiar código» copia lo que está a la vista. */
 function showCode() { $('codeOut').textContent = encodeCode(st); }
-
-/* ===== generate.mjs ===== */
-/* Pide los mundos al motor, que corre aparte (Worker) para no congelar la página. */
-
-let worker = null, reqId = 0;
-const pending = {};
-/* Enciende el motor aparte. Si no se puede, o si falla, los mundos se generan en la misma página. */
-function startEngine() {
-  try {
-    worker = PLATFORM.createWorker();
-    if (worker) {
-      worker.onmessage = ev => {
-        const m = ev.data;
-        if (m.progress) { if (m.id === reqId) busy(m.progress); return; }
-        const p = pending[m.id]; delete pending[m.id];
-        if (p) m.error ? p.rej(new Error(m.error)) : p.res(m.out);
-      };
-      worker.onerror = () => {
-        worker = null;
-        for (const id in pending) { const p = pending[id]; delete pending[id]; localRun(p.cfg).then(p.res, p.rej); }
-      };
-    }
-  } catch (e) { worker = null; }
-}
-function localRun(cfg) { return new Promise((res, rej) => setTimeout(() => { try { res(runPipeline(cfg)); } catch (e) { rej(e); } }, 40)); }
-function generate(cfg) {
-  const id = ++reqId;
-  if (!worker) return localRun(cfg).then(out => ({ id, out }));
-  return new Promise((res, rej) => { pending[id] = { res: out => res({ id, out }), rej, cfg }; worker.postMessage({ id, cfg }); });
-}
-function readCfg() {
-  const wk = st.waterKey;
-  return {
-    seed: seedKey(st.seed), area: st.area, moon: !isStel() && isMoon(), terrain: st.terrain,
-    water: st.water, temp: st.temp, mild: st.mild, hum: st.hum, cont: st.cont, relief: st.relief, craters: st.craters, volc: st.volc,
-    nations: isStel() ? 0 : st.nations, rivers: st.rivers, lang: st.lang, style: st.style, W: st.hq ? 2048 : 1024,
-    biomes: Object.fromEntries(Object.entries(st.biomes).filter(([, v]) => v > 0)), pct: { ...st.pct },
-    waterKey: wk, waterColor: st.waterColor, waterFx: wk === 'lava' ? 'lava' : '', trees: st.trees.slice(),
-    gas: isGas() ? { colors: st.gas.colors.slice(), storm: st.gas.storm, bands: st.gas.bands, turb: st.gas.turb, storms: st.gas.storms } : null,
-    star: isStar() ? { stage: starStage(), T: Math.round(starPhys().T), spots: st.star.spots, gran: st.star.gran, act: st.star.act } : null,
-    bh: isBH() ? { a: st.bh.spin } : null,
-    nat: isStel() || isGas() ? null : Object.assign({}, st.nat),
-    clouds: isGas() || isStel() ? 0 : st.atm.clouds
-  };
-}
-let queued = false, running = false;
-/* Qué hacer cada vez que llega un mundo nuevo: lo define editor.mjs, para que este módulo no dependa de las pantallas. */
-let showWorld = () => {};
-function onWorld(fn) { showWorld = fn; }
-function regen() {
-  queued = true;
-  if (running) return;
-  queued = false; running = true; busy('Forjando…');
-  const c = readCfg(), nat = st.nat;
-  generate(c).then(({ out }) => {
-    running = false;
-    // Las naciones de un mundo de la versión 1.2.0 vuelven del motor convertidas al formato actual.
-    if (out.nat && st.nat === nat && !nat.own) { Object.assign(nat, { list: out.nat.list, own: out.nat.own, edits: out.nat.edits }); delete nat.extra; }
-    setWorld(out, c); prepTexture();
-    if (queued) { regen(); return; }
-    changed('world');
-    showWorld(); saveLocal();
-    busy(null);
-  }).catch(err => { running = false; busy(null); console.error(err); toast('No se pudo generar el mapa'); if (queued) regen(); });
-}
 
 /* ===== nations.mjs ===== */
 /* Naciones: cambios que hace el usuario (nombre, color, gobierno, tecnología, fronteras) y su lista en el paso «Naciones».
@@ -5720,8 +5849,6 @@ function refreshLook() {
 }
 let lookT = 0;
 const refreshSoon = () => { clearTimeout(lookT); lookT = setTimeout(refreshLook, 120); };
-let colT = 0;
-const colorSoon = () => { clearTimeout(colT); colT = setTimeout(regen, 260); };
 function refreshAtm() { if (active3) draw3(false); }
 function updateRings() { changed('rings'); outs(); if (st.proj === '3d' && active3) show3D(); else if (st.proj === '3d') render(); }
 function starChanged(regenToo) { outs(); if (world) fillSheet(); saveLocal(); if (regenToo) regen(); else refreshSoon(); }
@@ -5930,12 +6057,13 @@ function initPaint() {
 
 const SHELF_KEY = 'forja-mundos-naciones', REPLACED_KEY = 'forja-mundos-reemplazado', SHELF_MAX = 8;
 const VIEW_KEYS = ['proj', 'map', 'names', 'cities', 'grid', 'title', 'legend', 'spin']; // cómo se mira: no es parte del planeta
-let natShelf = [], replaced = null; // cada uno es [semilla, código del mundo, tipo]; el último del estante es el más reciente
+let natShelf = [], replaced = null; // cada uno es [semilla, código del mundo, tipo, su archivo en «Mis mundos» si lo tiene]; el último del estante es el más reciente
 const takeShelved = () => natShelf.pop();
+const reopen = ([, code, , file]) => sanitize({ ...decodeCode(code), file }); // el código no dice en qué archivo está
 const shelfCode = s => encodeCode(Object.assign({}, s, Object.fromEntries(VIEW_KEYS.map(k => [k, DEF[k]]))));
 /* Si es un planeta con naciones propias: creadas, editadas o con fronteras pintadas. */
 const natTouched = ({ body, nat }) => kindOf(body) === 'planeta' && !!(nat.edits.length || nat.list.some(Boolean) || (nat.own ? nat.own.length : nat.extra));
-const asEntry = w => [seedKey(w.seed), shelfCode(w), kindOf(w.body)];
+const asEntry = w => [seedKey(w.seed), shelfCode(w), kindOf(w.body), w.file];
 function shelveNat(w = st) {
   if (!natTouched(w)) return false;
   const entry = asEntry(w); natShelf = [...natShelf.filter(x => x[1] !== entry[1]), entry].slice(-SHELF_MAX); return true;
@@ -5948,15 +6076,16 @@ function leaveFor(next) {
   const saved = savedState(null, kindOf(next.body)), old = saved && sanitize(saved);
   if (old && !shelveNat(old)) replaced = asEntry(old);
 }
-const storeShelf = () => writeSaved(SHELF_KEY, natShelf.map(w => w[1]));
+const toStore = ([, code, , file]) => (file ? [code, file] : code); // sin archivo se guarda solo el código, como en las versiones anteriores
+const storeShelf = () => writeSaved(SHELF_KEY, natShelf.map(toStore));
 /* Tras cambiar de mundo: el actual sale de la lista y se guarda antes que ella, para que nada quede sin guardar en ningún momento. */
 function settleShelf() {
   const now = shelfCode(st); natShelf = natShelf.filter(w => w[1] !== now); if (replaced && replaced[1] === now) replaced = null;
-  saveLocal(); storeShelf(); writeSaved(REPLACED_KEY, replaced && replaced[1]);
+  saveLocal(); storeShelf(); writeSaved(REPLACED_KEY, replaced && toStore(replaced));
   syncSeedBack();
 }
 function loadShelf() {
-  const list = readSaved(SHELF_KEY), load = code => { try { const w = decodeCode(code); return [[seedKey(w.seed), code, kindOf(w.body)]]; } catch (e) { return []; /* guardado dañado: se ignora */ } };
+  const list = readSaved(SHELF_KEY), load = item => { const [code, file] = [item].flat(); try { const w = decodeCode(code); return [[seedKey(w.seed), code, kindOf(w.body), file]]; } catch (e) { return []; /* guardado dañado: se ignora */ } };
   natShelf = (Array.isArray(list) ? list.slice(-SHELF_MAX) : []).flatMap(load); [replaced = null] = load(readSaved(REPLACED_KEY));
 }
 /* Hasta la 1.2.2 un planeta se convertía en estrella o agujero negro sin salir del editor, y sus naciones quedaban ahí dentro. Ahora cada
@@ -6048,13 +6177,6 @@ function initLife() {
     if (b.dataset.q === 'todos') for (const { id } of BIO) if (!NATURAL.includes(id)) { st.biomes[id] = LEVEL; st.pct[id] = FANTASY; }
     lifeChanged();
   });
-  $('treeList').addEventListener('input', e => { const i = e.target.dataset.i; if (i == null) return; st.trees[+i] = e.target.value; colorSoon(); });
-  $('treeList').addEventListener('click', e => {
-    const del = e.target.closest('[data-del]'), add = e.target.closest('#addTree');
-    if (del) { st.trees.splice(+del.dataset.del, 1); renderTrees(); colorSoon(); }
-    if (add && st.trees.length < 5) { const pal = ['#2f5d34', '#7a8f3a', '#c0622c', '#e59ab8', '#7b4bb7']; st.trees.push(pal[st.trees.length % pal.length]); renderTrees(); colorSoon(); }
-  });
-  $('treePresets').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.trees = TREE_PRESETS[+b.dataset.t][1].slice(); renderTrees(); colorSoon(); });
 }
 function initSurface() {
   initGround(); initClimate(); initLife();
@@ -6074,13 +6196,6 @@ function initSurface() {
 
 let megaRaf = 0, ringRaf = 0, ringZoom = false;
 function initSpace() {
-  $('gasPresets').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const p = GAS_PRESETS[+b.dataset.g]; st.gas.colors = p[1].slice(); st.gas.storm = p[2]; $('gStorm').value = p[2]; renderGasCols(); colorSoon(); });
-  $('gasCols').addEventListener('input', e => { const i = e.target.dataset.i; if (i == null) return; st.gas.colors[+i] = e.target.value; colorSoon(); });
-  $('gasCols').addEventListener('click', e => {
-    const del = e.target.closest('[data-del]'), add = e.target.closest('#addGasCol');
-    if (del) { st.gas.colors.splice(+del.dataset.del, 1); renderGasCols(); colorSoon(); }
-    if (add && st.gas.colors.length < 5) { const last = hex2rgb(st.gas.colors[st.gas.colors.length - 1]); st.gas.colors.push(rgbHex(mixc(last, [40, 26, 20], 0.3))); renderGasCols(); colorSoon(); }
-  });
   $('gStorm').addEventListener('input', () => { st.gas.storm = $('gStorm').value; colorSoon(); });
   [['gBands', 'bands'], ['gTurb', 'turb'], ['gStorms', 'storms']].forEach(([id, k]) => {
     $(id).addEventListener('input', () => { st.gas[k] = +$(id).value; outs(); });
@@ -6286,9 +6401,11 @@ function setBody(v) {
   if (gas !== wasGas && misfit) toast(`Cambié a ${gas ? 'gigante gaseoso y le di el tamaño de Júpiter' : 'mundo sólido y le di el tamaño de la Tierra'}: puedes cambiarlo arriba.`);
   regen();
 }
-/* Abre otro mundo entero. Lo único que se conserva del anterior es cómo se mira (vista, nombres, título…). */
+/* Abre otro mundo entero. Lo único que se conserva del anterior es cómo se mira (vista, nombres, título…), salvo que se pase a una estrella o a
+   un agujero negro: esos se muestran en 3D. */
 function openWorld(next) {
-  const was = [isStar(), isBH(), st.rings.a >= 0.01].join();
+  const was = [isStar(), isBH(), st.rings.a >= 0.01].join(), kind = kindOf(next.body);
+  if (kind !== 'planeta' && kind !== kindOf(st.body) && G3.ok) st.proj = '3d';
   leaveFor(next); forgetUndo(); dropStroke();
   for (const k of VIEW_KEYS) next[k] = st[k];
   next.cut = st.cut && next.body !== 'agujero'; next.view3 = clone(st.view3);
@@ -6299,16 +6416,12 @@ function openWorld(next) {
 }
 /* Con qué parte cada tipo de mundo: del tamaño de la Tierra, del Sol o de Sagitario A*, el agujero negro del centro de la Vía Láctea. */
 const FIRST = { planeta: {}, estrella: { body: 'estrella', area: 6.087e12 }, agujero: { body: 'agujero', area: bhFromMass(4.3e6, DEF.bh.spin) } };
-/* Crea un mundo desde cero, con una semilla al azar. La primera estrella y el primer agujero negro se muestran en 3D; después, como se haya
-   mirado el último de ese tipo. */
-function createWorld(kind) {
-  st.cut = false; if (kind !== 'planeta' && kind !== kindOf(st.body) && G3.ok) st.proj = '3d';
-  openWorld(newWorld(rnd(), FIRST[kind])); centerView();
-}
-/* Abre un mundo que se había dejado: [semilla, código]. */
+/* Crea un mundo desde cero, con una semilla al azar. */
+function createWorld(kind) { st.cut = false; openWorld(newWorld(rnd(), FIRST[kind])); centerView(); }
+/* Abre un mundo que se había dejado (ver shelf.mjs). */
 function goBack(entry, more) {
   if (!entry) return;
-  $('dice').focus({ preventScroll: true }); openWorld(decodeCode(entry[1])); toast(`Volviste a «${entry[0]}»${more}.`);
+  $('dice').focus({ preventScroll: true }); openWorld(reopen(entry)); toast(`Volviste a «${entry[0]}»${more}.`);
 }
 function initBody() {
   $('dice').addEventListener('click', () => changeSeed(rnd()));
@@ -6535,36 +6648,101 @@ function initExport() {
   $('copyCode').addEventListener('click', async () => { const t = $('codeOut').textContent; try { await navigator.clipboard.writeText(t); toast('Código copiado'); } catch (e) { const r = document.createRange(); r.selectNodeContents($('codeOut')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('Selecciona y copia el código'); } });
 }
 
+/* ===== library.mjs ===== */
+/* Guarda el mundo abierto en «Mis mundos» y abre los que ya están ahí. Solo en la app de PC, que tiene una carpeta para ellos: en la web,
+   PLATFORM.worlds es null y un mundo se lleva con su código. El mundo abierto recuerda en qué archivo está (st.file). */
+
+const PICTURE = [560, 420];
+/* Una marca corta de cómo es un mundo: si cambia, es que ya no es igual al que se guardó. */
+function markOf(code) { let h = 2166136261; for (let i = 0; i < code.length; i++) h = Math.imul(h ^ code.charCodeAt(i), 16777619); return (h >>> 0).toString(36); }
+const now = () => markOf(encodeCode(st));
+/* El archivo del mundo abierto. Con otra semilla ya es otro mundo, que todavía no está guardado; si se vuelve a la de antes, es el mismo. */
+const fileNow = () => (st.file && seedKey(st.file.seed) === seedKey(st.seed) ? st.file : null);
+function linkTo({ id, name }) { st.file = { id, name, seed: st.seed, mark: now() }; saveLocal(); }
+
+/* Junto al botón: si el mundo abierto está en «Mis mundos», y si cambió desde entonces. */
+function showKept() {
+  if (!PLATFORM.worlds) return;
+  const file = fileNow(); $('keepSt').textContent = !file ? 'Todavía no está en «Mis mundos»' : file.mark === now() ? `Guardado como «${file.name}»` : `«${file.name}» tiene cambios sin guardar`;
+}
+/* Pregunta con qué nombre guardarlo. Si ya está en «Mis mundos», ofrece poner al día ese archivo o guardar otro. */
+function askName() {
+  if (!world || $('keepDlg').open) return;
+  const file = fileNow();
+  $('keepName').value = file ? file.name : world.worldName.slice(0, NAME_MAX); $('keepErr').hidden = true;
+  $('keepOld').hidden = !file; $('keepNew').textContent = file ? 'Guardar como otro' : 'Guardar'; $('keepNew').classList.toggle('pri', !file);
+  $('keepWhere').textContent = `Queda en la carpeta Documentos › Forja de Mundos › ${KIND_NAMES[kindOf(st.body)][1]}.`;
+  $('keepDlg').showModal(); $('keepName').select();
+}
+let saving = false;
+async function keep(replace) {
+  if (saving) return;
+  const fail = text => { $('keepErr').textContent = text; $('keepErr').hidden = false; }; // en el mismo cuadro: así se puede corregir e intentar de nuevo
+  saving = true;
+  try {
+    while ($('busy').classList.contains('on')) await new Promise(done => { setTimeout(done, 40); }); // si se está forjando, que se guarde ya terminado
+    const file = replace ? fileNow() : null, name = $('keepName').value.trim() || world.worldName;
+    const r = await PLATFORM.worlds.save({ id: file && file.id, kind: kindOf(st.body), name, about, seed: seedKey(st.seed), code: encodeCode(st), image: portrait(...PICTURE) });
+    if (r.status !== 'ok') { fail(r.message); return; }
+    $('keepDlg').close(); linkTo(r); toast(`Guardado en «Mis mundos» como «${r.name}».`);
+  } catch (e) { console.error(e); fail('No se pudo guardar el mundo.'); } finally { saving = false; }
+}
+
+/* Lee un mundo guardado y comprueba que se pueda abrir; si no, avisa y devuelve null. */
+async function readFile(id) {
+  const r = PLATFORM.worlds ? await PLATFORM.worlds.read(id) : { message: 'Los mundos guardados solo se abren en la app de PC.' };
+  if (r.status !== 'ok' || !r.world) { toast(r.message || 'Ese mundo ya no está en la carpeta.'); return null; }
+  try { return { ...r.world, next: decodeCode(r.world.code) }; } catch (e) { toast(`No pude abrir «${r.world.name}»: el archivo está dañado.`); return null; }
+}
+function openFile({ next, ...file }) { openWorld(next); centerView(); linkTo(file); }
+/* Al abrir la app: si mientras tanto se eliminó el archivo del mundo que quedó abierto, ya no está guardado. */
+async function checkFile() {
+  const { file } = st, r = PLATFORM.worlds && file ? await PLATFORM.worlds.read(file.id) : {};
+  if (r.status === 'ok' && !r.world && st.file === file) { st.file = null; saveLocal(); }
+}
+
+function initLibrary() {
+  if (!PLATFORM.worlds) return;
+  $('keep').hidden = false; $('keepBtn').addEventListener('click', askName);
+  window.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 's') { e.preventDefault(); askName(); } });
+  $('keepNew').addEventListener('click', () => keep(false));
+  $('keepOld').addEventListener('click', () => keep(true));
+  $('keepNo').addEventListener('click', () => $('keepDlg').close());
+  $('keepName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); keep(!$('keepOld').hidden); } });
+}
+
 /* ===== editor.mjs ===== */
 /* Arranque del editor (editor.html): conecta los módulos entre sí y abre el mundo que se pidió o, si no se pidió ninguno, el último. */
 
-/* Lo que pidió la página «Crear» en la dirección: editor.html#crear=estrella (un mundo nuevo) o #seguir=planeta (el último de ese tipo).
-   Se borra apenas se lee: así, al recargar la página, sigue el mismo mundo en vez de crearse otro. */
+/* Lo que se pidió en la dirección. Desde «Crear»: editor.html#crear=estrella (un mundo nuevo) o #seguir=planeta (el último de ese tipo). Desde
+   «Mis mundos»: #abrir= y el identificador de uno guardado. Se borra apenas se lee: así, al recargar la página, sigue el mismo mundo en vez
+   de crearse otro. */
 function asked() {
-  const [, what, kind] = /^#(crear|seguir)=(\w+)$/.exec(location.hash) || [];
-  if (!KINDS.includes(kind)) return {};
+  const [, what, which] = /^#(crear|seguir|abrir)=(\w+)$/.exec(location.hash) || [];
+  if (!what || (what !== 'abrir' && !KINDS.includes(which))) return {};
   try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) { /* hay visores que no dejan cambiar la dirección */ }
-  return { kind, fresh: what === 'crear' };
+  return what === 'abrir' ? { id: which } : { kind: which, fresh: what === 'crear' };
 }
-function start(d) {
-  const { kind, fresh } = asked(), saved = savedState(d, kind);
+async function start(d) {
+  const ask = asked(), file = ask.id ? await readFile(ask.id) : null, kind = file ? kindOf(file.next.body) : ask.kind, saved = savedState(d, kind);
   loadShelf(); setState(saved ? sanitize(saved) : newWorld(DEF.seed)); st.cut = false; fixShapeAuto(); freeNations();
   // hasta la 1.2.0 el encuadre inicial cortaba el disco de los agujeros negros y la corona de las estrellas
   const old = isBH() ? Math.min(40, Math.max(4.2, (st.bh.disk >= 0.01 ? bhGeom().dOut : 2.5) * 3.3)) : 4.2;
   if (isStel() && Math.abs(st.view3.dist - old) < 1e-6) st.view3.dist = fitDist();
   window.addEventListener('pagehide', saveOnLeave); // recién aquí: antes no hay ningún mundo abierto que guardar
-  if (fresh || (kind && !saved)) { createWorld(kind); return; }
+  if (file) { openFile(file); return; }
+  if (ask.fresh || (kind && !saved)) { createWorld(kind); return; }
   if (st.core.auto) Object.assign(st.core, realCore(), { auto: true });
-  syncUI(); syncSeedBack(); regen();
+  syncUI(); syncSeedBack(); regen(); checkFile();
 }
 
 buildControls();
 startEngine();
 init3D();
 // El orden importa en el mapa, donde escuchan varios: primero arrastrar, después pintar y al final girar el globo.
-initBody(); initSpace(); initSurface(); initInside(); initView(); initNations(); initPaint(); initGlobeDrag(); initExport();
+initBody(); initSpace(); initSurface(); initColors(); initInside(); initView(); initNations(); initPaint(); initGlobeDrag(); initExport(); initLibrary();
 onWorld(() => { render(); fillSheet(); renderNatEdit(); fillLife(); afterWorld(); });
-onSave(showCode);
+onSave(() => { showCode(); showKept(); });
 PLATFORM.onSnapshot(() => st);
 if (document.fonts && document.fonts.load) {
   Promise.all(['600 20px "Barlow Condensed"', 'italic 600 20px "Barlow Condensed"', 'italic 700 20px "Barlow Condensed"', '20px "IM Fell English"', 'italic 20px "IM Fell English"'].map(f => document.fonts.load(f).catch(() => {}))).then(() => { if (world) { changed('map'); render(); } });

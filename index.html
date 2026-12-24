@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aj/5WaK+1AmXptpDhbyfIkiVXHkv/sF1USJQ+sq68Wo=' 'sha256-DtIE1aXXfqc1vQbSuPBltbaTQcyKy2RTSUigJqrfbfk='; style-src 'sha256-BfCGkmRn5tqsqKpTljCnEpBA4RcyJ1Q7gakAxnEqe00=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-la81BIgebrdUM4Pz28jfl+5F8lwuu+yLo6NP7R3ZIX4=' 'sha256-Eye1v3ZQ1EDXyZAiAVoY+ZgqhsvyYi8f48u2Ycl2OcY='; style-src 'sha256-ZaHBcF0loeYAlkS695haotstzjljZo1vm4Wx50fjyIM=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Forja de Mundos</title>
 <meta name="description" content="Crea mapas de planetas, lunas, gigantes gaseosos, estrellas y agujeros negros a partir de una semilla, para rol y ciencia ficción: la misma semilla siempre forja el mismo mundo. Naciones con fronteras que se pintan, vista 3D con corte del interior, avisos de realismo y exportación a PNG y modelos 3D.">
@@ -11,7 +11,7 @@
 <meta property="og:title" content="Forja de Mundos: generador de planetas, estrellas y agujeros negros">
 <meta property="og:description" content="Crea mapas de planetas, lunas, gigantes gaseosos, estrellas y agujeros negros a partir de una semilla, para rol y ciencia ficción: la misma semilla siempre forja el mismo mundo. Naciones con fronteras que se pintan, vista 3D con corte del interior, avisos de realismo y exportación a PNG y modelos 3D.">
 <meta property="og:url" content="https://nothngsnull.github.io/forja-de-mundos/">
-<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.5.0">
+<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.6.0">
 <meta property="og:image:alt" content="Mapa de un planeta inventado con continentes, océanos y naciones">
 <meta property="og:locale" content="es_CL">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:ital,wght@0,600;0,700;1,600;1,700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
 <style>
-/* Lo que comparten las tres páginas (portada, «Crear» y editor): colores, letras, botones y encabezado. */
+/* Lo que comparten todas las páginas: colores, letras, botones, avisos y encabezado. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b161c);--panel:light-dark(#eef4f4,#13232b);--ink:light-dark(#11202a,#e4eef0);--soft:light-dark(#4c6470,#9db4bb);--acc:light-dark(#0c7480,#5cc8cf);--acc-ink:light-dark(#ffffff,#06242a);--edge:light-dark(#b9cfd1,#2c4752);--space:#060a10}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -37,15 +37,28 @@ button,input,select{font:inherit;color:inherit}
 .top nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;font-weight:600;color:inherit;text-decoration:none}
 .top nav a:hover{background:var(--panel)}
 .top nav a[aria-current]{color:var(--acc)}
+@media(max-width:640px){.top{flex-wrap:wrap;padding-bottom:0}.brand{min-height:36px}.top nav{gap:0;margin:0 calc(-1*min(2vw,10px))}.top nav a{padding:0 min(2vw,10px);font-size:15px}} /* en un celular, el menú va debajo del nombre */
 .btn{min-height:44px;padding:0 15px;border-radius:10px;border:1px solid var(--edge);background:var(--bg);cursor:pointer;font-weight:600}
 .btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
 .btn[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
 .btn:disabled{opacity:.5}
 a.btn{display:inline-flex;align-items:center;justify-content:center;padding-block:8px;line-height:1.25;color:var(--ink);text-align:center;text-decoration:none}
 a.btn.pri{color:var(--acc-ink)}
+/* Opciones unidas, de las que se elige una */
+.seg{display:inline-flex;border:1px solid var(--edge);border-radius:10px;overflow:hidden;background:var(--bg)}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg span{display:flex;align-items:center;min-height:42px;padding:0 13px;font-weight:600;font-size:15px}
+.seg input:checked+span{background:var(--acc);color:var(--acc-ink)}
+.seg input:focus-visible+span{outline:3px solid var(--acc);outline-offset:-3px}
+.sub{color:var(--soft)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0e2a31;color:#e4eef0;padding:10px 16px;border-radius:10px;display:none;z-index:9;width:max-content;max-width:min(92vw,520px);text-align:center;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.28)}
+.toast.on{display:block}
+/* En pantallas grandes los botones del mapa suelen quedar abajo: el aviso sale arriba para no taparlos. */
+@media(min-width:960px){.toast{bottom:auto;top:16px}}
 details{border-top:1px solid light-dark(#cddcdd,#25404a);padding-top:10px}
 summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
-/* Portada (index.html) y «Crear» (crear.html). Lo que comparten con el editor está en base.css. */
+/* Todas las páginas menos el editor. Lo que comparten con él está en base.css. */
 .wrap{max-width:1400px;margin:0 auto;padding:0 16px}
 main p{margin:0;text-wrap:pretty}
 h1,h2{text-wrap:balance}
@@ -72,18 +85,16 @@ main h2{font-size:clamp(30px,3.6vw,46px)}
 .stars .wrap{display:grid;gap:12px;padding-top:clamp(36px,5vw,64px)}
 .pair{display:grid}
 .take{display:grid;gap:24px;justify-items:start;padding-block:clamp(36px,5vw,64px)}
-.take ul{list-style:none;margin:0;padding:0;display:grid;gap:20px 40px;width:100%}
+.take ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:20px 40px;width:100%}
 .take h3{font-size:24px;margin-bottom:4px}
 .foot{padding-bottom:40px;color:var(--soft);font-size:15px}
-.foot summary::before{content:"▸";width:1.2em}.foot details[open]>summary::before{content:"▾"}
-.foot ul{margin:4px 0 0;padding-left:20px;display:grid;gap:6px;max-width:80ch}
+main p a:not(.btn),main dd a,.foot a{color:var(--acc)}
 @media(min-width:860px){
   .hero .wrap{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center}
   .hero img{width:112%;margin:0 -12% 0 0}
   .same .wrap{grid-template-columns:1fr 1fr;gap:40px;align-items:start}
   .duo{grid-template-columns:7fr 5fr;gap:48px}
   .flip{grid-template-columns:5fr 6fr}.flip img{order:1}
-  .take ul{grid-template-columns:repeat(3,1fr)}
   .pair{grid-template-columns:1fr 1fr}
   .pair img+img{mask-image:linear-gradient(90deg,transparent,#000 24%)} /* que no se note dónde empieza la imagen */
 }
@@ -98,7 +109,7 @@ main h2{font-size:clamp(30px,3.6vw,46px)}
 .kind h2{font-size:26px}
 .kind .go{margin-top:auto;padding-top:8px}
 .kind .pri::after{content:"";position:absolute;inset:0;border-radius:13px} /* toda la tarjeta sirve para crear */
-.kind [data-resume]{position:relative;z-index:1}
+.kind [data-resume],.kind button{position:relative;z-index:1}
 .kind:has(.pri:hover){border-color:var(--acc)}
 .soon>img{filter:grayscale(1) brightness(.6)}
 .soon h2,.soon p{color:var(--soft)}
@@ -112,12 +123,52 @@ main h2{font-size:clamp(30px,3.6vw,46px)}
   .kind>div{padding:18px 20px 20px}
   .kind h2{font-size:32px}
 }
+
+/* ---------- Mis mundos ---------- */
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}
+.make>.sub,.none{margin-top:24px}
+.none{display:grid;gap:10px;justify-items:start;padding:clamp(20px,3vw,32px);border:1px dashed var(--edge);border-radius:14px}
+.none h2{font-size:28px}
+.none p{max-width:62ch}
+.make .kept{margin-top:20px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.kept .kind{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+.kept .kind>img{height:auto;aspect-ratio:4/3}
+.kept .kind h2{font-size:26px;overflow-wrap:anywhere}
+.kept .kind p{line-height:1.35}
+.kept .sub{font-size:15px}
+.kept .kind>div{padding-inline:16px}
+.kept .go{gap:8px}
+.kept .btn{padding:0 10px;font-size:15px}
+
+/* ---------- Actualizaciones ---------- */
+.log{list-style:none;margin:clamp(20px,3vw,36px) 0 0;padding:0}
+.log>li{display:grid;gap:10px;padding-block:clamp(18px,2.4vw,28px);border-top:1px solid var(--edge)}
+.log h2{font-size:34px}
+.log h3{font-size:24px;margin-bottom:8px}
+.log time{color:var(--soft);font-size:15px}
+.log ul{margin:0;padding-left:20px;display:grid;gap:8px;max-width:74ch}
+@media(min-width:760px){.log>li{grid-template-columns:220px minmax(0,1fr)}}
+
+/* ---------- Descargar (solo en la web) ---------- */
+.get{display:grid;gap:clamp(20px,3vw,48px);padding-block:clamp(12px,3vw,40px)}
+.get>div{display:grid;gap:14px;align-content:center}
+.get h1{font-size:clamp(38px,5vw,68px)}
+.get p{max-width:52ch}
+.get>div>p:not(.sub){font-size:clamp(17px,1.4vw,20px)}
+.get img{border-radius:14px;border:1px solid var(--edge)}
+.take ol{margin:0;padding-left:22px;display:grid;gap:10px;max-width:74ch}
+.more{width:100%;max-width:820px;display:grid;gap:8px}
+.more summary::before{content:"▸";width:1.2em}.more details[open]>summary::before{content:"▾"}
+.more dl{margin:8px 0 0;display:grid;gap:4px}
+.more dt{font-weight:600}
+.more dd{margin:0 0 8px;font:14px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+@media(min-width:860px){.get{grid-template-columns:5fr 7fr}}
 </style>
 </head>
 <body>
 <header class="top">
   <a class="brand" href="index.html">Forja de Mundos</a>
-  <nav aria-label="Páginas"><a href="index.html" aria-current="page">Inicio</a><a href="crear.html">Crear</a></nav>
+  <nav aria-label="Páginas"><a href="index.html" aria-current="page">Inicio</a><a href="crear.html">Crear</a><a href="actualizaciones.html">Actualizaciones</a><a href="descargar.html">Descargar</a></nav>
 </header>
 <main>
 <section class="space hero">
@@ -125,7 +176,7 @@ main h2{font-size:clamp(30px,3.6vw,46px)}
     <div class="heroT">
       <h1>Escribe una palabra y nace un mundo</h1>
       <p>Forja de Mundos crea mapas de planetas, lunas, estrellas y agujeros negros para tus historias y partidas de rol. Todo lo que ves en esta página salió de la palabra «Aldoria».</p>
-      <p class="go"><a class="btn pri" href="crear.html">Crear un mundo</a><a class="btn" data-resume href="editor.html" hidden></a></p>
+      <p class="go"><a class="btn pri" href="crear.html">Crear un mundo</a><a class="btn" data-resume href="editor.html" hidden></a><a class="btn" href="descargar.html">Descargar para PC</a></p>
     </div>
     <img src="img/portada.webp" width="1600" height="960" alt="Planeta con continentes verdes, océanos, nubes y un ancho anillo a su alrededor">
   </div>
@@ -181,31 +232,16 @@ main h2{font-size:clamp(30px,3.6vw,46px)}
 <section class="wrap take">
   <h2>Llévate tu mundo</h2>
   <ul>
-    <li><h3>Como imagen</h3><p>Guarda el mapa en PNG, listo para imprimir o para mostrarlo en tu partida.</p></li>
+        <li><h3>Como imagen</h3><p>Guarda el mapa en PNG, listo para imprimir o para mostrarlo en tu partida.</p></li>
     <li><h3>Como modelo 3D</h3><p>Ábrelo en Blender, Godot o Unity, o imprímelo en 3D.</p></li>
     <li><h3>Como código</h3><p>Un texto guarda el mundo con todos tus cambios. Quien lo pegue en la app abre el mismo mundo.</p></li>
+    <li><h3>En tu PC</h3><p>La app de Windows funciona sin internet y guarda tus mundos en una carpeta. <a href="descargar.html">Descárgala aquí</a>.</p></li>
   </ul>
   <a class="btn pri" href="crear.html">Crear un mundo</a>
 </section>
 </main>
 <footer class="wrap foot">
-  <details>
-    <summary>Forja de Mundos, versión 1.5.0: novedades</summary>
-    <ul>
-      <li>La semilla es ahora el terreno: cada palabra trae sus propios continentes, montañas y nombres. El agua, el clima y la vida los decides tú, y siguen como los dejaste aunque pruebes otra semilla.</li>
-      <li>El panel va en orden: terreno, clima, vida y naciones. Cada paso puede cambiar los que vienen después, nunca los anteriores.</li>
-      <li>Cada bioma ocupa justo el porcentaje que le pides, y lo mantiene aunque cambies el clima. Los que están en «Auto» se reparten el resto. Ninguno aparece por su cuenta: si eliges «Sin vida», así se queda.</li>
-      <li>La temperatura se lee en grados y también como distancia a su estrella, y ahora el mapa la sigue de verdad: con mucho frío se congelan hasta los mares, con mucho calor queda un desierto, y sin agua no crece nada solo.</li>
-      <li>Puedes pedir lo que quieras, aunque no sea realista. Cada paso te avisa qué no podría existir y por qué: por ejemplo, qué parte de una selva quedó donde hace demasiado frío.</li>
-      <li>Los mundos y los códigos que ya tenías se ven igual que antes. Solo toman el terreno y el clima nuevos si les cambias la semilla.</li>
-      <li>Desde la versión 1.4.0 hay cuatro mapas del mismo mundo: normal, naciones, biomas y relieve, cada uno con su leyenda. Las fronteras se pintan sobre el de naciones.</li>
-      <li>Desde la versión 1.3.0, «Crear» te pregunta primero qué quieres crear, y la app recuerda por separado el último planeta, la última estrella y el último agujero negro. Si creas otro, un botón bajo la semilla te devuelve al anterior.</li>
-      <li>Desde la versión 1.2.2, «Copiar código» incluye siempre tu último cambio. Antes no lo hacía si lo último que habías movido era la forma 3D o el color de los anillos: si compartiste un código así, vuelve a copiarlo.</li>
-      <li>Desde la versión 1.2.1, cada planeta tiene sus propias naciones. Al cambiar la semilla empiezas con fronteras limpias, y lo que hiciste en el planeta anterior queda guardado para cuando vuelvas a él.</li>
-      <li>Desde la versión 1.2.1, «Alta calidad» no cambia el mapa político: los países son siempre los de la calidad normal. Por eso, si guardaste un mundo en alta calidad con una versión más antigua, sus países y varios nombres cambian al abrirlo. El terreno y las fronteras que pintaste se mantienen.</li>
-      <li>Desde la versión 1.2.0, el título de un país sale de su gobierno. Por eso en mundos más antiguos algunos cambiaron: por ejemplo, la «Teocracia de Chura» ahora es el «Principado de Chura». Puedes elegir otro gobierno en el paso «Naciones».</li>
-    </ul>
-  </details>
+  <p>Forja de Mundos, versión 1.6.0. <a href="actualizaciones.html">Qué trajo cada versión</a></p>
 </footer>
 
 <script>
@@ -239,6 +275,9 @@ main h2{font-size:clamp(30px,3.6vw,46px)}
 
     /* Lo que se anuncia en «Crear» sin que se pueda usar todavía: en la web, nada. */
     soon: [],
+
+    /* Los mundos guardados en una carpeta son de la app de PC: aquí un mundo se lleva con su código. */
+    worlds: null,
 
     /* El motor va incrustado en <script id="gen">; se lanza como Worker desde un Blob. */
     createWorker() {
@@ -314,9 +353,9 @@ function realLine(el, lv, text) { el.replaceChildren(); if (lv && lv !== 'na') e
 /* Lo que se guarda en este navegador (en la app de PC, en su carpeta de datos). Es el único módulo que usa localStorage, y no necesita el
    motor: así la portada y «Crear» saben qué mundos hay guardados sin tener que cargarlo. */
 
-/* Lo que se puede crear. Las lunas y los gigantes gaseosos se hacen en el editor de planetas. */
-const KINDS = ['planeta', 'estrella', 'agujero'];
-const kindOf = body => (KINDS.includes(body) ? body : 'planeta');
+/* Lo que se puede crear, y cómo se llama: uno y varios. Las lunas y los gigantes gaseosos se hacen en el editor de planetas. */
+const KIND_NAMES = { planeta: ['Planeta o luna', 'Planetas y lunas'], estrella: ['Estrella', 'Estrellas'], agujero: ['Agujero negro', 'Agujeros negros'] };
+const KINDS = Object.keys(KIND_NAMES), kindOf = body => (KINDS.includes(body) ? body : 'planeta');
 
 const LAST_KEY = 'forja-mundos-v2', V1_KEY = 'forja-mundos';
 const lastKeyOf = kind => `${LAST_KEY}-${kind}`;
