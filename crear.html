@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-P3uxTzkM5USJ+Ki9NCubsDVJRBvSBasbutjNYYqHVOY=' 'sha256-Azw9DbNBInd6fFa70zxbrAYahlgOlDITD+5J06jmhXM='; style-src 'sha256-/zkGU0/Id5aDssAVhirUiPzZ5XeorbMrwO5wcqnGvsg=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-P3uxTzkM5USJ+Ki9NCubsDVJRBvSBasbutjNYYqHVOY=' 'sha256-u8vc659XY9gjuTWmzu9wsU4hA3Q3vxD0lqlTrYGcvvU='; style-src 'sha256-/zkGU0/Id5aDssAVhirUiPzZ5XeorbMrwO5wcqnGvsg=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crear · Forja de Mundos</title>
 <meta name="description" content="Elige qué crear: un planeta o una luna, una estrella o un agujero negro. Empieza con una semilla al azar; después puedes escribir la tuya y cambiar todo lo demás.">
@@ -11,7 +11,7 @@
 <meta property="og:title" content="¿Qué quieres crear? · Forja de Mundos">
 <meta property="og:description" content="Elige qué crear: un planeta o una luna, una estrella o un agujero negro. Empieza con una semilla al azar; después puedes escribir la tuya y cambiar todo lo demás.">
 <meta property="og:url" content="https://nothngsnull.github.io/forja-de-mundos/crear.html">
-<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.7.0">
+<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.8.0">
 <meta property="og:image:alt" content="Mapa de un planeta inventado con continentes, océanos y naciones">
 <meta property="og:locale" content="es_CL">
 <meta name="twitter:card" content="summary_large_image">
@@ -310,13 +310,12 @@ const readSystem = key => { const s = readSaved(key); return s && typeof s === '
 const lastSystem = () => readSystem(SYSTEM_KEY), keepSystem = (sys, title) => writeSaved(SYSTEM_KEY, { ...sys, title });
 /* El que estaba abierto antes, si se dejó con cambios sin guardar: así se puede volver a él. */
 const systemBefore = () => readSystem(BEFORE_KEY), keepBefore = sys => writeSaved(BEFORE_KEY, sys);
-/* Lo que el sistema solar le pidió al editor, para que al guardarlo vuelva a su lugar. as: para qué es ('star', 'planet', 'moon', o 'edit' si ya estaba en el sistema);
-   uid: el planeta de esa luna, o el cuerpo que se edita; kind: qué crear (una clave de FIRST, en on-body.mjs); code, name, from y file: el mundo que se edita, cómo se llama en el
-   sistema, y el archivo de donde salió y su nombre; title y mark: el sistema que lo espera; open: si el editor ya empezó con él. */
+/* El mundo que el sistema solar le pasó al editor, y que el editor le devuelve por aquí mismo. uid: su número en el sistema; code y name: su código y cómo se llama ahí; from y file:
+   el archivo de «Mis mundos» que es igual a él y su nombre ('' si no está guardado); title y mark: el sistema que lo espera; open: si el editor ya empezó con él. Dice si quedó guardado. */
 const keepOrder = order => writeSaved(ORDER_KEY, order);
 function lastOrder() {
-  const o = readSaved(ORDER_KEY); if (!o || typeof o !== 'object' || !['star', 'planet', 'moon', 'edit'].includes(o.as)) return null;
-  const text = v => (typeof v === 'string' ? v : ''); return { as: o.as, uid: +o.uid || 0, kind: text(o.kind), code: text(o.code), name: text(o.name), from: text(o.from), file: text(o.file), title: text(o.title), mark: text(o.mark), open: !!o.open };
+  const o = readSaved(ORDER_KEY); if (!o || typeof o !== 'object' || !(o.uid > 0) || !o.code || typeof o.code !== 'string') return null;
+  const text = v => (typeof v === 'string' ? v : ''); return { uid: +o.uid, code: o.code, name: text(o.name), from: text(o.from), file: text(o.file), title: text(o.title), mark: text(o.mark), open: !!o.open };
 }
 
 /* Cómo se nombra un mundo en un botón: su semilla entre comillas, acortada si es muy larga. */

@@ -40,13 +40,14 @@ Se descarga desde la página: https://nothngsnull.github.io/forja-de-mundos/desc
 | ![Estrella con cuatro planetas a su alrededor, uno de ellos con anillos](img/sistema.webp) | ![La página «Mis mundos» de la app, con varios mundos guardados y sus imágenes](img/app.webp) |
 | Sistemas solares en movimiento | Tus mundos, guardados en una carpeta |
 
-## Novedades de la versión 1.7.0
+## Novedades de la versión 1.8.0
 
-- La app de PC tiene una página nueva, «Sistema solar». Pones una estrella o un agujero negro al centro, con planetas y lunas alrededor, y los ves dar vueltas en 3D.
-- Se arma con los mundos que guardaste, con otros que creas desde ahí mismo o con unos al azar.
-- Puedes cambiar la distancia de cada planeta y de cada luna escribiéndola, con un deslizador o arrastrando el mundo a otra órbita. También cambias la forma y la inclinación de su órbita, y hacia qué lado gira.
-- Cada planeta muestra cuánto dura su año, qué temperatura tendría ahí y cuánta luz recibe. Si algo no sería realista, te avisa y te explica por qué, pero no te lo impide.
-- Los sistemas también se guardan en «Mis mundos». Cada uno lleva adentro todos sus mundos: si se lo pasas a alguien, se abre igual.
-- Es solo de la app de PC, porque dibuja muchos mundos a la vez y en un navegador podría ir lento.
+- En la página «Sistema solar» de la app de PC, la zona habitable se ve en tres franjas: muy justa, templada y fría. Salen en el dibujo, bajo la distancia de cada planeta y en una leyenda que dice qué pasaría con sus mares.
+- Los mundos nuevos se crean ahí mismo. Eliges un tipo (rocoso, con océanos, desierto, helado, gigante gaseoso o uno al azar) y entra de inmediato. Las estrellas y los agujeros negros también tienen sus tipos.
+- Su tamaño, su agua y su temperatura se cambian en el panel, sin salir del sistema. Para todo lo demás, «Editar a fondo» abre el editor, y vuelves con los cambios sin tener que guardarlo antes.
+- Si no sabes por dónde partir, «Armar uno al azar» crea una estrella con sus planetas y sus lunas, para que lo cambies a tu gusto.
+- Puedes guardar en «Mis mundos» cualquier mundo del sistema, para usarlo en otro.
+- En las dos versiones, la ficha de cada estrella usa los límites nuevos de la zona habitable, más amplios que antes, y dice cuál es su parte más templada.
+- Los mundos y los sistemas que ya tenías se abren igual que antes. Los sistemas solares siguen siendo solo de la app de PC.
 
 Lo que trajo cada versión anterior está en https://nothngsnull.github.io/forja-de-mundos/actualizaciones.html
