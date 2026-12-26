@@ -19,14 +19,16 @@ Todo funciona en el navegador, sin instalar nada: `index.html` es la portada, `c
 
 ## App de PC
 
-También hay una app para Windows. Hace lo mismo sin conexión a internet y además guarda tus mundos en una carpeta de tu PC.
+También hay una app para Windows. Hace lo mismo sin conexión a internet, guarda tus mundos en una carpeta de tu PC y además los junta en sistemas solares: una estrella o un agujero negro al centro, con planetas y lunas que dan vueltas en 3D.
 Se descarga desde la página: https://nothngsnull.github.io/forja-de-mundos/descargar.html
 
-## Novedades de la versión 1.6.0
+## Novedades de la versión 1.7.0
 
-- En la app de PC, «Guardar mundo» deja el mundo en una carpeta tuya, Documentos › Forja de Mundos. Para volver a él ya no hace falta copiar su código.
-- La página «Mis mundos», también de la app de PC, los muestra con su imagen. Desde ahí los abres, sacas una copia para respaldarla o compartirla, e importas los que te pasen.
-- En las dos versiones puedes elegir el color de la vegetación, igual que el de los árboles. Pinta las praderas, la sabana y la tundra.
-- La web tiene dos páginas nuevas: una reúne lo que trajo cada versión y la otra es para descargar la app de PC.
+- La app de PC tiene una página nueva, «Sistema solar». Pones una estrella o un agujero negro al centro, con planetas y lunas alrededor, y los ves dar vueltas en 3D.
+- Se arma con los mundos que guardaste, con otros que creas desde ahí mismo o con unos al azar.
+- Puedes cambiar la distancia de cada planeta y de cada luna escribiéndola, con un deslizador o arrastrando el mundo a otra órbita. También cambias la forma y la inclinación de su órbita, y hacia qué lado gira.
+- Cada planeta muestra cuánto dura su año, qué temperatura tendría ahí y cuánta luz recibe. Si algo no sería realista, te avisa y te explica por qué, pero no te lo impide.
+- Los sistemas también se guardan en «Mis mundos». Cada uno lleva adentro todos sus mundos: si se lo pasas a alguien, se abre igual.
+- Es solo de la app de PC, porque dibuja muchos mundos a la vez y en un navegador podría ir lento.
 
 Lo que trajo cada versión anterior está en https://nothngsnull.github.io/forja-de-mundos/actualizaciones.html

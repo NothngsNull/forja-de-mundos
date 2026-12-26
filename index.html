@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-la81BIgebrdUM4Pz28jfl+5F8lwuu+yLo6NP7R3ZIX4=' 'sha256-Eye1v3ZQ1EDXyZAiAVoY+ZgqhsvyYi8f48u2Ycl2OcY='; style-src 'sha256-ZaHBcF0loeYAlkS695haotstzjljZo1vm4Wx50fjyIM=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-P3uxTzkM5USJ+Ki9NCubsDVJRBvSBasbutjNYYqHVOY=' 'sha256-Azw9DbNBInd6fFa70zxbrAYahlgOlDITD+5J06jmhXM='; style-src 'sha256-/zkGU0/Id5aDssAVhirUiPzZ5XeorbMrwO5wcqnGvsg=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Forja de Mundos</title>
 <meta name="description" content="Crea mapas de planetas, lunas, gigantes gaseosos, estrellas y agujeros negros a partir de una semilla, para rol y ciencia ficción: la misma semilla siempre forja el mismo mundo. Naciones con fronteras que se pintan, vista 3D con corte del interior, avisos de realismo y exportación a PNG y modelos 3D.">
@@ -11,7 +11,7 @@
 <meta property="og:title" content="Forja de Mundos: generador de planetas, estrellas y agujeros negros">
 <meta property="og:description" content="Crea mapas de planetas, lunas, gigantes gaseosos, estrellas y agujeros negros a partir de una semilla, para rol y ciencia ficción: la misma semilla siempre forja el mismo mundo. Naciones con fronteras que se pintan, vista 3D con corte del interior, avisos de realismo y exportación a PNG y modelos 3D.">
 <meta property="og:url" content="https://nothngsnull.github.io/forja-de-mundos/">
-<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.6.0">
+<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.7.0">
 <meta property="og:image:alt" content="Mapa de un planeta inventado con continentes, océanos y naciones">
 <meta property="og:locale" content="es_CL">
 <meta name="twitter:card" content="summary_large_image">
@@ -111,10 +111,6 @@ main p a:not(.btn),main dd a,.foot a{color:var(--acc)}
 .kind .pri::after{content:"";position:absolute;inset:0;border-radius:13px} /* toda la tarjeta sirve para crear */
 .kind [data-resume],.kind button{position:relative;z-index:1}
 .kind:has(.pri:hover){border-color:var(--acc)}
-.soon>img{filter:grayscale(1) brightness(.6)}
-.soon h2,.soon p{color:var(--soft)}
-.lock{display:inline-flex;align-items:center;gap:8px;border-style:dashed;background:none;color:var(--soft);cursor:default}
-.lock svg{flex:none}
 @media(min-width:620px){.kinds:has(:nth-child(4)){grid-template-columns:1fr 1fr}} /* con cuatro opciones, dos por fila: así se ven todas de una vez */
 @media(min-width:1100px){
   .kinds,.kinds:has(:nth-child(4)){grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
@@ -235,13 +231,13 @@ main p a:not(.btn),main dd a,.foot a{color:var(--acc)}
         <li><h3>Como imagen</h3><p>Guarda el mapa en PNG, listo para imprimir o para mostrarlo en tu partida.</p></li>
     <li><h3>Como modelo 3D</h3><p>Ábrelo en Blender, Godot o Unity, o imprímelo en 3D.</p></li>
     <li><h3>Como código</h3><p>Un texto guarda el mundo con todos tus cambios. Quien lo pegue en la app abre el mismo mundo.</p></li>
-    <li><h3>En tu PC</h3><p>La app de Windows funciona sin internet y guarda tus mundos en una carpeta. <a href="descargar.html">Descárgala aquí</a>.</p></li>
+    <li><h3>En tu PC</h3><p>La app de Windows funciona sin internet, guarda tus mundos en una carpeta y los junta en sistemas solares. <a href="descargar.html">Descárgala aquí</a>.</p></li>
   </ul>
   <a class="btn pri" href="crear.html">Crear un mundo</a>
 </section>
 </main>
 <footer class="wrap foot">
-  <p>Forja de Mundos, versión 1.6.0. <a href="actualizaciones.html">Qué trajo cada versión</a></p>
+  <p>Forja de Mundos, versión 1.7.0. <a href="actualizaciones.html">Qué trajo cada versión</a></p>
 </footer>
 
 <script>
@@ -272,9 +268,6 @@ main p a:not(.btn),main dd a,.foot a{color:var(--acc)}
   window.ForjaPlatform = Object.freeze({
     name: 'web',
     noSaveMessage: 'La descarga no está disponible en esta vista. Abre el mapa en un navegador para exportarlo.',
-
-    /* Lo que se anuncia en «Crear» sin que se pueda usar todavía: en la web, nada. */
-    soon: [],
 
     /* Los mundos guardados en una carpeta son de la app de PC: aquí un mundo se lleva con su código. */
     worlds: null,
@@ -323,32 +316,6 @@ main p a:not(.btn),main dd a,.foot a{color:var(--acc)}
 (function () {
 'use strict';
 {
-/* ===== dom.mjs ===== */
-/* Acceso a la página: buscar elementos, avisos, y piezas que se repiten (filas de datos, listas, etiquetas de realismo). */
-
-/* La plataforma (web o escritorio) se inyecta antes de este archivo: ver js/platform/*.js */
-const PLATFORM = window.ForjaPlatform;
-if (!PLATFORM) throw new Error('Falta el adaptador de plataforma (ForjaPlatform).');
-const $ = id => document.getElementById(id);
-const cv = $('map'); // el lienzo del mapa 2D
-/* Escapa texto antes de insertarlo como HTML y valida colores, para que ningún dato pueda inyectar marcado. */
-const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
-const safeHex = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#808080';
-/* Aplica colores con CSSOM (permitido por la CSP estricta) en vez de atributos style en línea. */
-function paintSwatches(root) { root.querySelectorAll('[data-c]').forEach(el => el.style.setProperty('--c', el.dataset.c)); root.querySelectorAll('[data-bg]').forEach(el => { el.style.background = el.dataset.bg; }); }
-function busy(t) { $('busy').classList.toggle('on', !!t); if (t) $('busyTxt').textContent = t; }
-let toastT;
-// los avisos largos se quedan más tiempo, para alcanzar a leerlos
-function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), Math.max(3400, t.length * 60)); }
-/* Marca en un grupo de opciones la que tiene ese valor y desmarca las demás. */
-function setRadio(name, value) { document.querySelectorAll(`input[name=${name}]`).forEach(e => { e.checked = e.value === String(value); }); }
-function factRows(id, rows) { $(id).replaceChildren(...rows.map(([k, v]) => { const d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; d.append(dt, dd); return d; })); }
-function liItem(col, title, sub) { const li = document.createElement('li'), sw = document.createElement('span'), box = document.createElement('div'), b = document.createElement('b'), sm = document.createElement('small'); sw.className = 'dot'; sw.style.background = col; b.textContent = title; sm.textContent = sub; box.append(b, ' ', sm); li.append(sw, box); return li; }
-function plainLi(text) { const li = document.createElement('li'); li.style.display = 'block'; li.textContent = text; return li; }
-const BADGE = { ok: 'Realista', raro: 'Inusual', irreal: 'Poco realista' };
-function badge(lv) { const b = document.createElement('b'); b.className = 'bd ' + lv; b.textContent = BADGE[lv]; return b; }
-function realLine(el, lv, text) { el.replaceChildren(); if (lv && lv !== 'na') el.append(badge(lv)); const s = document.createElement('span'); s.textContent = text; el.append(s); }
-
 /* ===== saved.mjs ===== */
 /* Lo que se guarda en este navegador (en la app de PC, en su carpeta de datos). Es el único módulo que usa localStorage, y no necesita el
    motor: así la portada y «Crear» saben qué mundos hay guardados sin tener que cargarlo. */
@@ -359,9 +326,11 @@ const KINDS = Object.keys(KIND_NAMES), kindOf = body => (KINDS.includes(body) ? 
 
 const LAST_KEY = 'forja-mundos-v2', V1_KEY = 'forja-mundos';
 const lastKeyOf = kind => `${LAST_KEY}-${kind}`;
+const SYSTEM_KEY = `${LAST_KEY}-sistema`, BEFORE_KEY = `${SYSTEM_KEY}-antes`, ORDER_KEY = `${SYSTEM_KEY}-encargo`; // el último sistema solar (solo en la app de PC), y el que estaba antes que él
 const memory = new Map(); // lo escrito desde que se abrió la página: es lo que vale si el navegador no deja guardar o no queda espacio
 function readSaved(key) { try { return JSON.parse(memory.get(key) ?? localStorage.getItem(key)); } catch (e) { return null; } }
-function writeSaved(key, data) { const text = JSON.stringify(data); memory.set(key, text); try { localStorage.setItem(key, text); } catch (e) { /* queda en memoria */ } }
+/* Dice si quedó guardado; si no, queda en memoria hasta que se cierre la página. */
+function writeSaved(key, data) { const text = JSON.stringify(data); memory.set(key, text); try { localStorage.setItem(key, text); return true; } catch (e) { return false; } }
 
 /* El mundo abierto se guarda dos veces: como el último y como el último de su tipo. Hasta la 1.2.2 se guardaba solo como el último: por eso,
    antes de ocupar su lugar por primera vez, se copia el que había. Así, crear una estrella no borra el planeta que quedó de esa versión. */
@@ -379,27 +348,35 @@ function lastWorld(kind) {
   const first = !kind || kind === 'planeta' ? get(V1_KEY) : null; return first && { ...first, v: 1 };
 }
 
+/* El último sistema solar, tal cual: quien lo abra debe validarlo (cleanSystem, en solar.mjs). title: su nombre, para mostrarlo sin tener que leerlo entero. */
+const readSystem = key => { const s = readSaved(key); return s && typeof s === 'object' && typeof s.title === 'string' ? s : null; };
+const lastSystem = () => readSystem(SYSTEM_KEY), keepSystem = (sys, title) => writeSaved(SYSTEM_KEY, { ...sys, title });
+/* El que estaba abierto antes, si se dejó con cambios sin guardar: así se puede volver a él. */
+const systemBefore = () => readSystem(BEFORE_KEY), keepBefore = sys => writeSaved(BEFORE_KEY, sys);
+/* Lo que el sistema solar le pidió al editor, para que al guardarlo vuelva a su lugar. as: para qué es ('star', 'planet', 'moon', o 'edit' si ya estaba en el sistema);
+   uid: el planeta de esa luna, o el cuerpo que se edita; kind: qué crear (una clave de FIRST, en on-body.mjs); code, name, from y file: el mundo que se edita, cómo se llama en el
+   sistema, y el archivo de donde salió y su nombre; title y mark: el sistema que lo espera; open: si el editor ya empezó con él. */
+const keepOrder = order => writeSaved(ORDER_KEY, order);
+function lastOrder() {
+  const o = readSaved(ORDER_KEY); if (!o || typeof o !== 'object' || !['star', 'planet', 'moon', 'edit'].includes(o.as)) return null;
+  const text = v => (typeof v === 'string' ? v : ''); return { as: o.as, uid: +o.uid || 0, kind: text(o.kind), code: text(o.code), name: text(o.name), from: text(o.from), file: text(o.file), title: text(o.title), mark: text(o.mark), open: !!o.open };
+}
+
 /* Cómo se nombra un mundo en un botón: su semilla entre comillas, acortada si es muy larga. */
 function seedName(seed) { const chars = [...String(seed).trim()]; return `«${chars.length > 28 ? `${chars.slice(0, 27).join('')}…` : chars.join('')}»`; }
 
 /* ===== pages.mjs ===== */
-/* Portada (index.html) y «Crear» (crear.html): ofrecen seguir con lo que ya se hizo y muestran lo que viene más adelante. Los demás enlaces
-   están en el HTML. No cargan el motor, así que abren al instante. */
+/* Portada (index.html) y «Crear» (crear.html): ofrecen seguir con lo que ya se hizo. Los demás enlaces están en el HTML. No cargan el motor, así que abren al instante. */
 
+/* El último sistema solar, si ya lleva algo. */
+function systemLeft() { const s = lastSystem(); return s && (s.star || (Array.isArray(s.planets) && s.planets.length)) ? { seed: s.title } : null; }
 /* Cada enlace «Seguir» nombra el mundo que abre, y solo se ve si hay uno guardado (de un tipo, si lo pide: data-resume="estrella"). */
 function showResume() {
   for (const a of document.querySelectorAll('[data-resume]')) {
-    const w = lastWorld(a.dataset.resume); a.hidden = !w; if (w) a.textContent = `Seguir con ${seedName(w.seed)}`;
+    const w = a.dataset.resume === 'sistema' ? systemLeft() : lastWorld(a.dataset.resume); a.hidden = !w; if (w) a.textContent = `Seguir con ${seedName(w.seed)}`;
   }
 }
-/* Opciones de «Crear» que todavía no se pueden usar: las decide la plataforma. */
-function addSoon({ name, text, image }) {
-  const li = $('soonT').content.cloneNode(true);
-  li.querySelector('h2').textContent = name; li.querySelector('p').textContent = text; li.querySelector('img').src = image;
-  $('kinds').append(li);
-}
 
-if ($('kinds')) PLATFORM.soon.forEach(addSoon);
 showResume();
 window.addEventListener('pageshow', e => { if (e.persisted) showResume(); }); // al volver con «Atrás», la página puede no cargarse de nuevo
 }

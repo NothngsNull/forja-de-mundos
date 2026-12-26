@@ -2,16 +2,16 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-ZaHBcF0loeYAlkS695haotstzjljZo1vm4Wx50fjyIM=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-/zkGU0/Id5aDssAVhirUiPzZ5XeorbMrwO5wcqnGvsg=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Descargar · Forja de Mundos</title>
-<meta name="description" content="Descarga Forja de Mundos para Windows: crea planetas, estrellas y agujeros negros sin conexión a internet y guarda tus mundos en una carpeta de tu PC.">
+<meta name="description" content="Descarga Forja de Mundos para Windows: crea planetas, estrellas y agujeros negros, júntalos en sistemas solares y guárdalos en tu PC, sin conexión a internet.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Forja de Mundos">
 <meta property="og:title" content="Descargar para PC · Forja de Mundos">
-<meta property="og:description" content="Descarga Forja de Mundos para Windows: crea planetas, estrellas y agujeros negros sin conexión a internet y guarda tus mundos en una carpeta de tu PC.">
+<meta property="og:description" content="Descarga Forja de Mundos para Windows: crea planetas, estrellas y agujeros negros, júntalos en sistemas solares y guárdalos en tu PC, sin conexión a internet.">
 <meta property="og:url" content="https://nothngsnull.github.io/forja-de-mundos/descargar.html">
-<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.6.0">
+<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.7.0">
 <meta property="og:image:alt" content="Mapa de un planeta inventado con continentes, océanos y naciones">
 <meta property="og:locale" content="es_CL">
 <meta name="twitter:card" content="summary_large_image">
@@ -111,10 +111,6 @@ main p a:not(.btn),main dd a,.foot a{color:var(--acc)}
 .kind .pri::after{content:"";position:absolute;inset:0;border-radius:13px} /* toda la tarjeta sirve para crear */
 .kind [data-resume],.kind button{position:relative;z-index:1}
 .kind:has(.pri:hover){border-color:var(--acc)}
-.soon>img{filter:grayscale(1) brightness(.6)}
-.soon h2,.soon p{color:var(--soft)}
-.lock{display:inline-flex;align-items:center;gap:8px;border-style:dashed;background:none;color:var(--soft);cursor:default}
-.lock svg{flex:none}
 @media(min-width:620px){.kinds:has(:nth-child(4)){grid-template-columns:1fr 1fr}} /* con cuatro opciones, dos por fila: así se ven todas de una vez */
 @media(min-width:1100px){
   .kinds,.kinds:has(:nth-child(4)){grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
@@ -174,14 +170,21 @@ main p a:not(.btn),main dd a,.foot a{color:var(--acc)}
 <section class="wrap get">
   <div>
     <h1>Forja de Mundos en tu PC</h1>
-    <p>Hace todo lo que ves en esta página, funciona sin internet y guarda tus mundos en una carpeta de tu computador.</p>
-    <p class="go"><a class="btn pri" href="https://github.com/NothngsNull/forja-de-mundos/releases/download/v1.6.0/Forja-de-Mundos-1.6.0-instalador.exe">Descargar para Windows</a></p>
-    <p class="sub">Versión 1.6.0 · 124 MB · Windows 10 u 11 de 64 bits</p>
+    <p>Hace todo lo que ves en esta página y además arma sistemas solares con tus mundos. Los guarda en una carpeta de tu computador y funciona sin internet.</p>
+    <p class="go"><a class="btn pri" href="https://github.com/NothngsNull/forja-de-mundos/releases/download/v1.7.0/Forja-de-Mundos-1.7.0-instalador.exe">Descargar para Windows</a></p>
+    <p class="sub">Versión 1.7.0 · 124 MB · Windows 10 u 11 de 64 bits</p>
   </div>
-  <img src="img/app.webp" width="1280" height="840" alt="La página «Mis mundos» de la app, con varios planetas, una estrella y un agujero negro guardados">
+  <img src="img/app.webp" width="1280" height="840" alt="La página «Mis mundos» de la app, con un sistema solar, varios planetas, una estrella y un agujero negro guardados">
+</section>
+<section class="wrap duo">
+  <img src="img/sistema.webp" width="800" height="600" loading="lazy" alt="Estrella con cuatro planetas a su alrededor, uno de ellos con anillos">
+  <div>
+    <h2>Arma sistemas solares</h2>
+    <p>Pon tus mundos a dar vueltas alrededor de una estrella, cada planeta con sus lunas. Acerca o aleja cada uno y mira cómo cambian su año y su temperatura.</p>
+  </div>
 </section>
 <section class="wrap take">
-  <h2>Lo que tiene de más</h2>
+  <h2>Qué más tiene</h2>
   <ul>
     <li><h3>Mis mundos</h3><p>Guarda cada mundo con su imagen y vuelve a abrirlo cuando quieras, sin copiar códigos.</p></li>
     <li><h3>Cada cosa en su carpeta</h3><p>Los mundos, los mapas y los modelos 3D quedan ordenados dentro de Documentos. Puedes respaldarlos o pasárselos a alguien.</p></li>
@@ -197,12 +200,12 @@ main p a:not(.btn),main dd a,.foot a{color:var(--acc)}
   <div class="more">
     <details>
       <summary>Usarla sin instalar</summary>
-      <p>Descarga la <a href="https://github.com/NothngsNull/forja-de-mundos/releases/download/v1.6.0/Forja-de-Mundos-1.6.0-windows-x64.zip">versión comprimida</a> (.zip, 155 MB), descomprímela en una carpeta y abre «Forja de Mundos.exe».</p>
+      <p>Descarga la <a href="https://github.com/NothngsNull/forja-de-mundos/releases/download/v1.7.0/Forja-de-Mundos-1.7.0-windows-x64.zip">versión comprimida</a> (.zip, 155 MB), descomprímela en una carpeta y abre «Forja de Mundos.exe».</p>
     </details>
     <details>
       <summary>Comprobar que la descarga está completa</summary>
       <p>Cada archivo tiene una huella SHA-256. Si la del tuyo es la misma, es exactamente el que se publicó. En Windows la calculas en PowerShell, con Get-FileHash y el nombre del archivo.</p>
-      <dl><dt>Forja-de-Mundos-1.6.0-instalador.exe</dt><dd>78ac3659fa3ddfbadffb1cf9ad676a2c2c7485752e04b5114e4bd9084d58e024</dd><dt>Forja-de-Mundos-1.6.0-windows-x64.zip</dt><dd>0e37b1d37c839be26192628116add19948164fdac3373c2e0302a98e88aa54a6</dd></dl>
+      <dl><dt>Forja-de-Mundos-1.7.0-instalador.exe</dt><dd>96eebf64c0bf679e36c7abad42bf2ca06e3d2971d28bf6ee04b47cfca37096f4</dd><dt>Forja-de-Mundos-1.7.0-windows-x64.zip</dt><dd>5bf2ace5cb67b9eeb2571750c430894c46d6b07dfe02ac2b67a8c420181d5cd6</dd></dl>
     </details>
     <details>
       <summary>Versiones anteriores</summary>

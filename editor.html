@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QBKYhIxDmCpd4ruFs8mEfOEnN++ukpZ3DfiTzfi49bg=' 'sha256-NP1MrRltc6GOzlGJBhppqINx+gGFdZM+lEQT3C4A3V8=' 'sha256-la81BIgebrdUM4Pz28jfl+5F8lwuu+yLo6NP7R3ZIX4=' 'sha256-HHwYakEGYM1bdQwxnva1lmAmxicMInpCJju6yuYgwAA='; style-src 'sha256-BKXX8imDR1OllKr3WWuNYAjLeuCJrV5TVPwVOT3MyPY=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; worker-src blob:; child-src blob:; img-src blob: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VLpIMZ8FnhTBOQ6LnhEpa95yqACzGc9y0mD4+JJtBpM=' 'sha256-/d3yFv4Na9LkzYE+fcu5SnRlvJYpY7XQSLYK56TzbaU=' 'sha256-P3uxTzkM5USJ+Ki9NCubsDVJRBvSBasbutjNYYqHVOY=' 'sha256-nefom+dOf3SXVFCZuHHyFSSZBB0Ik1zt1ah/y17ytCk='; style-src 'sha256-yC9u/Rnb/L9iSvZ6kwKyenXbLhkoAbMGmW3W72K2zLY=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; worker-src blob:; child-src blob:; img-src blob: data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Editor · Forja de Mundos</title>
 <meta name="description" content="Forja un planeta, una luna, una estrella o un agujero negro a partir de una semilla: míralo en mapa o en 3D, cámbiale lo que quieras y expórtalo.">
@@ -11,7 +11,7 @@
 <meta property="og:title" content="Editor de mundos · Forja de Mundos">
 <meta property="og:description" content="Forja un planeta, una luna, una estrella o un agujero negro a partir de una semilla: míralo en mapa o en 3D, cámbiale lo que quieras y expórtalo.">
 <meta property="og:url" content="https://nothngsnull.github.io/forja-de-mundos/editor.html">
-<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.6.0">
+<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.7.0">
 <meta property="og:image:alt" content="Mapa de un planeta inventado con continentes, océanos y naciones">
 <meta property="og:locale" content="es_CL">
 <meta name="twitter:card" content="summary_large_image">
@@ -65,6 +65,11 @@ summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:
 .intro h1{font-size:clamp(28px,4vw,36px)}
 .keep{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
 .keep span{color:var(--soft);font-size:15px}
+/* Un recado con sus botones al lado: a qué sistema va este mundo, o que hay algo más nuevo */
+.back{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid var(--edge);border-radius:10px;background:var(--bg)}
+.back .btn{min-height:36px;font-size:15px}
+.back .go{display:flex;flex-wrap:wrap;gap:8px}
+.intro .back{flex-basis:100%;margin-top:10px}
 .ask{width:min(92vw,470px);padding:18px 20px 20px}
 .ask[open]{display:grid;gap:12px}
 .ask .go{display:flex;flex-wrap:wrap;gap:8px}
@@ -257,7 +262,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     <button class="btn pri" id="keepBtn" type="button" title="Ctrl + S">Guardar mundo</button>
   </div>
   <p id="kindP"></p>
-</div>
+  </div>
 <section class="mapSec" aria-label="Mapa">
   <div class="looks">
     <div class="maps rk">
@@ -2663,9 +2668,12 @@ function runPipeline(c, prog) {
   return out;
 }
 
+/* El nombre que lleva el mundo de esa semilla: es el mismo que sale al forjarlo. */
+function worldNameOf(seed, lang) { return makeNamer(seed, lang).word(); }
+
 /* Lo único que pueden usar el modelo, la interfaz y las pruebas. */
 globalThis.ForjaEngine = Object.freeze({
-  runPipeline: runPipeline, starVisual: starVisual, GOVS: GOVS, TECHS: TECHS, govById: govById, OWN_ID: OWN_ID,
+  runPipeline: runPipeline, worldNameOf: worldNameOf, starVisual: starVisual, GOVS: GOVS, TECHS: TECHS, govById: govById, OWN_ID: OWN_ID,
   provFind: provFind, provFlood: provFlood, provFillHoles: provFillHoles,
   clamp: clamp, smooth: smooth, lerp: lerp, makeRng: makeRng, makeNoise3: makeNoise3, fbm: fbm, hex2rgb: hex2rgb, mixc: mixc, rgbHex: rgbHex,
   grassAuto: grassAuto
@@ -2836,7 +2844,12 @@ function handBefore(w) { return GROUND.filter(k => k === 'craters' ? w.craters !
    El ajuste temp (0 a 1) es la temperatura media, de −55 a 85 °C. Alrededor de una estrella como el Sol, y con un aire como el de la Tierra
    (refleja el 30 % de la luz y retiene 33 °C), a cada temperatura le corresponde una sola distancia: es el mismo ajuste leído de dos formas. */
 const tempOf = t => -55 + 140 * t, meanTemp = (t, lava) => Math.round(tempOf(t) + (lava ? 160 : 0)); // los mares de lava calientan todo el aire
-const sunDist = t => Math.pow(278.5 * Math.pow(0.7, 0.25) / (tempOf(t) + 273.15 - 33), 2); // 1 = la de la Tierra al Sol
+const SUNLIT = 278.5 * Math.pow(0.7, 0.25), sunDist = t => Math.pow(SUNLIT / (tempOf(t) + 273.15 - 33), 2); // 1 = la de la Tierra al Sol
+/* Lo mismo al revés: los grados que tendría a esa distancia, y qué ajuste les corresponde (el ajuste no pasa de 0 ni de 1; los grados, sí). */
+const tempAt = d => SUNLIT / Math.sqrt(d) + 33 - 273.15, knobOf = deg => clamp((deg + 55) / 140, 0, 1);
+/* En un gigante gaseoso, que no tiene suelo, el ajuste es la temperatura de sus nubes (en K), y la distancia sale de comparar con Júpiter: 165 K a
+   5,2 veces la de la Tierra. Con eso Saturno, Urano y Neptuno también quedan cerca de su valor real. */
+const cloudTemp = t => t <= 0.75 ? 50 + 230 * t : 222.5 + (t - 0.75) / 0.25 * 1300, cloudDist = t => Math.pow(376 / cloudTemp(t), 2), cloudTempAt = d => 376 / Math.sqrt(d);
 
 /* ---------- Textos de cantidades ---------- */
 const nfSig = v => v >= 1000 ? NF.format(Math.round(v)) : v >= 10 ? nf1.format(v) : v >= 0.1 ? nf2.format(v) : v >= 0.001 ? nf2s.format(v) : v.toExponential(1).replace('.', ',');
@@ -3112,8 +3125,8 @@ function decodeCode(text) {
 globalThis.ForjaModel = Object.freeze({
   NF, nf1, nf2, nfSig, bigTxt, qty, yearsTxt, sunMassTxt, roundK, MJ_SUN,
   TERR, SEAS, BIO, NATURAL, WATERS, TREE_PRESETS, GRASS_PRESETS, ATMS, ATM_NOTES, CORE_T, MANTLE_T, GAS_PRESETS, GAS_AREAS, RINGS, AREAS, STAR_AREAS, BH_MASSES, STAGES, MEGAS, DISKS,
-  DEF, NAT_OWN, NAME_MAX, COLORS_MAX, clone, natBiomes, areaLimitsFor, cleanSeed, cleanName, sanitize, fromV1, encodeCode, decodeCode,
-  GROUND, inGround, seedKey, moonLike, cratersOf, groundOf, newWorld, fixShare, meanTemp, sunDist,
+  DEF, NAT_OWN, NAME_MAX, COLORS_MAX, clone, natBiomes, areaLimitsFor, cleanSeed, cleanName, sanitize, fromV1, toB64, fromB64, encodeCode, decodeCode,
+  GROUND, inGround, seedKey, moonLike, cratersOf, groundOf, newWorld, fixShare, meanTemp, sunDist, tempAt, knobOf, cloudTemp, cloudDist, cloudTempAt,
   radiusOf, starStageOf, starPhysOf, starClassOf, specFull, starColorName, eyeColorName, msR, msRinv, wdR, wdMass,
   bhFromMass, bhPhysOf, bhClassOf, bhGeomOf, FOV3, DIST_MIN, distFor, maxDistOf, coronaR
 });
@@ -3148,9 +3161,6 @@ globalThis.ForjaModel = Object.freeze({
   window.ForjaPlatform = Object.freeze({
     name: 'web',
     noSaveMessage: 'La descarga no está disponible en esta vista. Abre el mapa en un navegador para exportarlo.',
-
-    /* Lo que se anuncia en «Crear» sin que se pueda usar todavía: en la web, nada. */
-    soon: [],
 
     /* Los mundos guardados en una carpeta son de la app de PC: aquí un mundo se lleva con su código. */
     worlds: null,
@@ -3204,13 +3214,13 @@ globalThis.ForjaModel = Object.freeze({
    sueltas sin pantalla. Los demás módulos toman de aquí lo que necesitan: así se ve de qué depende cada uno. */
 
 const {
-  clamp, smooth, lerp, makeRng, makeNoise3, fbm, hex2rgb, mixc, rgbHex, starVisual, grassAuto, GOVS, TECHS, govById, OWN_ID, provFlood, provFillHoles, provFind, runPipeline
+  clamp, smooth, lerp, makeRng, makeNoise3, fbm, hex2rgb, mixc, rgbHex, starVisual, grassAuto, GOVS, TECHS, govById, OWN_ID, provFlood, provFillHoles, provFind, runPipeline, worldNameOf
 } = globalThis.ForjaEngine;
 const {
   NF, nf1, nf2, nfSig, bigTxt, qty, yearsTxt, sunMassTxt, roundK, MJ_SUN,
   TERR, SEAS, BIO, NATURAL, WATERS, TREE_PRESETS, GRASS_PRESETS, ATMS, ATM_NOTES, CORE_T, MANTLE_T, GAS_PRESETS, GAS_AREAS, RINGS, AREAS, STAR_AREAS, BH_MASSES, STAGES, MEGAS, DISKS,
-  DEF, NAT_OWN, NAME_MAX, COLORS_MAX, clone, natBiomes, areaLimitsFor, cleanSeed, cleanName, sanitize, fromV1, encodeCode, decodeCode,
-  GROUND, inGround, seedKey, moonLike, cratersOf, groundOf, newWorld, fixShare, meanTemp, sunDist,
+  DEF, NAT_OWN, NAME_MAX, COLORS_MAX, clone, natBiomes, areaLimitsFor, cleanSeed, cleanName, sanitize, fromV1, toB64, fromB64, encodeCode, decodeCode,
+  GROUND, inGround, seedKey, moonLike, cratersOf, groundOf, newWorld, fixShare, meanTemp, sunDist, tempAt, knobOf, cloudTemp, cloudDist, cloudTempAt,
   radiusOf, starStageOf, starPhysOf, starClassOf, specFull, starColorName, eyeColorName, msR, msRinv, wdR, wdMass,
   bhFromMass, bhPhysOf, bhClassOf, bhGeomOf, FOV3, DIST_MIN, distFor, maxDistOf, coronaR
 } = globalThis.ForjaModel;
@@ -3224,6 +3234,10 @@ const shareTxt = v => (v > 0 && v < 0.01 ? '<1%' : pctTxt(v)); // qué parte ocu
 const latTxt = la => `${Math.round(Math.abs(la))}° ${la >= 0 ? 'N' : 'S'}`;
 const natCol = n => `rgb(${n.color.map(Math.round).join(',')})`;
 const rgbTxt = c => `rgb(${c.map(v => Math.round(clamp(v, 0, 255))).join(',')})`;
+/* Una marca corta de un texto: si cambia, es que el texto ya no es igual. Con ella se sabe si algo tiene cambios sin guardar. */
+function markOf(text) { let h = 2166136261; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); return (h >>> 0).toString(36); }
+/* Una semilla nueva, distinta cada vez. */
+function randomSeed() { const A = ['Kor', 'Vel', 'Ash', 'Myr', 'Tal', 'Zen', 'Ory', 'Bel', 'Cyr', 'Dra', 'Eld', 'Fen', 'Gal', 'Hal', 'Ith', 'Jor', 'Kae', 'Lum', 'Nyx', 'Ost', 'Pra', 'Qel', 'Rho', 'Syl', 'Tor', 'Umb', 'Vas', 'Wyr', 'Xan', 'Yra']; const B = ['a', 'on', 'is', 'ar', 'eth', 'ia', 'os', 'um', 'ea', 'ir']; return A[Math.floor(Math.random() * A.length)] + B[Math.floor(Math.random() * B.length)] + '-' + Math.floor(Math.random() * 9000 + 1000); }
 /* Números al azar que salen solo de la semilla, para los datos de la ficha (inclinación, duración del día…). */
 function seedRand(seed) { let n = 0; for (const ch of String(seed)) n = (n * 31 + ch.charCodeAt(0)) >>> 0; return k => hash(n + k * 7919); }
 
@@ -3237,9 +3251,11 @@ const KINDS = Object.keys(KIND_NAMES), kindOf = body => (KINDS.includes(body) ? 
 
 const LAST_KEY = 'forja-mundos-v2', V1_KEY = 'forja-mundos';
 const lastKeyOf = kind => `${LAST_KEY}-${kind}`;
+const SYSTEM_KEY = `${LAST_KEY}-sistema`, BEFORE_KEY = `${SYSTEM_KEY}-antes`, ORDER_KEY = `${SYSTEM_KEY}-encargo`; // el último sistema solar (solo en la app de PC), y el que estaba antes que él
 const memory = new Map(); // lo escrito desde que se abrió la página: es lo que vale si el navegador no deja guardar o no queda espacio
 function readSaved(key) { try { return JSON.parse(memory.get(key) ?? localStorage.getItem(key)); } catch (e) { return null; } }
-function writeSaved(key, data) { const text = JSON.stringify(data); memory.set(key, text); try { localStorage.setItem(key, text); } catch (e) { /* queda en memoria */ } }
+/* Dice si quedó guardado; si no, queda en memoria hasta que se cierre la página. */
+function writeSaved(key, data) { const text = JSON.stringify(data); memory.set(key, text); try { localStorage.setItem(key, text); return true; } catch (e) { return false; } }
 
 /* El mundo abierto se guarda dos veces: como el último y como el último de su tipo. Hasta la 1.2.2 se guardaba solo como el último: por eso,
    antes de ocupar su lugar por primera vez, se copia el que había. Así, crear una estrella no borra el planeta que quedó de esa versión. */
@@ -3255,6 +3271,20 @@ function lastWorld(kind) {
   const last = get(LAST_KEY); if (last && (!kind || kindOf(last.body) === kind)) return last;
   const own = kind && get(lastKeyOf(kind)); if (own) return own;
   const first = !kind || kind === 'planeta' ? get(V1_KEY) : null; return first && { ...first, v: 1 };
+}
+
+/* El último sistema solar, tal cual: quien lo abra debe validarlo (cleanSystem, en solar.mjs). title: su nombre, para mostrarlo sin tener que leerlo entero. */
+const readSystem = key => { const s = readSaved(key); return s && typeof s === 'object' && typeof s.title === 'string' ? s : null; };
+const lastSystem = () => readSystem(SYSTEM_KEY), keepSystem = (sys, title) => writeSaved(SYSTEM_KEY, { ...sys, title });
+/* El que estaba abierto antes, si se dejó con cambios sin guardar: así se puede volver a él. */
+const systemBefore = () => readSystem(BEFORE_KEY), keepBefore = sys => writeSaved(BEFORE_KEY, sys);
+/* Lo que el sistema solar le pidió al editor, para que al guardarlo vuelva a su lugar. as: para qué es ('star', 'planet', 'moon', o 'edit' si ya estaba en el sistema);
+   uid: el planeta de esa luna, o el cuerpo que se edita; kind: qué crear (una clave de FIRST, en on-body.mjs); code, name, from y file: el mundo que se edita, cómo se llama en el
+   sistema, y el archivo de donde salió y su nombre; title y mark: el sistema que lo espera; open: si el editor ya empezó con él. */
+const keepOrder = order => writeSaved(ORDER_KEY, order);
+function lastOrder() {
+  const o = readSaved(ORDER_KEY); if (!o || typeof o !== 'object' || !['star', 'planet', 'moon', 'edit'].includes(o.as)) return null;
+  const text = v => (typeof v === 'string' ? v : ''); return { as: o.as, uid: +o.uid || 0, kind: text(o.kind), code: text(o.code), name: text(o.name), from: text(o.from), file: text(o.file), title: text(o.title), mark: text(o.mark), open: !!o.open };
 }
 
 /* Cómo se nombra un mundo en un botón: su semilla entre comillas, acortada si es muy larga. */
@@ -3348,6 +3378,8 @@ function bodyClass(R, moon) {
 const starStage = () => starStageOf(st.area, st.star), starPhys = () => starPhysOf(st.area, st.star), starClass = p => starClassOf(p || starPhys());
 const bhPhys = () => bhPhysOf(st.area, st.bh.spin), bhGeom = () => bhGeomOf(st.area, st.bh), bhClass = p => bhClassOf(p || bhPhys());
 function dayHours() { if (isMoon()) return null; const r = seedRand(st.seed)(1); return isGas() ? 9 + r * 8 : 8 + r * 36; }
+/* La inclinación de su eje, en grados. */
+function tiltDeg() { return Math.round(seedRand(seedKey(st.seed))(2) * (isMoon() ? 8 : isGas() ? 30 : 34)); }
 function physics() {
   const R = radiusKm(), c = st.core, ct = CORE_T[c.type] || CORE_T.hierro, mt = MANTLE_T[c.mantle] || MANTLE_T.roca;
   if (isStar()) { const p = starPhys(); return { R, f: 0, rho: p.rho, rc: 0, rm: 0, g: p.g, vesc: p.vesc, mEarth: p.M * MSUN_E, coreMass: 0, B: 0, liquid: 0, star: true }; }
@@ -3433,91 +3465,6 @@ function plainLi(text) { const li = document.createElement('li'); li.style.displ
 const BADGE = { ok: 'Realista', raro: 'Inusual', irreal: 'Poco realista' };
 function badge(lv) { const b = document.createElement('b'); b.className = 'bd ' + lv; b.textContent = BADGE[lv]; return b; }
 function realLine(el, lv, text) { el.replaceChildren(); if (lv && lv !== 'na') el.append(badge(lv)); const s = document.createElement('span'); s.textContent = text; el.append(s); }
-
-/* ===== interior.mjs ===== */
-/* Capas del interior (corteza, manto, núcleo…) con sus colores y tamaños, para el corte 3D y para el diagrama de la ficha. Solo calcula. */
-
-function coreOfGas(t) { return t === 'roca' ? 'de roca y hielo' : t === 'hierro' ? 'de hierro' : t === 'cristal' ? 'de cristal' : t === 'exotico' ? 'de materia exótica' : ''; }
-function layerModelGas() {
-  const c = st.core, ph = physics(), M = ph.mEarth, glow = smooth(0.2, 0.75, c.heat), ice = c.env === 'hielos', R = ph.R;
-  const km = v => NF.format(Math.max(1, Math.round(v))) + ' km', fc = c.type === 'ninguno' ? 0 : c.size, cloud = hex2rgb(st.gas.colors[0] || '#e8dcc2');
-  const coreCol = c.type === 'exotico' ? [186, 120, 255] : c.type === 'cristal' ? [140, 232, 240] : c.type === 'hierro' ? mixc([150, 150, 160], [255, 150, 46], glow) : mixc([130, 100, 80], [220, 130, 70], glow);
-  const layers = [['Nubes altas', cloud, 'unas decenas de km']];
-  let f, inner, mantleTop, mantleDeep, core, innerC;
-  if (ice) {
-    const rI = Math.max(0.8, fc + 0.05);
-    mantleTop = [150, 200, 230]; mantleDeep = [110, 160, 210]; core = mixc([40, 100, 170], [70, 140, 200], glow); innerC = coreCol;
-    f = rI; inner = fc > 0 ? Math.min(0.97, fc / rI) : 0;
-    layers.push(['Hidrógeno, helio y metano', mantleTop, km(R * (1 - rI))], ['Océano de agua y amoníaco', core, km(R * (rI - fc))]);
-    if (fc > 0) layers.push(['Núcleo ' + coreOfGas(c.type), innerC, 'radio ' + km(R * fc)]);
-  } else {
-    const met = M >= 40, rMet = met ? clamp(0.42 + 0.36 * smooth(60, 320, M) + 0.06 * smooth(320, 3000, M), 0.3, 0.9) : 0;
-    mantleTop = mixc(cloud, [200, 190, 175], 0.5); mantleDeep = [150, 140, 150];
-    const metal = mixc([110, 130, 175], [150, 170, 220], glow);
-    if (met && rMet > fc + 0.03) {
-      f = rMet; inner = fc > 0 ? fc / rMet : 0; core = metal; innerC = coreCol;
-      layers.push(['Hidrógeno y helio', mantleTop, km(R * (1 - rMet))], ['Hidrógeno metálico líquido', metal, km(R * (rMet - fc))]);
-      if (fc > 0) layers.push(['Núcleo ' + coreOfGas(c.type), innerC, 'radio ' + km(R * fc)]);
-    } else {
-      f = fc; inner = 1; core = coreCol; innerC = coreCol;
-      layers.push(['Hidrógeno y helio', mantleTop, km(R * (1 - fc))]);
-      if (fc > 0) layers.push(['Núcleo ' + coreOfGas(c.type), core, 'radio ' + km(R * fc)]);
-    }
-  }
-  return { f, inner, glow, crust: cloud, mantleTop, mantleDeep, core, innerC, layers, ph, metal: false };
-}
-/* Capas de una estrella para el corte 3D y el diagrama (mismo formato que los planetas). */
-function layerModelStar() {
-  const p = starPhys(), M = p.M, R = p.Rkm, ph = physics(), surf = starVisual(p.T), km = v => qty(Math.max(1, v), 'km');
-  const white = [255, 248, 225], yel = [255, 214, 120], ora = [255, 150, 60], red = [214, 84, 40];
-  let f, inner, layers, mantleTop, mantleDeep, core, innerC, crust = surf;
-  if (p.stage === 'neutrones') {
-    crust = [176, 178, 190]; mantleTop = [150, 160, 200]; mantleDeep = [110, 130, 220]; core = [140, 120, 255]; innerC = [230, 200, 255]; f = 0.6; inner = 0.45;
-    layers = [['Corteza de hierro', crust, 'cerca de 1 km'], ['Corteza interna (núcleos llenos de neutrones)', mantleTop, km(R * 0.37)], ['Mar de neutrones superfluido', core, km(R * f * (1 - inner))], ['Centro (¿materia de quarks?)', innerC, 'radio ' + km(R * f * inner)]];
-  } else if (p.stage === 'enana') {
-    crust = surf; mantleTop = [210, 220, 235]; mantleDeep = [170, 190, 220]; core = [200, 235, 255]; innerC = [235, 250, 255]; f = 0.55; inner = 1;
-    layers = [['Atmósfera de hidrógeno y helio', crust, 'unos pocos km'], ['Carbono y oxígeno', mantleTop, km(R * 0.42)], ['Núcleo cristalizado', core, 'radio ' + km(R * f)]];
-  } else if (p.stage === 'marron') {
-    crust = surf; mantleTop = mixc(surf, [200, 120, 90], 0.4); mantleDeep = [150, 90, 110]; core = [120, 110, 170]; innerC = core; f = 0.5; inner = 1;
-    layers = [['Nubes de polvo y hierro', crust, 'unos cientos de km'], ['Hidrógeno y helio', mantleTop, km(R * 0.47)], ['Hidrógeno metálico', core, 'radio ' + km(R * f)]];
-  } else if (p.stage === 'gigante') {
-    mantleTop = mixc(surf, ora, 0.3); mantleDeep = yel; core = white; innerC = [255, 255, 245]; f = 0.08; inner = 0.4;
-    layers = [['Fotosfera', crust, 'unos miles de km'], ['Envoltura convectiva (hierve)', mantleTop, km(R * (0.965 - f))], ['Capa que fusiona hidrógeno', core, km(R * f * (1 - inner))], [M >= 8 ? 'Núcleo de helio y carbono' : 'Núcleo de helio', innerC, 'radio ' + km(R * f * inner)]];
-  } else if (M < 0.35) {
-    mantleTop = mixc(surf, red, 0.2); mantleDeep = ora; core = yel; innerC = core; f = 0.25; inner = 1;
-    layers = [['Fotosfera', crust, 'unos cientos de km'], ['Zona convectiva (todo hierve)', mantleTop, km(R * (0.965 - f))], ['Núcleo (fusión de hidrógeno)', core, 'radio ' + km(R * f)]];
-  } else if (M <= 1.5) {
-    mantleTop = mixc(surf, ora, 0.35); mantleDeep = ora; core = yel; innerC = white; f = clamp(0.71 + 0.12 * (1 - M), 0.6, 0.85); inner = 0.25 / f;
-    layers = [['Fotosfera', crust, 'unos 500 km'], ['Zona convectiva (hierve)', mantleTop, km(R * (0.965 - f))], ['Zona radiativa (la energía viaja como luz)', core, km(R * (f - 0.25))], ['Núcleo (fusión de hidrógeno)', innerC, 'radio ' + km(R * 0.25)]];
-  } else {
-    mantleTop = mixc(surf, white, 0.2); mantleDeep = yel; core = white; innerC = core; f = clamp(0.18 + 0.03 * Math.log10(M), 0.15, 0.3); inner = 1;
-    layers = [['Fotosfera', crust, 'unos miles de km'], ['Envoltura radiativa', mantleTop, km(R * (0.965 - f))], ['Núcleo convectivo (fusión, ciclo CNO)', core, 'radio ' + km(R * f)]];
-  }
-  return { f, inner, glow: 1, crust, mantleTop, mantleDeep, core, innerC, layers, ph, metal: false };
-}
-function layerModel() {
-  if (isStar()) return layerModelStar();
-  if (isBH()) { const z = [0, 0, 0]; return { f: 0, inner: 1, glow: 0, crust: z, mantleTop: z, mantleDeep: z, core: z, innerC: z, layers: [['Horizonte de sucesos', z, '']], ph: physics(), metal: false }; }
-  if (isGas()) return layerModelGas();
-  const c = st.core, ph = physics(), hot = c.heat, f = ph.f, glow = smooth(0.2, 0.75, hot), metal = c.type === 'hierro' || c.type === 'exotico';
-  const inner = !metal || f === 0 ? 1 : hot < 0.2 ? 1 : hot < 0.45 ? 0.75 : hot < 0.75 ? 0.38 : 0;
-  const mantleTop = { roca: [138, 92, 64], mixto: [150, 160, 160], hielo: [196, 226, 245] }[c.mantle] || [138, 92, 64];
-  const mantleDeep = c.mantle === 'roca' ? mixc([120, 96, 84], [214, 96, 40], glow) : c.mantle === 'mixto' ? mixc([110, 120, 130], [170, 120, 90], glow) : [52, 112, 170];
-  const crust = { roca: [88, 78, 68], mixto: [170, 176, 180], hielo: [236, 244, 250] }[c.mantle] || [88, 78, 68];
-  let core = mantleDeep, innerC = mantleDeep;
-  if (c.type === 'hierro') { core = mixc([150, 150, 160], [255, 150, 46], smooth(0.25, 0.55, hot)); innerC = mixc([170, 170, 178], [255, 226, 160], glow); }
-  else if (c.type === 'roca') { core = mixc([130, 100, 80], [200, 120, 60], glow); innerC = core; }
-  else if (c.type === 'cristal') { core = [140, 232, 240]; innerC = [215, 250, 255]; }
-  else if (c.type === 'exotico') { core = [186, 120, 255]; innerC = [240, 210, 255]; }
-  const R = ph.R, km = v => NF.format(Math.max(1, Math.round(v))) + ' km', layers = [['Corteza', crust, 'unos ' + km(Math.min(70, Math.max(3, R * 0.006)))], ['Manto ' + MANTLE_T[c.mantle].of, mantleTop, km(R * (1 - f))]];
-  const of = CORE_T[c.type].of;
-  if (f > 0) {
-    if (inner >= 1) layers.push(['Núcleo sólido ' + of, core, 'radio ' + km(R * f)]);
-    else if (inner <= 0) layers.push(['Núcleo fundido ' + of, core, 'radio ' + km(R * f)]);
-    else { layers.push(['Núcleo externo líquido', core, km(R * f * (1 - inner))]); layers.push(['Núcleo interno sólido', innerC, 'radio ' + km(R * f * inner)]); }
-  }
-  return { f, inner, glow, crust, mantleTop, mantleDeep, core, innerC, layers, ph, metal };
-}
 
 /* ===== maps.mjs ===== */
 /* Los mapas que se pueden ver de un mismo mundo. El normal lo pinta el motor. Los demás son temáticos: el mar queda como lo dibuja el
@@ -3792,6 +3739,91 @@ function drawLabels(ctx, P, v, fast, reserved) {
     else { ctx.strokeText(at.text, at.tx, y); ctx.fillText(at.text, at.tx, y); }
   }
   ctx.restore();
+}
+
+/* ===== interior.mjs ===== */
+/* Capas del interior (corteza, manto, núcleo…) con sus colores y tamaños, para el corte 3D y para el diagrama de la ficha. Solo calcula. */
+
+function coreOfGas(t) { return t === 'roca' ? 'de roca y hielo' : t === 'hierro' ? 'de hierro' : t === 'cristal' ? 'de cristal' : t === 'exotico' ? 'de materia exótica' : ''; }
+function layerModelGas() {
+  const c = st.core, ph = physics(), M = ph.mEarth, glow = smooth(0.2, 0.75, c.heat), ice = c.env === 'hielos', R = ph.R;
+  const km = v => NF.format(Math.max(1, Math.round(v))) + ' km', fc = c.type === 'ninguno' ? 0 : c.size, cloud = hex2rgb(st.gas.colors[0] || '#e8dcc2');
+  const coreCol = c.type === 'exotico' ? [186, 120, 255] : c.type === 'cristal' ? [140, 232, 240] : c.type === 'hierro' ? mixc([150, 150, 160], [255, 150, 46], glow) : mixc([130, 100, 80], [220, 130, 70], glow);
+  const layers = [['Nubes altas', cloud, 'unas decenas de km']];
+  let f, inner, mantleTop, mantleDeep, core, innerC;
+  if (ice) {
+    const rI = Math.max(0.8, fc + 0.05);
+    mantleTop = [150, 200, 230]; mantleDeep = [110, 160, 210]; core = mixc([40, 100, 170], [70, 140, 200], glow); innerC = coreCol;
+    f = rI; inner = fc > 0 ? Math.min(0.97, fc / rI) : 0;
+    layers.push(['Hidrógeno, helio y metano', mantleTop, km(R * (1 - rI))], ['Océano de agua y amoníaco', core, km(R * (rI - fc))]);
+    if (fc > 0) layers.push(['Núcleo ' + coreOfGas(c.type), innerC, 'radio ' + km(R * fc)]);
+  } else {
+    const met = M >= 40, rMet = met ? clamp(0.42 + 0.36 * smooth(60, 320, M) + 0.06 * smooth(320, 3000, M), 0.3, 0.9) : 0;
+    mantleTop = mixc(cloud, [200, 190, 175], 0.5); mantleDeep = [150, 140, 150];
+    const metal = mixc([110, 130, 175], [150, 170, 220], glow);
+    if (met && rMet > fc + 0.03) {
+      f = rMet; inner = fc > 0 ? fc / rMet : 0; core = metal; innerC = coreCol;
+      layers.push(['Hidrógeno y helio', mantleTop, km(R * (1 - rMet))], ['Hidrógeno metálico líquido', metal, km(R * (rMet - fc))]);
+      if (fc > 0) layers.push(['Núcleo ' + coreOfGas(c.type), innerC, 'radio ' + km(R * fc)]);
+    } else {
+      f = fc; inner = 1; core = coreCol; innerC = coreCol;
+      layers.push(['Hidrógeno y helio', mantleTop, km(R * (1 - fc))]);
+      if (fc > 0) layers.push(['Núcleo ' + coreOfGas(c.type), core, 'radio ' + km(R * fc)]);
+    }
+  }
+  return { f, inner, glow, crust: cloud, mantleTop, mantleDeep, core, innerC, layers, ph, metal: false };
+}
+/* Capas de una estrella para el corte 3D y el diagrama (mismo formato que los planetas). */
+function layerModelStar() {
+  const p = starPhys(), M = p.M, R = p.Rkm, ph = physics(), surf = starVisual(p.T), km = v => qty(Math.max(1, v), 'km');
+  const white = [255, 248, 225], yel = [255, 214, 120], ora = [255, 150, 60], red = [214, 84, 40];
+  let f, inner, layers, mantleTop, mantleDeep, core, innerC, crust = surf;
+  if (p.stage === 'neutrones') {
+    crust = [176, 178, 190]; mantleTop = [150, 160, 200]; mantleDeep = [110, 130, 220]; core = [140, 120, 255]; innerC = [230, 200, 255]; f = 0.6; inner = 0.45;
+    layers = [['Corteza de hierro', crust, 'cerca de 1 km'], ['Corteza interna (núcleos llenos de neutrones)', mantleTop, km(R * 0.37)], ['Mar de neutrones superfluido', core, km(R * f * (1 - inner))], ['Centro (¿materia de quarks?)', innerC, 'radio ' + km(R * f * inner)]];
+  } else if (p.stage === 'enana') {
+    crust = surf; mantleTop = [210, 220, 235]; mantleDeep = [170, 190, 220]; core = [200, 235, 255]; innerC = [235, 250, 255]; f = 0.55; inner = 1;
+    layers = [['Atmósfera de hidrógeno y helio', crust, 'unos pocos km'], ['Carbono y oxígeno', mantleTop, km(R * 0.42)], ['Núcleo cristalizado', core, 'radio ' + km(R * f)]];
+  } else if (p.stage === 'marron') {
+    crust = surf; mantleTop = mixc(surf, [200, 120, 90], 0.4); mantleDeep = [150, 90, 110]; core = [120, 110, 170]; innerC = core; f = 0.5; inner = 1;
+    layers = [['Nubes de polvo y hierro', crust, 'unos cientos de km'], ['Hidrógeno y helio', mantleTop, km(R * 0.47)], ['Hidrógeno metálico', core, 'radio ' + km(R * f)]];
+  } else if (p.stage === 'gigante') {
+    mantleTop = mixc(surf, ora, 0.3); mantleDeep = yel; core = white; innerC = [255, 255, 245]; f = 0.08; inner = 0.4;
+    layers = [['Fotosfera', crust, 'unos miles de km'], ['Envoltura convectiva (hierve)', mantleTop, km(R * (0.965 - f))], ['Capa que fusiona hidrógeno', core, km(R * f * (1 - inner))], [M >= 8 ? 'Núcleo de helio y carbono' : 'Núcleo de helio', innerC, 'radio ' + km(R * f * inner)]];
+  } else if (M < 0.35) {
+    mantleTop = mixc(surf, red, 0.2); mantleDeep = ora; core = yel; innerC = core; f = 0.25; inner = 1;
+    layers = [['Fotosfera', crust, 'unos cientos de km'], ['Zona convectiva (todo hierve)', mantleTop, km(R * (0.965 - f))], ['Núcleo (fusión de hidrógeno)', core, 'radio ' + km(R * f)]];
+  } else if (M <= 1.5) {
+    mantleTop = mixc(surf, ora, 0.35); mantleDeep = ora; core = yel; innerC = white; f = clamp(0.71 + 0.12 * (1 - M), 0.6, 0.85); inner = 0.25 / f;
+    layers = [['Fotosfera', crust, 'unos 500 km'], ['Zona convectiva (hierve)', mantleTop, km(R * (0.965 - f))], ['Zona radiativa (la energía viaja como luz)', core, km(R * (f - 0.25))], ['Núcleo (fusión de hidrógeno)', innerC, 'radio ' + km(R * 0.25)]];
+  } else {
+    mantleTop = mixc(surf, white, 0.2); mantleDeep = yel; core = white; innerC = core; f = clamp(0.18 + 0.03 * Math.log10(M), 0.15, 0.3); inner = 1;
+    layers = [['Fotosfera', crust, 'unos miles de km'], ['Envoltura radiativa', mantleTop, km(R * (0.965 - f))], ['Núcleo convectivo (fusión, ciclo CNO)', core, 'radio ' + km(R * f)]];
+  }
+  return { f, inner, glow: 1, crust, mantleTop, mantleDeep, core, innerC, layers, ph, metal: false };
+}
+function layerModel() {
+  if (isStar()) return layerModelStar();
+  if (isBH()) { const z = [0, 0, 0]; return { f: 0, inner: 1, glow: 0, crust: z, mantleTop: z, mantleDeep: z, core: z, innerC: z, layers: [['Horizonte de sucesos', z, '']], ph: physics(), metal: false }; }
+  if (isGas()) return layerModelGas();
+  const c = st.core, ph = physics(), hot = c.heat, f = ph.f, glow = smooth(0.2, 0.75, hot), metal = c.type === 'hierro' || c.type === 'exotico';
+  const inner = !metal || f === 0 ? 1 : hot < 0.2 ? 1 : hot < 0.45 ? 0.75 : hot < 0.75 ? 0.38 : 0;
+  const mantleTop = { roca: [138, 92, 64], mixto: [150, 160, 160], hielo: [196, 226, 245] }[c.mantle] || [138, 92, 64];
+  const mantleDeep = c.mantle === 'roca' ? mixc([120, 96, 84], [214, 96, 40], glow) : c.mantle === 'mixto' ? mixc([110, 120, 130], [170, 120, 90], glow) : [52, 112, 170];
+  const crust = { roca: [88, 78, 68], mixto: [170, 176, 180], hielo: [236, 244, 250] }[c.mantle] || [88, 78, 68];
+  let core = mantleDeep, innerC = mantleDeep;
+  if (c.type === 'hierro') { core = mixc([150, 150, 160], [255, 150, 46], smooth(0.25, 0.55, hot)); innerC = mixc([170, 170, 178], [255, 226, 160], glow); }
+  else if (c.type === 'roca') { core = mixc([130, 100, 80], [200, 120, 60], glow); innerC = core; }
+  else if (c.type === 'cristal') { core = [140, 232, 240]; innerC = [215, 250, 255]; }
+  else if (c.type === 'exotico') { core = [186, 120, 255]; innerC = [240, 210, 255]; }
+  const R = ph.R, km = v => NF.format(Math.max(1, Math.round(v))) + ' km', layers = [['Corteza', crust, 'unos ' + km(Math.min(70, Math.max(3, R * 0.006)))], ['Manto ' + MANTLE_T[c.mantle].of, mantleTop, km(R * (1 - f))]];
+  const of = CORE_T[c.type].of;
+  if (f > 0) {
+    if (inner >= 1) layers.push(['Núcleo sólido ' + of, core, 'radio ' + km(R * f)]);
+    else if (inner <= 0) layers.push(['Núcleo fundido ' + of, core, 'radio ' + km(R * f)]);
+    else { layers.push(['Núcleo externo líquido', core, km(R * f * (1 - inner))]); layers.push(['Núcleo interno sólido', innerC, 'radio ' + km(R * f * inner)]); }
+  }
+  return { f, inner, glow, crust, mantleTop, mantleDeep, core, innerC, layers, ph, metal };
 }
 
 /* ===== symbols.mjs ===== */
@@ -4179,10 +4211,10 @@ function buildCut(m, NX, NY) {
 /* ===== extras3d.mjs ===== */
 /* Lo que rodea al cuerpo: anillos, disco de acreción, megaestructuras de Dyson y chorros. Mallas y colores; solo calcula números. */
 
-const RING_IN = 1.24;
+const RING_IN = 1.24, ringEdge = a => RING_IN + 0.3 + 0.8 * a; // entre qué distancias van los anillos, en radios del planeta (a: cuántos tiene, de 0 a 1)
 /* En un agujero negro los «anillos» son el disco de acreción: empieza en la órbita estable más interna (ISCO). */
 function ringIn() { return bhW() ? bhGeom().isco : RING_IN; }
-function ringOut() { return bhW() ? bhGeom().dOut : RING_IN + 0.3 + 0.8 * st.rings.a; }
+function ringOut() { return bhW() ? bhGeom().dOut : ringEdge(st.rings.a); }
 function ringParams() {
   if (!wcfg) return null;
   if (bhW()) return st.bh.disk < 0.01 ? null : { rIn: ringIn(), rOut: ringOut(), alpha: 0.7 + 0.3 * st.bh.disk, pr: 0.001, amb: 1, emis: true, beam: wcfg.style === 'realista' ? 0.55 : 0.25 };
@@ -4278,6 +4310,34 @@ function buildJets() {
 }
 /* Cuánto se oscurece el borde de una estrella en rojo, verde y azul: más en azul en las frías (se ve rojizo) y parejo en las calientes. */
 function limbOf(T) { const h = smooth(6500, 14000, T); return [lerp(0.45, 0.34, h), lerp(0.58, 0.34, h), lerp(0.72, 0.3, h)]; }
+
+/* ===== look.mjs ===== */
+/* Cómo se ve en 3D el mundo abierto: sus colores y luces, y lo que lo rodea, listo para la tarjeta gráfica. Lo usan el editor y el sistema solar. */
+
+const SUN = [-0.55, 0.45, 0.75]; // desde dónde llega la luz en el editor
+/* L: hacia dónde está la luz; amb, dif y spec: luz de fondo, luz directa y brillo del mar; atm…: el aire. Lo demás, en gl.mjs. */
+function look3() {
+  if (starW() || bhW()) {
+    const style = wcfg.style, real = style === 'realista', ae = atmEff();
+    if (bhW()) {
+      const g = bhGeom(), show = st.bh.show;
+      return { L: SUN, amb: 0, dif: 0, spec: 0, lava: 0, atm: [1, 0.6, 0.28], atmA: show ? 0.95 : 0, atmS: Math.max(1.12, g.ph * 1.02), haze: 0, em: false, hide: !show, cut: false, layers: layerModel(), ring: ringParams(),
+        jets: st.bh.jets ? { col: real ? [0.55, 0.72, 1] : [0.8, 0.85, 1], a: 0.35 + 0.4 * st.bh.disk } : null };
+    }
+    return { L: SUN, amb: 1, dif: 0, spec: 0, lava: 0, atm: ae.col, atmA: style === 'pergamino' ? 0 : real ? 0.3 + 0.55 * st.star.act : 0.18, atmS: coronaR(st.star.act), haze: 0, em: real || style === 'atlas', limb: limbOf(wcfg.star.T),
+      cut: !!st.cut, layers: layerModel(), ring: null, mega: st.mega.type !== 'ninguna' };
+  }
+  const style = wcfg.style, lava = wcfg.waterFx === 'lava', real = realLight(), ae = atmEff(), d = ae.dens, gas = gasW(), cOn = cloudsOn() && !gas;
+  const atmOn = style !== 'pergamino' && d > 0.01;
+  return { L: SUN, amb: real ? 0.26 : 0.8, dif: real ? 0.92 : 0.28, spec: real && !lava && !gas ? 0.45 * (1 - smooth(0.6, 1, d) * 0.8) : 0, lava: real && lava && !cloudsTotalOn() ? 1 : 0,
+    atm: ae.col, atmA: atmOn ? (gas ? (real ? 0.32 : 0.12) : real ? 0.18 + 0.7 * d : 0.12 + 0.4 * d) : 0, haze: atmOn && real && !gas ? smooth(0.6, 1, d) * (cOn ? 0.22 : 0.55) : 0,
+    cut: !!st.cut, layers: layerModel(), ring: ringParams() };
+}
+/* Suben a la tarjeta gráfica las partes de un cuerpo (body: el que hace newBody, en gl.mjs). */
+function putMap(body, canvas) { body.setTexture(canvas, wmaskEff(), world.EW, world.EH); }
+function putRing(body) { if (ringParams()) body.setRing(buildRing(256), ringData(1024), 1024); }
+function putMega(body) { const m = starW() ? buildMega() : null; body.setExtra('mega', m); if (m) { const t = megaTexData(); body.setMegaTex(t.data, t.w, t.h); } }
+function putJets(body) { body.setExtra('jets', bhW() && st.bh.jets ? buildJets() : null); }
 
 /* ===== map2d.mjs ===== */
 /* Mapas en dos dimensiones: el plano, el globo sin tarjeta gráfica, el esquema de un agujero negro y la textura de la vista 3D. */
@@ -4405,68 +4465,81 @@ function bakeTexture(size, labels) {
   return c2;
 }
 
-/* ===== gl.mjs ===== */
-/* Visor WebGL: sombreadores, mallas y texturas en la tarjeta gráfica. No sabe nada del mundo: dibuja lo que le pasan. */
+/* ===== camera.mjs ===== */
+/* La cámara 3D: perspectiva y giros. Las matrices van como las espera la tarjeta gráfica: por columnas. */
 
-/* onRestore: se llama cuando la tarjeta gráfica vuelve después de haber perdido todo lo que tenía. */
+function mul4(a, b) { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let t = 0; for (let k = 0; k < 4; k++) t += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = t; } return o; }
+/* El ángulo de visión (FOV3) es vertical: si la vista es más ancha que alta, a los lados se ve más. Solo se dibuja lo que está entre near y far. */
+function perspective(aspect, near, far) {
+  const f = 1 / Math.tan(FOV3 * PI / 360);
+  return [f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0];
+}
+/* El giro de quien mira: yaw, alrededor del eje que va hacia arriba, y pitch, cuánto se inclina. */
+function turnOf({ yaw, pitch }) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cx = Math.cos(pitch), sx = Math.sin(pitch);
+  return [cy, sx * sy, -cx * sy, 0, 0, cx, sx, 0, sy, -sx * cy, cx * cy, 0, 0, 0, 0, 1];
+}
+/* Solo el giro, en una matriz de 3 × 3. */
+const spinOf = M => new Float32Array([M[0], M[1], M[2], M[4], M[5], M[6], M[8], M[9], M[10]]);
+
+/* ===== gl.mjs ===== */
+/* Visor WebGL: sombreadores, mallas y texturas en la tarjeta gráfica. No sabe nada del mundo: dibuja lo que le pasan.
+   Cada cuerpo (newBody) guarda sus propias mallas y texturas: el editor tiene uno solo; el sistema solar, uno por mundo. */
+
+const VS = 'attribute vec3 aP;attribute vec3 aN;attribute vec2 aT;uniform mat4 uMVP;uniform mat4 uM;uniform mat3 uR;uniform float uS;varying vec3 vN;varying vec3 vP;varying vec2 vT;varying vec3 vMP;void main(){vec4 p=vec4(aP*uS,1.0);vP=(uM*p).xyz;vN=uR*aN;vT=aT;vMP=aP;gl_Position=uMVP*p;}';
+const VSK = 'attribute vec3 aP;attribute float aR;attribute vec3 aN;uniform mat4 uMVP;uniform mat3 uR;varying float vR;varying vec3 vN;void main(){vR=aR;vN=uR*aN;gl_Position=uMVP*vec4(aP,1.0);}';
+const FSK = 'precision mediump float;uniform float uF;uniform float uI;uniform vec3 uCr;uniform vec3 uMt;uniform vec3 uMd;uniform vec3 uCo;uniform vec3 uIn;uniform float uGlow;uniform vec3 uL;varying float vR;varying vec3 vN;' +
+  'void main(){float r=vR;vec3 c;float em=0.0;if(r>0.965){c=uCr;}else if(r>uF){float t=(r-uF)/max(0.001,0.965-uF);c=mix(uMd,uMt,t);em=uGlow*(1.0-t)*0.35;}else if(r>uF*uI){c=uCo;em=uGlow*0.9;}else{c=uIn;em=uGlow*0.6;}' +
+  'float e1=(1.0-smoothstep(0.0,0.006,abs(r-uF)))*step(0.001,uF);float e2=1.0-smoothstep(0.0,0.006,abs(r-0.965));float e3=(uI>0.001&&uI<0.999)?(1.0-smoothstep(0.0,0.006,abs(r-uF*uI)))*step(0.001,uF):0.0;' +
+  'float d=max(dot(normalize(vN),normalize(uL)),0.0);vec3 col=c*(0.55+0.45*d)+c*em;col*=1.0-0.35*max(max(e1,e2),e3);gl_FragColor=vec4(col,1.0);}';
+/* uEm = 1: superficie de una estrella, que brilla sola y se oscurece hacia el borde (ver limbOf). */
+const FS = 'precision mediump float;uniform sampler2D uTex;uniform sampler2D uWat;uniform vec3 uL;uniform vec3 uCam;uniform float uAmb;uniform float uDif;uniform float uSpec;uniform vec3 uAtm;uniform float uAtmA;uniform float uLava;uniform float uHaze;uniform float uCut;uniform float uEm;uniform vec3 uLimb;uniform sampler2D uRT;uniform vec3 uLm;uniform float uRIn;uniform float uROut;uniform float uRA;varying vec3 vN;varying vec3 vP;varying vec2 vT;varying vec3 vMP;' +
+  'void main(){if(uCut>0.5&&vMP.x>0.0&&vMP.z>0.0)discard;vec3 N=normalize(vN);vec3 V=normalize(uCam-vP);vec3 L=normalize(uL);vec3 c=texture2D(uTex,vT).rgb;' +
+  'if(uEm>0.5){float m1=1.0-max(dot(N,V),0.0);vec3 col=c*(vec3(1.0)-uLimb*m1)*1.06;gl_FragColor=vec4(col,1.0);return;}' +
+  'float w=texture2D(uWat,vT).r;float d=max(dot(N,L),0.0);vec3 col=c*(uAmb+uDif*d);vec3 H=normalize(L+V);col+=uSpec*w*pow(max(dot(N,H),0.0),60.0)*step(0.0,dot(N,L));col+=uLava*w*c*0.55;' +
+  'if(uRA>0.0&&abs(uLm.y)>0.001){float s=-vMP.y/uLm.y;if(s>0.0){vec3 Q=vMP+s*uLm;float rq=length(Q.xz);if(rq>uRIn&&rq<uROut){float ra=texture2D(uRT,vec2((rq-uRIn)/(uROut-uRIn),0.5)).a*uRA;col*=1.0-0.75*ra*step(0.0,dot(N,L));}}}' +
+  'col=mix(col,uAtm*(0.3+0.7*d),uHaze);float rim=pow(1.0-max(dot(N,V),0.0),2.5);col=mix(col,uAtm,rim*uAtmA);gl_FragColor=vec4(col,1.0);}';
+const FSA = 'precision mediump float;uniform vec3 uCam;uniform vec3 uAtm;uniform float uAtmA;uniform vec3 uL;uniform float uEm;varying vec3 vN;varying vec3 vP;varying vec2 vT;' +
+  'void main(){vec3 N=normalize(vN);vec3 V=normalize(uCam-vP);float k=clamp(-dot(N,V)*1.7,0.0,1.0);float lit=mix(0.3+0.7*max(dot(normalize(vP),normalize(uL)),0.0),1.0,uEm);float A=min(pow(k,mix(1.3,2.2,uEm))*uAtmA*1.5,1.0);gl_FragColor=vec4(uAtm*lit*A,A);}';
+/* Anillos. Con uEmis = 1 es el disco de un agujero negro: brilla solo, tiene brazos en espiral y el lado que
+   se acerca a la cámara se ve más brillante (efecto Doppler relativista, ~δ³). */
+const FSR = 'precision mediump float;uniform sampler2D uRT;uniform vec3 uL;uniform vec3 uLm;uniform float uRA;uniform float uPR;uniform float uAmb;uniform float uEmis;uniform float uBeam;uniform vec3 uCM;uniform float uRIn;varying vec3 vN;varying vec3 vP;varying vec2 vT;varying vec3 vMP;' +
+  'void main(){vec4 rc=texture2D(uRT,vec2(vT.x,0.5));float ra=rc.a*uRA;vec3 col;' +
+  'if(uEmis>0.5){float r=max(length(vMP.xz),0.001);vec3 vd=vec3(-vMP.z,0.0,vMP.x)/r;float b=uBeam*sqrt(uRIn/r);float dop=clamp(1.0+b*dot(vd,uCM),0.25,2.0);float sp=0.82+0.18*sin(vT.y*43.98+log(r)*9.0);col=rc.rgb*dop*dop*dop*sp;ra*=clamp(dop,0.6,1.3);}' +
+  'else{float t=dot(vMP,uLm);float sh=1.0;if(t<0.0){vec3 pp=vMP-t*uLm;sh=smoothstep(uPR*0.97,uPR*1.03,length(pp));}float lit=0.55+0.45*abs(dot(normalize(vN),normalize(uL)));col=rc.rgb*(uAmb+(1.0-uAmb)*lit*sh);}' +
+  'gl_FragColor=vec4(col*ra,ra);}';
+/* Megaestructuras (paneles de Dyson): la estrella está en el centro. Si la cámara ve la cara iluminada, el panel brilla;
+   si ve la cara de atrás, se ve oscuro (como un panel que pasa por delante de la estrella). */
+const FSM = 'precision mediump float;uniform sampler2D uMT;uniform vec3 uCam;uniform vec3 uSun;varying vec3 vN;varying vec3 vP;varying vec2 vT;varying vec3 vMP;' +
+  'void main(){vec4 t=texture2D(uMT,vT);if(t.a<0.5)discard;vec3 N=normalize(vN);vec3 S=-normalize(vP);vec3 V=normalize(uCam-vP);float sd=dot(N,S),vd=dot(N,V);float lit=sd*vd>0.0?0.4+0.6*abs(sd):0.14;gl_FragColor=vec4(t.rgb*lit+uSun*0.06*step(0.0,sd*vd),1.0);}';
+/* Chorros de un agujero negro: brillo aditivo que se desvanece hacia la punta y en los bordes. */
+const FSJ = 'precision mediump float;uniform vec3 uCol;uniform vec3 uCam;uniform float uA;varying vec3 vN;varying vec3 vP;varying vec2 vT;varying vec3 vMP;' +
+  'void main(){vec3 N=normalize(vN);vec3 V=normalize(uCam-vP);float e=pow(abs(dot(N,V)),1.6);float f=1.0-vT.y;float a=uA*e*f*f*smoothstep(0.0,0.06,vT.y);gl_FragColor=vec4(uCol*a,a);}';
+/* Lo que lleva cada vértice: su variable en los sombreadores, su nombre en las mallas (mesh.mjs, extras3d.mjs) y cuántos números son. */
+const VERTEX = [['aP', 'pos', 3], ['aN', 'nor', 3], ['aT', 'uv', 2], ['aR', 'r', 1]];
+
+/* onRestore: se llama cuando la tarjeta gráfica vuelve después de haber perdido todo lo que tenía. Los cuerpos de antes ya no sirven: hay que hacerlos de nuevo. */
 function createViewer(cvs, onRestore) {
-  const VS = 'attribute vec3 aP;attribute vec3 aN;attribute vec2 aT;uniform mat4 uMVP;uniform mat4 uM;uniform mat3 uR;uniform float uS;varying vec3 vN;varying vec3 vP;varying vec2 vT;varying vec3 vMP;void main(){vec4 p=vec4(aP*uS,1.0);vP=(uM*p).xyz;vN=uR*aN;vT=aT;vMP=aP;gl_Position=uMVP*p;}';
-  const VSK = 'attribute vec3 aP;attribute float aR;attribute vec3 aN;uniform mat4 uMVP;uniform mat3 uR;varying float vR;varying vec3 vN;void main(){vR=aR;vN=uR*aN;gl_Position=uMVP*vec4(aP,1.0);}';
-  const FSK = 'precision mediump float;uniform float uF;uniform float uI;uniform vec3 uCr;uniform vec3 uMt;uniform vec3 uMd;uniform vec3 uCo;uniform vec3 uIn;uniform float uGlow;uniform vec3 uL;varying float vR;varying vec3 vN;' +
-    'void main(){float r=vR;vec3 c;float em=0.0;if(r>0.965){c=uCr;}else if(r>uF){float t=(r-uF)/max(0.001,0.965-uF);c=mix(uMd,uMt,t);em=uGlow*(1.0-t)*0.35;}else if(r>uF*uI){c=uCo;em=uGlow*0.9;}else{c=uIn;em=uGlow*0.6;}' +
-    'float e1=(1.0-smoothstep(0.0,0.006,abs(r-uF)))*step(0.001,uF);float e2=1.0-smoothstep(0.0,0.006,abs(r-0.965));float e3=(uI>0.001&&uI<0.999)?(1.0-smoothstep(0.0,0.006,abs(r-uF*uI)))*step(0.001,uF):0.0;' +
-    'float d=max(dot(normalize(vN),normalize(uL)),0.0);vec3 col=c*(0.55+0.45*d)+c*em;col*=1.0-0.35*max(max(e1,e2),e3);gl_FragColor=vec4(col,1.0);}';
-  /* uEm = 1: superficie de una estrella, que brilla sola y se oscurece hacia el borde (ver limbOf). */
-  const FS = 'precision mediump float;uniform sampler2D uTex;uniform sampler2D uWat;uniform vec3 uL;uniform vec3 uCam;uniform float uAmb;uniform float uDif;uniform float uSpec;uniform vec3 uAtm;uniform float uAtmA;uniform float uLava;uniform float uHaze;uniform float uCut;uniform float uEm;uniform vec3 uLimb;uniform sampler2D uRT;uniform vec3 uLm;uniform float uRIn;uniform float uROut;uniform float uRA;varying vec3 vN;varying vec3 vP;varying vec2 vT;varying vec3 vMP;' +
-    'void main(){if(uCut>0.5&&vMP.x>0.0&&vMP.z>0.0)discard;vec3 N=normalize(vN);vec3 V=normalize(uCam-vP);vec3 L=normalize(uL);vec3 c=texture2D(uTex,vT).rgb;' +
-    'if(uEm>0.5){float m1=1.0-max(dot(N,V),0.0);vec3 col=c*(vec3(1.0)-uLimb*m1)*1.06;gl_FragColor=vec4(col,1.0);return;}' +
-    'float w=texture2D(uWat,vT).r;float d=max(dot(N,L),0.0);vec3 col=c*(uAmb+uDif*d);vec3 H=normalize(L+V);col+=uSpec*w*pow(max(dot(N,H),0.0),60.0)*step(0.0,dot(N,L));col+=uLava*w*c*0.55;' +
-    'if(uRA>0.0&&abs(uLm.y)>0.001){float s=-vMP.y/uLm.y;if(s>0.0){vec3 Q=vMP+s*uLm;float rq=length(Q.xz);if(rq>uRIn&&rq<uROut){float ra=texture2D(uRT,vec2((rq-uRIn)/(uROut-uRIn),0.5)).a*uRA;col*=1.0-0.75*ra*step(0.0,dot(N,L));}}}' +
-    'col=mix(col,uAtm*(0.3+0.7*d),uHaze);float rim=pow(1.0-max(dot(N,V),0.0),2.5);col=mix(col,uAtm,rim*uAtmA);gl_FragColor=vec4(col,1.0);}';
-  const FSA = 'precision mediump float;uniform vec3 uCam;uniform vec3 uAtm;uniform float uAtmA;uniform vec3 uL;uniform float uEm;varying vec3 vN;varying vec3 vP;varying vec2 vT;' +
-    'void main(){vec3 N=normalize(vN);vec3 V=normalize(uCam-vP);float k=clamp(-dot(N,V)*1.7,0.0,1.0);float lit=mix(0.3+0.7*max(dot(normalize(vP),normalize(uL)),0.0),1.0,uEm);float A=min(pow(k,mix(1.3,2.2,uEm))*uAtmA*1.5,1.0);gl_FragColor=vec4(uAtm*lit*A,A);}';
-  /* Anillos. Con uEmis = 1 es el disco de un agujero negro: brilla solo, tiene brazos en espiral y el lado que
-     se acerca a la cámara se ve más brillante (efecto Doppler relativista, ~δ³). */
-  const FSR = 'precision mediump float;uniform sampler2D uRT;uniform vec3 uL;uniform vec3 uLm;uniform float uRA;uniform float uPR;uniform float uAmb;uniform float uEmis;uniform float uBeam;uniform vec3 uCM;uniform float uRIn;varying vec3 vN;varying vec3 vP;varying vec2 vT;varying vec3 vMP;' +
-    'void main(){vec4 rc=texture2D(uRT,vec2(vT.x,0.5));float ra=rc.a*uRA;vec3 col;' +
-    'if(uEmis>0.5){float r=max(length(vMP.xz),0.001);vec3 vd=vec3(-vMP.z,0.0,vMP.x)/r;float b=uBeam*sqrt(uRIn/r);float dop=clamp(1.0+b*dot(vd,uCM),0.25,2.0);float sp=0.82+0.18*sin(vT.y*43.98+log(r)*9.0);col=rc.rgb*dop*dop*dop*sp;ra*=clamp(dop,0.6,1.3);}' +
-    'else{float t=dot(vMP,uLm);float sh=1.0;if(t<0.0){vec3 pp=vMP-t*uLm;sh=smoothstep(uPR*0.97,uPR*1.03,length(pp));}float lit=0.55+0.45*abs(dot(normalize(vN),normalize(uL)));col=rc.rgb*(uAmb+(1.0-uAmb)*lit*sh);}' +
-    'gl_FragColor=vec4(col*ra,ra);}';
-  /* Megaestructuras (paneles de Dyson): la estrella está en el centro. Si la cámara ve la cara iluminada, el panel brilla;
-     si ve la cara de atrás, se ve oscuro (como un panel que pasa por delante de la estrella). */
-  const FSM = 'precision mediump float;uniform sampler2D uMT;uniform vec3 uCam;uniform vec3 uSun;varying vec3 vN;varying vec3 vP;varying vec2 vT;varying vec3 vMP;' +
-    'void main(){vec4 t=texture2D(uMT,vT);if(t.a<0.5)discard;vec3 N=normalize(vN);vec3 S=-normalize(vP);vec3 V=normalize(uCam-vP);float sd=dot(N,S),vd=dot(N,V);float lit=sd*vd>0.0?0.4+0.6*abs(sd):0.14;gl_FragColor=vec4(t.rgb*lit+uSun*0.06*step(0.0,sd*vd),1.0);}';
-  /* Chorros de un agujero negro: brillo aditivo que se desvanece hacia la punta y en los bordes. */
-  const FSJ = 'precision mediump float;uniform vec3 uCol;uniform vec3 uCam;uniform float uA;varying vec3 vN;varying vec3 vP;varying vec2 vT;varying vec3 vMP;' +
-    'void main(){vec3 N=normalize(vN);vec3 V=normalize(uCam-vP);float e=pow(abs(dot(N,V)),1.6);float f=1.0-vT.y;float a=uA*e*f*f*smoothstep(0.0,0.06,vT.y);gl_FragColor=vec4(uCol*a,a);}';
-  let pM, pJ, LM, LJ, tM;
-  const EX = {};
-  let gl = null, ok = false, pP, pA, pK, pR, LP, LA, LK, LR, rvbo, rnbo, rtbo, ribo, rIdx = 0, tR, vbo, nbo, tbo, ibo, nIdx = 0, avbo, anbo, atbo, aibo, aIdx = 0, kvbo, krbo, knbo, kN = 0, tC, tW, aniso = null, maxTex = 2048;
-  function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
-  function prog(fs, vs) { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs || VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; }
-  function locs(p, names) { const o = {}; for (const n of names) o[n] = n[0] === 'a' ? gl.getAttribLocation(p, n) : gl.getUniformLocation(p, n); return o; }
+  let gl = null, ok = false, aniso = null, maxTex = 2048, body, air, cut, ring, mega, jets; // un programa por cada parte de un cuerpo
+  /* Un programa de la tarjeta gráfica, con el lugar de cada una de sus variables (las que empiezan con «a» van por vértice; las con «u», una para todos). */
+  function program(fs, vs) {
+    const id = gl.createProgram(), L = { id };
+    for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+      const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+      gl.attachShader(id, s);
+    }
+    gl.linkProgram(id); if (!gl.getProgramParameter(id, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(id));
+    for (let i = gl.getProgramParameter(id, gl.ACTIVE_ATTRIBUTES) - 1; i >= 0; i--) { const { name } = gl.getActiveAttrib(id, i); L[name] = gl.getAttribLocation(id, name); }
+    for (let i = gl.getProgramParameter(id, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--) { const { name } = gl.getActiveUniform(id, i); L[name] = gl.getUniformLocation(id, name); }
+    return L;
+  }
   function init() {
     try {
       const opts = { antialias: true, preserveDrawingBuffer: true, premultipliedAlpha: true, alpha: true };
       gl = cvs.getContext('webgl', opts) || cvs.getContext('experimental-webgl', opts);
       if (!gl) return false;
-      pP = prog(FS); pA = prog(FSA); pK = prog(FSK, VSK); pR = prog(FSR); pM = prog(FSM); pJ = prog(FSJ);
-      LP = locs(pP, ['aP', 'aN', 'aT', 'uMVP', 'uM', 'uR', 'uS', 'uTex', 'uWat', 'uL', 'uCam', 'uAmb', 'uDif', 'uSpec', 'uAtm', 'uAtmA', 'uLava', 'uHaze', 'uCut', 'uEm', 'uLimb', 'uRT', 'uLm', 'uRIn', 'uROut', 'uRA']);
-      LR = locs(pR, ['aP', 'aN', 'aT', 'uMVP', 'uM', 'uR', 'uS', 'uRT', 'uL', 'uLm', 'uRA', 'uPR', 'uAmb', 'uEmis', 'uBeam', 'uCM', 'uRIn']);
-      LM = locs(pM, ['aP', 'aN', 'aT', 'uMVP', 'uM', 'uR', 'uS', 'uMT', 'uCam', 'uSun']);
-      LJ = locs(pJ, ['aP', 'aN', 'aT', 'uMVP', 'uM', 'uR', 'uS', 'uCol', 'uCam', 'uA']);
-      for (const k in EX) delete EX[k];
-      tM = gl.createTexture();
-      rvbo = gl.createBuffer(); rnbo = gl.createBuffer(); rtbo = gl.createBuffer(); ribo = gl.createBuffer(); tR = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, tR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      LK = locs(pK, ['aP', 'aR', 'aN', 'uMVP', 'uR', 'uF', 'uI', 'uCr', 'uMt', 'uMd', 'uCo', 'uIn', 'uGlow', 'uL']);
-      LA = locs(pA, ['aP', 'aN', 'aT', 'uMVP', 'uM', 'uR', 'uS', 'uCam', 'uAtm', 'uAtmA', 'uL', 'uEm']);
-      vbo = gl.createBuffer(); nbo = gl.createBuffer(); tbo = gl.createBuffer(); ibo = gl.createBuffer();
-      avbo = gl.createBuffer(); anbo = gl.createBuffer(); atbo = gl.createBuffer(); aibo = gl.createBuffer();
-      kvbo = gl.createBuffer(); krbo = gl.createBuffer(); knbo = gl.createBuffer();
-      tC = gl.createTexture(); tW = gl.createTexture();
+      body = program(FS, VS); air = program(FSA, VS); cut = program(FSK, VSK); ring = program(FSR, VS); mega = program(FSM, VS); jets = program(FSJ, VS);
       aniso = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
       maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048;
       ok = true;
@@ -4475,170 +4548,118 @@ function createViewer(cvs, onRestore) {
   }
   cvs.addEventListener('webglcontextlost', e => { e.preventDefault(); ok = false; }, false);
   cvs.addEventListener('webglcontextrestored', () => { if (init()) onRestore(); }, false);
-  function setMesh(m) {
-    gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, m.pos, gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, nbo); gl.bufferData(gl.ARRAY_BUFFER, m.nor, gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, tbo); gl.bufferData(gl.ARRAY_BUFFER, m.uv, gl.STATIC_DRAW);
-    const i16 = Uint16Array.from(m.idx);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, i16, gl.STATIC_DRAW); nIdx = i16.length;
+
+  /* ---------- Mallas ---------- */
+  /* Sube una malla. Si se le pasa la anterior, la reemplaza. */
+  function upload(m, was) {
+    const g = was || {};
+    for (const [at, key] of VERTEX) if (m[key]) { gl.bindBuffer(gl.ARRAY_BUFFER, g[at] || (g[at] = gl.createBuffer())); gl.bufferData(gl.ARRAY_BUFFER, m[key], gl.STATIC_DRAW); }
+    if (m.idx) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.idx || (g.idx = gl.createBuffer())); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, Uint16Array.from(m.idx), gl.STATIC_DRAW); }
+    g.n = m.idx ? m.idx.length : m.n; return g;
   }
-  function setAtmMesh(m) {
-    gl.bindBuffer(gl.ARRAY_BUFFER, avbo); gl.bufferData(gl.ARRAY_BUFFER, m.pos, gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, anbo); gl.bufferData(gl.ARRAY_BUFFER, m.nor, gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, atbo); gl.bufferData(gl.ARRAY_BUFFER, m.uv, gl.STATIC_DRAW);
-    const i16 = Uint16Array.from(m.idx);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, aibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, i16, gl.STATIC_DRAW); aIdx = i16.length;
+  function drawMesh(L, g) {
+    for (const [at, , size] of VERTEX) if (L[at] >= 0) { gl.bindBuffer(gl.ARRAY_BUFFER, g[at]); gl.enableVertexAttribArray(L[at]); gl.vertexAttribPointer(L[at], size, gl.FLOAT, false, 0, 0); }
+    if (g.idx) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.idx); gl.drawElements(gl.TRIANGLES, g.n, gl.UNSIGNED_SHORT, 0); } else gl.drawArrays(gl.TRIANGLES, 0, g.n);
+    for (const [at] of VERTEX) if (L[at] >= 0) gl.disableVertexAttribArray(L[at]);
   }
-  function setCut(k) {
-    gl.bindBuffer(gl.ARRAY_BUFFER, kvbo); gl.bufferData(gl.ARRAY_BUFFER, k.pos, gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, krbo); gl.bufferData(gl.ARRAY_BUFFER, k.r, gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, knbo); gl.bufferData(gl.ARRAY_BUFFER, k.nor, gl.STATIC_DRAW); kN = k.n;
+  /* Empieza a usar un programa con el cuerpo en su lugar. m: MVP, de sus coordenadas a la pantalla; M y R3, su giro; cam, dónde está la cámara vista desde él. */
+  function begin(L, m, size) {
+    gl.useProgram(L.id); gl.uniformMatrix4fv(L.uMVP, false, m.MVP); gl.uniformMatrix4fv(L.uM, false, m.M); gl.uniformMatrix3fv(L.uR, false, m.R3);
+    gl.uniform1f(L.uS, size); gl.uniform3fv(L.uCam, m.cam);
   }
-  function setRing(rm, data, n) {
-    gl.bindBuffer(gl.ARRAY_BUFFER, rvbo); gl.bufferData(gl.ARRAY_BUFFER, rm.pos, gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, rnbo); gl.bufferData(gl.ARRAY_BUFFER, rm.nor, gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, rtbo); gl.bufferData(gl.ARRAY_BUFFER, rm.uv, gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ribo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, rm.idx, gl.STATIC_DRAW); rIdx = rm.idx.length;
-    gl.bindTexture(gl.TEXTURE_2D, tR); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, data); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+
+  /* ---------- Texturas ---------- */
+  function wrap(min, mag, s) {
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, min); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, mag);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, s); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   }
-  /* Mallas extra (megaestructura, chorros): se guardan por nombre; null las quita. */
-  function setExtra(name, m) {
-    if (!m) { if (EX[name]) EX[name].n = 0; return; }
-    const e = EX[name] || (EX[name] = { v: gl.createBuffer(), nb: gl.createBuffer(), t: gl.createBuffer(), i: gl.createBuffer(), n: 0 });
-    gl.bindBuffer(gl.ARRAY_BUFFER, e.v); gl.bufferData(gl.ARRAY_BUFFER, m.pos, gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, e.nb); gl.bufferData(gl.ARRAY_BUFFER, m.nor, gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, e.t); gl.bufferData(gl.ARRAY_BUFFER, m.uv, gl.STATIC_DRAW);
-    const i16 = Uint16Array.from(m.idx); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e.i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, i16, gl.STATIC_DRAW); e.n = i16.length;
+  /* Una imagen hecha de números sueltos (Uint8Array). */
+  function fill(tex, kind, w, h, data) {
+    gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, kind, w, h, 0, kind, gl.UNSIGNED_BYTE, data); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
   }
-  function setMegaTex(data, w, h) {
-    gl.bindTexture(gl.TEXTURE_2D, tM); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  }
-  function drawExtra(e, L, m) {
-    gl.bindBuffer(gl.ARRAY_BUFFER, e.v); gl.enableVertexAttribArray(L.aP); gl.vertexAttribPointer(L.aP, 3, gl.FLOAT, false, 0, 0);
-    if (L.aN >= 0) { gl.bindBuffer(gl.ARRAY_BUFFER, e.nb); gl.enableVertexAttribArray(L.aN); gl.vertexAttribPointer(L.aN, 3, gl.FLOAT, false, 0, 0); }
-    if (L.aT >= 0) { gl.bindBuffer(gl.ARRAY_BUFFER, e.t); gl.enableVertexAttribArray(L.aT); gl.vertexAttribPointer(L.aT, 2, gl.FLOAT, false, 0, 0); }
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e.i);
-    gl.uniformMatrix4fv(L.uMVP, false, m.MVP); gl.uniformMatrix4fv(L.uM, false, m.M); gl.uniformMatrix3fv(L.uR, false, m.R3); gl.uniform1f(L.uS, 1);
-    gl.drawElements(gl.TRIANGLES, e.n, gl.UNSIGNED_SHORT, 0);
-    for (const k of ['aP', 'aN', 'aT']) if (L[k] >= 0) gl.disableVertexAttribArray(L[k]);
-  }
-  function setTexture(canvas, wm, ew, eh) {
-    gl.bindTexture(gl.TEXTURE_2D, tC); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas); gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1));
-    gl.bindTexture(gl.TEXTURE_2D, tW); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, ew, eh, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, wm);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
-  }
-  function bindAttrs(L, atm) {
-    gl.bindBuffer(gl.ARRAY_BUFFER, atm ? avbo : vbo); gl.enableVertexAttribArray(L.aP); gl.vertexAttribPointer(L.aP, 3, gl.FLOAT, false, 0, 0);
-    if (L.aN >= 0) { gl.bindBuffer(gl.ARRAY_BUFFER, atm ? anbo : nbo); gl.enableVertexAttribArray(L.aN); gl.vertexAttribPointer(L.aN, 3, gl.FLOAT, false, 0, 0); }
-    if (L.aT >= 0) { gl.bindBuffer(gl.ARRAY_BUFFER, atm ? atbo : tbo); gl.enableVertexAttribArray(L.aT); gl.vertexAttribPointer(L.aT, 2, gl.FLOAT, false, 0, 0); }
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, atm ? aibo : ibo);
-  }
-  function draw(m, look) {
-    const w = cvs.width, h = cvs.height;
-    gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    if (!nIdx) return;
-    gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.disable(gl.BLEND);
-    gl.useProgram(pP); bindAttrs(LP);
-    gl.uniformMatrix4fv(LP.uMVP, false, m.MVP); gl.uniformMatrix4fv(LP.uM, false, m.M); gl.uniformMatrix3fv(LP.uR, false, m.R3); gl.uniform1f(LP.uS, 1); gl.uniform1f(LP.uEm, look.em ? 1 : 0); gl.uniform3fv(LP.uLimb, look.limb || [0, 0, 0]);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tC); gl.uniform1i(LP.uTex, 0);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tW); gl.uniform1i(LP.uWat, 1);
-    gl.uniform3fv(LP.uL, look.L); gl.uniform3fv(LP.uCam, [0, 0, m.dist]);
-    gl.uniform1f(LP.uAmb, look.amb); gl.uniform1f(LP.uDif, look.dif); gl.uniform1f(LP.uSpec, look.spec); gl.uniform3fv(LP.uAtm, look.atm); gl.uniform1f(LP.uAtmA, look.atmA); gl.uniform1f(LP.uLava, look.lava);
-    gl.uniform1f(LP.uHaze, look.haze); gl.uniform1f(LP.uCut, look.cut ? 1 : 0);
-    const rg = look.ring, Ln = look.L.slice(), lL = Math.hypot(Ln[0], Ln[1], Ln[2]) || 1, R3 = m.R3; Ln[0] /= lL; Ln[1] /= lL; Ln[2] /= lL;
-    const Lm = [R3[0] * Ln[0] + R3[1] * Ln[1] + R3[2] * Ln[2], R3[3] * Ln[0] + R3[4] * Ln[1] + R3[5] * Ln[2], R3[6] * Ln[0] + R3[7] * Ln[1] + R3[8] * Ln[2]];
-    const ringOn = !!(rg && rIdx);
-    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tR); gl.uniform1i(LP.uRT, 2);
-    gl.uniform3fv(LP.uLm, Lm); gl.uniform1f(LP.uRIn, ringOn ? rg.rIn : 1); gl.uniform1f(LP.uROut, ringOn ? rg.rOut : 2); gl.uniform1f(LP.uRA, ringOn && !rg.emis ? rg.alpha : 0);
-    // Agujero negro oculto: el horizonte no se pinta, pero tapa lo que queda detrás (como su sombra).
-    if (look.hide) gl.colorMask(false, false, false, false);
-    gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_SHORT, 0);
-    if (look.hide) gl.colorMask(true, true, true, true);
-    for (const k of ['aP', 'aN', 'aT']) if (LP[k] >= 0) gl.disableVertexAttribArray(LP[k]);
-    if (look.cut && kN) {
-      const lm = look.layers;
-      gl.useProgram(pK); gl.disable(gl.CULL_FACE);
-      gl.bindBuffer(gl.ARRAY_BUFFER, kvbo); gl.enableVertexAttribArray(LK.aP); gl.vertexAttribPointer(LK.aP, 3, gl.FLOAT, false, 0, 0);
-      gl.bindBuffer(gl.ARRAY_BUFFER, krbo); gl.enableVertexAttribArray(LK.aR); gl.vertexAttribPointer(LK.aR, 1, gl.FLOAT, false, 0, 0);
-      gl.bindBuffer(gl.ARRAY_BUFFER, knbo); gl.enableVertexAttribArray(LK.aN); gl.vertexAttribPointer(LK.aN, 3, gl.FLOAT, false, 0, 0);
-      gl.uniformMatrix4fv(LK.uMVP, false, m.MVP); gl.uniformMatrix3fv(LK.uR, false, m.R3);
-      gl.uniform1f(LK.uF, lm.f); gl.uniform1f(LK.uI, lm.inner); gl.uniform1f(LK.uGlow, lm.glow); gl.uniform3fv(LK.uL, look.L);
-      const n01 = c => c.map(v => clamp(v, 0, 255) / 255);
-      gl.uniform3fv(LK.uCr, n01(lm.crust)); gl.uniform3fv(LK.uMt, n01(lm.mantleTop)); gl.uniform3fv(LK.uMd, n01(lm.mantleDeep)); gl.uniform3fv(LK.uCo, n01(lm.core)); gl.uniform3fv(LK.uIn, n01(lm.innerC));
-      gl.drawArrays(gl.TRIANGLES, 0, kN);
-      for (const k of ['aP', 'aR', 'aN']) if (LK[k] >= 0) gl.disableVertexAttribArray(LK[k]);
-      gl.enable(gl.CULL_FACE);
+  /* Pone una textura en una de las ranuras de la tarjeta, para que la lea esa variable. */
+  function show(slot, tex, where) { gl.activeTexture(gl.TEXTURE0 + slot); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(where, slot); }
+
+  /* ---------- Un cuerpo ---------- */
+  function newBody() {
+    const G = { mesh: null, air: null, cut: null, ring: null, mega: null, jets: null }; // sus mallas
+    const T = { map: gl.createTexture(), sea: gl.createTexture(), ring: gl.createTexture(), mega: gl.createTexture() }; // y sus texturas
+    fill(T.ring, gl.RGBA, 1, 1, new Uint8Array(4)); wrap(gl.LINEAR, gl.LINEAR, gl.CLAMP_TO_EDGE);
+    const setMesh = m => { G.mesh = upload(m, G.mesh); }, setAtmMesh = m => { G.air = upload(m, G.air); }, setCut = m => { G.cut = upload(m, G.cut); };
+    function setRing(m, data, n) { G.ring = upload(m, G.ring); fill(T.ring, gl.RGBA, n, 1, data); }
+    /* Megaestructura ('mega') y chorros ('jets'); null los quita. */
+    function setExtra(name, m) { if (m) G[name] = upload(m, G[name]); else if (G[name]) G[name].n = 0; }
+    function setMegaTex(data, w, h) { fill(T.mega, gl.RGBA, w, h, data); wrap(gl.NEAREST, gl.NEAREST, gl.CLAMP_TO_EDGE); }
+    /* El mapa (un lienzo) y dónde hay agua (wm: de 0 a 255, para el brillo del sol en el mar). */
+    function setTexture(canvas, wm, ew, eh) {
+      gl.bindTexture(gl.TEXTURE_2D, T.map); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas); gl.generateMipmap(gl.TEXTURE_2D); wrap(gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR, gl.REPEAT);
+      if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1));
+      fill(T.sea, gl.LUMINANCE, ew, eh, wm); wrap(gl.LINEAR, gl.LINEAR, gl.REPEAT);
     }
-    const mg = look.mega && EX.mega && EX.mega.n ? EX.mega : null;
-    if (mg) {
-      gl.useProgram(pM); gl.disable(gl.CULL_FACE);
-      gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tM); gl.uniform1i(LM.uMT, 3);
-      gl.uniform3fv(LM.uCam, [0, 0, m.dist]); gl.uniform3fv(LM.uSun, look.atm);
-      drawExtra(mg, LM, m);
-      gl.enable(gl.CULL_FACE);
+    /* Dibuja el cuerpo con todo lo que lleva. look: sus colores y luces (ver look3, en look.mjs). */
+    function paint(m, look) {
+      if (!G.mesh) return;
+      const { R3 } = m, [lx, ly, lz] = look.L, lL = Math.hypot(lx, ly, lz) || 1, Ln = [lx / lL, ly / lL, lz / lL];
+      const own = v => [0, 3, 6].map(k => R3[k] * v[0] + R3[k + 1] * v[1] + R3[k + 2] * v[2]), Lm = own(Ln); // la luz, vista desde el cuerpo sin girar
+      const rg = look.ring && G.ring ? look.ring : null;
+      gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.disable(gl.BLEND);
+      begin(body, m, 1); show(0, T.map, body.uTex); show(1, T.sea, body.uWat); show(2, T.ring, body.uRT);
+      gl.uniform1f(body.uEm, look.em ? 1 : 0); gl.uniform3fv(body.uLimb, look.limb || [0, 0, 0]); gl.uniform3fv(body.uL, look.L);
+      gl.uniform1f(body.uAmb, look.amb); gl.uniform1f(body.uDif, look.dif); gl.uniform1f(body.uSpec, look.spec); gl.uniform3fv(body.uAtm, look.atm); gl.uniform1f(body.uAtmA, look.atmA);
+      gl.uniform1f(body.uLava, look.lava); gl.uniform1f(body.uHaze, look.haze); gl.uniform1f(body.uCut, look.cut ? 1 : 0);
+      gl.uniform3fv(body.uLm, Lm); gl.uniform1f(body.uRIn, rg ? rg.rIn : 1); gl.uniform1f(body.uROut, rg ? rg.rOut : 2); gl.uniform1f(body.uRA, rg && !rg.emis ? rg.alpha : 0);
+      // Agujero negro oculto: el horizonte no se pinta, pero tapa lo que queda detrás (como su sombra).
+      if (look.hide) gl.colorMask(false, false, false, false);
+      drawMesh(body, G.mesh);
+      if (look.hide) gl.colorMask(true, true, true, true);
+      if (look.cut && G.cut) {
+        const lm = look.layers, n01 = c => c.map(v => clamp(v, 0, 255) / 255);
+        begin(cut, m, 1); gl.disable(gl.CULL_FACE); gl.uniform1f(cut.uF, lm.f); gl.uniform1f(cut.uI, lm.inner); gl.uniform1f(cut.uGlow, lm.glow); gl.uniform3fv(cut.uL, look.L);
+        gl.uniform3fv(cut.uCr, n01(lm.crust)); gl.uniform3fv(cut.uMt, n01(lm.mantleTop)); gl.uniform3fv(cut.uMd, n01(lm.mantleDeep)); gl.uniform3fv(cut.uCo, n01(lm.core)); gl.uniform3fv(cut.uIn, n01(lm.innerC));
+        drawMesh(cut, G.cut); gl.enable(gl.CULL_FACE);
+      }
+      if (look.mega && G.mega && G.mega.n) {
+        begin(mega, m, 1); gl.disable(gl.CULL_FACE); show(3, T.mega, mega.uMT); gl.uniform3fv(mega.uSun, look.atm);
+        drawMesh(mega, G.mega); gl.enable(gl.CULL_FACE);
+      }
+      gl.depthMask(false); gl.enable(gl.BLEND);
+      if (look.atmA > 0 && G.air && !look.cut) {
+        begin(air, m, look.atmS || 1.09); gl.uniform3fv(air.uAtm, look.atm); gl.uniform1f(air.uAtmA, look.atmA); gl.uniform3fv(air.uL, look.L); gl.uniform1f(air.uEm, look.em || look.atmS ? 1 : 0);
+        gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ONE, gl.ONE); gl.cullFace(gl.FRONT); drawMesh(air, G.air); gl.cullFace(gl.BACK);
+      }
+      gl.disable(gl.CULL_FACE);
+      if (rg) {
+        const far = Math.hypot(...m.cam);
+        begin(ring, m, 1); show(2, T.ring, ring.uRT); gl.uniform3fv(ring.uL, look.L); gl.uniform3fv(ring.uLm, Lm); gl.uniform1f(ring.uRA, rg.alpha); gl.uniform1f(ring.uPR, rg.pr);
+        gl.uniform1f(ring.uAmb, rg.amb); gl.uniform1f(ring.uEmis, rg.emis ? 1 : 0); gl.uniform1f(ring.uBeam, rg.beam || 0); gl.uniform1f(ring.uRIn, rg.rIn); gl.uniform3fv(ring.uCM, own(m.cam.map(v => v / far)));
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); drawMesh(ring, G.ring);
+      }
+      if (look.jets && G.jets && G.jets.n) {
+        begin(jets, m, 1); gl.uniform3fv(jets.uCol, look.jets.col); gl.uniform1f(jets.uA, look.jets.a);
+        gl.blendFunc(gl.ONE, gl.ONE); drawMesh(jets, G.jets);
+      }
+      gl.disable(gl.BLEND); gl.depthMask(true); gl.enable(gl.CULL_FACE); gl.activeTexture(gl.TEXTURE0);
     }
-    if (look.atmA > 0 && aIdx && !look.cut) {
-      gl.useProgram(pA); bindAttrs(LA, true);
-      gl.uniformMatrix4fv(LA.uMVP, false, m.MVP); gl.uniformMatrix4fv(LA.uM, false, m.M); gl.uniformMatrix3fv(LA.uR, false, m.R3); gl.uniform1f(LA.uS, look.atmS || 1.09);
-      gl.uniform3fv(LA.uCam, [0, 0, m.dist]); gl.uniform3fv(LA.uAtm, look.atm); gl.uniform1f(LA.uAtmA, look.atmA); gl.uniform3fv(LA.uL, look.L); gl.uniform1f(LA.uEm, look.em || look.atmS ? 1 : 0);
-      gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ONE, gl.ONE); gl.depthMask(false); gl.cullFace(gl.FRONT);
-      gl.drawElements(gl.TRIANGLES, aIdx, gl.UNSIGNED_SHORT, 0);
-      gl.depthMask(true); gl.cullFace(gl.BACK); gl.disable(gl.BLEND);
-      for (const k of ['aP', 'aN', 'aT']) if (LA[k] >= 0) gl.disableVertexAttribArray(LA[k]);
-    }
-    if (ringOn) {
-      gl.useProgram(pR);
-      gl.bindBuffer(gl.ARRAY_BUFFER, rvbo); gl.enableVertexAttribArray(LR.aP); gl.vertexAttribPointer(LR.aP, 3, gl.FLOAT, false, 0, 0);
-      if (LR.aN >= 0) { gl.bindBuffer(gl.ARRAY_BUFFER, rnbo); gl.enableVertexAttribArray(LR.aN); gl.vertexAttribPointer(LR.aN, 3, gl.FLOAT, false, 0, 0); }
-      if (LR.aT >= 0) { gl.bindBuffer(gl.ARRAY_BUFFER, rtbo); gl.enableVertexAttribArray(LR.aT); gl.vertexAttribPointer(LR.aT, 2, gl.FLOAT, false, 0, 0); }
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ribo);
-      gl.uniformMatrix4fv(LR.uMVP, false, m.MVP); gl.uniformMatrix4fv(LR.uM, false, m.M); gl.uniformMatrix3fv(LR.uR, false, m.R3); gl.uniform1f(LR.uS, 1);
-      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tR); gl.uniform1i(LR.uRT, 2);
-      gl.uniform3fv(LR.uL, look.L); gl.uniform3fv(LR.uLm, Lm); gl.uniform1f(LR.uRA, rg.alpha); gl.uniform1f(LR.uPR, rg.pr); gl.uniform1f(LR.uAmb, rg.amb);
-      gl.uniform1f(LR.uEmis, rg.emis ? 1 : 0); gl.uniform1f(LR.uBeam, rg.beam || 0); gl.uniform1f(LR.uRIn, rg.rIn); gl.uniform3fv(LR.uCM, [R3[2], R3[5], R3[8]]);
-      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.CULL_FACE);
-      gl.drawElements(gl.TRIANGLES, rIdx, gl.UNSIGNED_SHORT, 0);
-      gl.depthMask(true); gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND);
-      for (const k of ['aP', 'aN', 'aT']) if (LR[k] >= 0) gl.disableVertexAttribArray(LR[k]);
-    }
-    const jt = look.jets && EX.jets && EX.jets.n ? EX.jets : null;
-    if (jt) {
-      gl.useProgram(pJ); gl.uniform3fv(LJ.uCol, look.jets.col); gl.uniform3fv(LJ.uCam, [0, 0, m.dist]); gl.uniform1f(LJ.uA, look.jets.a);
-      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.disable(gl.CULL_FACE);
-      drawExtra(jt, LJ, m);
-      gl.depthMask(true); gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND);
-    }
-    gl.activeTexture(gl.TEXTURE0);
+    /* Libera la memoria de la tarjeta gráfica. */
+    function drop() { for (const g of Object.values(G)) if (g) for (const b of Object.values(g)) if (typeof b === 'object') gl.deleteBuffer(b); for (const t of Object.values(T)) gl.deleteTexture(t); }
+    return { setMesh, setAtmMesh, setCut, setRing, setExtra, setMegaTex, setTexture, paint, drop };
   }
-  return { init, setMesh, setAtmMesh, setCut, setRing, setExtra, setMegaTex, setTexture, draw, get ok() { return ok; }, get maxTex() { return maxTex; }, canvas: cvs };
+  function clear() { gl.viewport(0, 0, cvs.width, cvs.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); }
+  return { init, newBody, clear, program, get gl() { return gl; }, get ok() { return ok; }, get maxTex() { return maxTex; }, canvas: cvs };
 }
 
 /* ===== view3d.mjs ===== */
 /* Vista 3D: cámara, luces, qué partes hay que rehacer, animación y manejo con el ratón o los dedos. */
 
-function mul4(a, b) { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let t = 0; for (let k = 0; k < 4; k++) t += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = t; } return o; }
-/* El ángulo de visión (FOV3) es vertical: si la vista es más ancha que alta, a los lados se ve más. */
 function mats3(view, aspect) {
-  const f = 1 / Math.tan(FOV3 * PI / 360), n = 0.1, fa = 60;
-  const P = [f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (fa + n) / (n - fa), -1, 0, 0, 2 * fa * n / (n - fa), 0];
-  const cy = Math.cos(view.yaw), sy = Math.sin(view.yaw), cx = Math.cos(view.pitch), sx = Math.sin(view.pitch);
-  const M = [cy, sx * sy, -cx * sy, 0, 0, cx, sx, 0, sy, -sx * cy, cx * cy, 0, 0, 0, 0, 1];
-  const d = view.dist, VM = M.slice(); VM[14] = -d;
-  return { M: new Float32Array(M), MVP: mul4(P, VM), R3: new Float32Array([M[0], M[1], M[2], M[4], M[5], M[6], M[8], M[9], M[10]]), P, dist: d };
+  const P = perspective(aspect, 0.1, 60), M = turnOf(view), d = view.dist, VM = M.slice(); VM[14] = -d;
+  return { M: new Float32Array(M), MVP: mul4(P, VM), R3: spinOf(M), P, dist: d, cam: [0, 0, d] };
 }
 let mesh3 = null, raf3 = 0, spinT = 0, active3 = false, interacting = false, idleT = 0;
-const G3 = createViewer($('g3gl'), () => { changed('world'); if (active3) show3D(); });
+const G3 = createViewer($('g3gl'), () => { body3 = G3.newBody(); changed('world'); if (active3) show3D(); });
+let body3 = null; // el mundo, en la tarjeta gráfica
 const maxDist = () => maxDistOf(st.body);
 function fitDist() {
   if (isBH()) return Math.min(maxDist(), distFor(st.bh.disk >= 0.01 ? bhGeom().dOut : 2));
@@ -4651,23 +4672,6 @@ function centerView() { st.view3 = clone(DEF.view3); st.view3.dist = Math.max(DE
 function keepWhole(change) {
   const whole = st.view3.dist >= fitDist() - 1e-6; change();
   if (whole) st.view3.dist = Math.max(st.view3.dist, fitDist());
-}
-function look3() {
-  if (starW() || bhW()) {
-    const style = wcfg.style, real = style === 'realista', ae = atmEff(), L = [-0.55, 0.45, 0.75];
-    if (bhW()) {
-      const g = bhGeom(), show = st.bh.show;
-      return { L, amb: 0, dif: 0, spec: 0, lava: 0, atm: [1, 0.6, 0.28], atmA: show ? 0.95 : 0, atmS: Math.max(1.12, g.ph * 1.02), haze: 0, em: false, hide: !show, cut: false, layers: layerModel(), ring: ringParams(),
-        jets: st.bh.jets ? { col: real ? [0.55, 0.72, 1] : [0.8, 0.85, 1], a: 0.35 + 0.4 * st.bh.disk } : null };
-    }
-    return { L, amb: 1, dif: 0, spec: 0, lava: 0, atm: ae.col, atmA: style === 'pergamino' ? 0 : real ? 0.3 + 0.55 * st.star.act : 0.18, atmS: coronaR(st.star.act), haze: 0, em: real || style === 'atlas', limb: limbOf(wcfg.star.T),
-      cut: !!st.cut, layers: layerModel(), ring: null, mega: st.mega.type !== 'ninguna' };
-  }
-  const style = wcfg.style, lava = wcfg.waterFx === 'lava', real = realLight(), ae = atmEff(), d = ae.dens, gas = gasW(), cOn = cloudsOn() && !gas;
-  const atmOn = style !== 'pergamino' && d > 0.01;
-  return { L: [-0.55, 0.45, 0.75], amb: real ? 0.26 : 0.8, dif: real ? 0.92 : 0.28, spec: real && !lava && !gas ? 0.45 * (1 - smooth(0.6, 1, d) * 0.8) : 0, lava: real && lava && !cloudsTotalOn() ? 1 : 0,
-    atm: ae.col, atmA: atmOn ? (gas ? (real ? 0.32 : 0.12) : real ? 0.18 + 0.7 * d : 0.12 + 0.4 * d) : 0, haze: atmOn && real && !gas ? smooth(0.6, 1, d) * (cOn ? 0.22 : 0.55) : 0,
-    cut: !!st.cut, layers: layerModel(), ring: ringParams() };
 }
 /* Ajusta los tres lienzos de la vista 3D al tamaño pedido (o al que ocupan en pantalla) y lo devuelve. */
 function size3(want) {
@@ -4705,10 +4709,10 @@ function proj3(m, w, h) {
 function show3D() {
   active3 = true;
   if (!mesh3 || dirty.mesh) setMeshes();
-  if (dirty.map) { const ts = Math.min(G3.maxTex, wcfg.W >= 2048 ? 4096 : 2048); G3.setTexture(bakeTexture(ts, false), wmaskEff(), world.EW, world.EH); dirty.map = false; }
-  if (dirty.ring) { if (ringParams()) G3.setRing(buildRing(256), ringData(1024), 1024); dirty.ring = false; }
-  if (dirty.mega) { const mm = starW() ? buildMega() : null; G3.setExtra('mega', mm); if (mm) { const t = megaTexData(); G3.setMegaTex(t.data, t.w, t.h); } dirty.mega = false; }
-  if (dirty.jets) { G3.setExtra('jets', bhW() && st.bh.jets ? buildJets() : null); dirty.jets = false; }
+  if (dirty.map) { const ts = Math.min(G3.maxTex, wcfg.W >= 2048 ? 4096 : 2048); putMap(body3, bakeTexture(ts, false)); dirty.map = false; }
+  if (dirty.ring) { putRing(body3); dirty.ring = false; }
+  if (dirty.mega) { putMega(body3); dirty.mega = false; }
+  if (dirty.jets) { putJets(body3); dirty.jets = false; }
   changed('screen');
   req3();
 }
@@ -4725,7 +4729,7 @@ function draw3(fast, want) {
   const [w, h] = size3(want);
   if (dirty.back) paintBg3();
   const m = mats3(st.view3, w / h);
-  G3.draw(m, look3());
+  G3.clear(); body3.paint(m, look3());
   const ctx = ov3.getContext('2d'), P = proj3(m, w, h), v = viewOpts(!!want), sc = h / 2048 * 1.45, reserved = [];
   ctx.clearRect(0, 0, w, h);
   if (v.title) reserved.push(drawTitle(ctx, P, sc));
@@ -4757,14 +4761,14 @@ function portrait(w, h) {
   }
   return c.toDataURL('image/webp', 0.84);
 }
-function setMeshes() { mesh3 = buildMesh(256, 128, { noRelief: cloudsTotalOn() }); G3.setMesh(mesh3); G3.setAtmMesh(buildMesh(96, 48, { noRelief: true, norm: mesh3.maxR })); G3.setCut(buildCut(mesh3, 256, 128)); dirty.mesh = false; }
+function setMeshes() { mesh3 = buildMesh(256, 128, { noRelief: cloudsTotalOn() }); body3.setMesh(mesh3); body3.setAtmMesh(buildMesh(96, 48, { noRelief: true, norm: mesh3.maxR })); body3.setCut(buildCut(mesh3, 256, 128)); dirty.mesh = false; }
 function rebuildMeshSoon() { changed('shape'); if (st.proj === '3d' && active3) { setMeshes(); req3(); } }
 /* Girar y acercar */
 const ov3 = $('g3ov'), ptrs = new Map(); let pinch0 = 0;
 const endPtr = e => { ptrs.delete(e.pointerId); if (!ptrs.size) { interacting = false; pinch0 = 0; clearTimeout(idleT); idleT = setTimeout(() => { if (!interacting) { draw3(false); saveLocal(); } }, 60); } };
 /* Enciende la tarjeta gráfica y conecta la vista con el ratón y los dedos. */
 function init3D() {
-  G3.init();
+  if (G3.init()) body3 = G3.newBody();
   ov3.addEventListener('pointerdown', e => { ov3.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); interacting = true; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
   ov3.addEventListener('pointermove', e => {
     if (!ptrs.has(e.pointerId)) return;
@@ -5588,14 +5592,13 @@ let about = ''; // qué es el mundo, en pocas palabras: se lee bajo su nombre y 
 function headline(text) { about = text; $('wName').textContent = world.worldName; $('wClass').textContent = `${text} · semilla «${wcfg.seed}»`; }
 function fillSheetGas() {
   const c = wcfg, R = Math.sqrt(c.area / (4 * PI)), ph = physics(), gi = world.gasInfo || { bands: [], storms: [], stations: [] };
-  const rr = seedRand(c.seed);
-  const T = st.temp, K = T <= 0.75 ? 50 + 230 * T : 222.5 + (T - 0.75) / 0.25 * 1300, ra = st.rings.a;
+  const K = cloudTemp(st.temp), ra = st.rings.a;
   headline(isGas() ? gasClass() : 'Gigante gaseoso');
   factRows('facts', [
     ['Radio', NF.format(Math.round(R)) + ' km'], ['Circunferencia', NF.format(Math.round(TAU * R)) + ' km'],
     ['Superficie de las nubes', NF.format(Math.round(c.area)) + ' km²'], ['Masa', massTxt(ph.mEarth)],
     ['Gravedad en las nubes', nfSig(ph.g) + ' g'], ['Velocidad de escape', nfSig(ph.vesc) + ' km/s'],
-    ['Duración del día', nf1.format(dayHours()) + ' h'], ['Inclinación axial', Math.round(rr(2) * 30) + '°'],
+    ['Duración del día', nf1.format(dayHours()) + ' h'], ['Inclinación axial', `${tiltDeg()}°`],
     ['Temperatura en las nubes', `${Math.round(K - 273)} °C`], ['Atmósfera', st.core.env === 'hielos' ? 'Hidrógeno, helio y metano' : 'Hidrógeno y helio'],
     ['Anillos', ra < 0.01 ? 'No' : ra < 0.3 ? 'Tenues' : ra < 0.7 ? 'Visibles' : 'Anchos y brillantes'], ['Grandes tormentas', String(gi.nBig || 0)]
   ]);
@@ -5679,8 +5682,7 @@ function fillSheet() {
   $('bioTitle').textContent = 'Biomas de la tierra firme'; $('bioBars').hidden = false; $('gasList').hidden = true;
   const c = wcfg, R = Math.sqrt(c.area / (4 * PI)), stt = world.stats;
   const ae = atmEff(), ph = ae.ph, g = ph.g * 9.81, vesc = ph.vesc;
-  const rr = seedRand(c.seed);
-  const day = c.moon ? 'Sincrónica' : nf1.format(8 + rr(1) * 36) + ' h', tilt = Math.round(rr(2) * (c.moon ? 8 : 34)) + '°';
+  const day = c.moon ? 'Sincrónica' : nf1.format(dayHours()) + ' h';
   const lava = c.waterFx === 'lava', tmed = meanTemp(c.temp, lava && stt.hasWater);
   const sky = { azul: 'azul', celeste: 'celeste', blanca: 'blanco', dorada: 'amarillo', naranja: 'naranja', rosa: 'rosado', roja: 'rojo', verde: 'verde', violeta: 'violeta' };
   const skyK = st.atm.key === 'auto' ? (lava ? 'naranja' : st.waterKey === 'acido' ? 'verde' : 'azul') : st.atm.key === 'custom' ? hueClass(st.atm.color) : st.atm.key;
@@ -5691,7 +5693,7 @@ function fillSheet() {
     ['Superficie', NF.format(Math.round(c.area)) + ' km²'], ['Tierra emergida', stt.hasWater ? NF.format(Math.round(stt.landArea)) + ' km²' : 'Toda'],
     [lava ? 'Lava' : 'Agua', stt.hasWater ? Math.round((1 - stt.landFrac) * 100) + '%' : 'Ninguna'], ['Gravedad', nfSig(g / 9.81) + ' g'],
     ['Velocidad de escape', nfSig(vesc) + ' km/s'], ['Duración del día', day],
-    ['Inclinación axial', tilt], ['Temperatura media', `${tmed} °C`],
+    ['Inclinación axial', `${tiltDeg()}°`], ['Temperatura media', `${tmed} °C`],
     ['Atmósfera', atm], ['Continentes', stt.hasWater ? String(stt.continents) : '—']
   ];
   factRows('facts', facts);
@@ -6370,7 +6372,6 @@ function initGlobeDrag() {
 /* ===== on-body.mjs ===== */
 /* Controles de la semilla, el tamaño y el tipo de cuerpo, y abrir otro mundo entero: uno nuevo, el de un código o uno que se dejó. */
 
-function rnd() { const A = ['Kor', 'Vel', 'Ash', 'Myr', 'Tal', 'Zen', 'Ory', 'Bel', 'Cyr', 'Dra', 'Eld', 'Fen', 'Gal', 'Hal', 'Ith', 'Jor', 'Kae', 'Lum', 'Nyx', 'Ost', 'Pra', 'Qel', 'Rho', 'Syl', 'Tor', 'Umb', 'Vas', 'Wyr', 'Xan', 'Yra']; const B = ['a', 'on', 'is', 'ar', 'eth', 'ia', 'os', 'um', 'ea', 'ir']; return A[Math.floor(Math.random() * A.length)] + B[Math.floor(Math.random() * B.length)] + '-' + Math.floor(Math.random() * 9000 + 1000); }
 /* Lee la superficie escrita: acepta puntos de miles (510.072.000) y notación científica (1e9 o 1,5e9).
    Lo que va después de una coma decimal se ignora: el mínimo ya es de miles de km². */
 function parseArea(raw) {
@@ -6414,17 +6415,21 @@ function openWorld(next) {
   if (st.core.auto) Object.assign(st.core, realCore(), { auto: true });
   syncUI(); leavePaint(); settleShelf(); regen();
 }
-/* Con qué parte cada tipo de mundo: del tamaño de la Tierra, del Sol o de Sagitario A*, el agujero negro del centro de la Vía Láctea. */
-const FIRST = { planeta: {}, estrella: { body: 'estrella', area: 6.087e12 }, agujero: { body: 'agujero', area: bhFromMass(4.3e6, DEF.bh.spin) } };
+/* Con qué parte cada tipo de mundo: del tamaño de la Tierra, del Sol o de Sagitario A*, el agujero negro del centro de la Vía Láctea. La luna y el gigante gaseoso
+   los pide el sistema solar: la primera parte como la nuestra, sin agua ni vida, y el segundo, del tamaño de Júpiter. */
+const FIRST = {
+  planeta: {}, estrella: { body: 'estrella', area: 6.087e12 }, agujero: { body: 'agujero', area: bhFromMass(4.3e6, DEF.bh.spin) },
+  luna: { body: 'luna', area: 37936000, water: 0, biomes: {} }, gaseoso: { body: 'gaseoso', area: 61420000000 }
+};
 /* Crea un mundo desde cero, con una semilla al azar. */
-function createWorld(kind) { st.cut = false; openWorld(newWorld(rnd(), FIRST[kind])); centerView(); }
+function createWorld(kind) { st.cut = false; openWorld(newWorld(randomSeed(), FIRST[kind])); centerView(); }
 /* Abre un mundo que se había dejado (ver shelf.mjs). */
 function goBack(entry, more) {
   if (!entry) return;
   $('dice').focus({ preventScroll: true }); openWorld(reopen(entry)); toast(`Volviste a «${entry[0]}»${more}.`);
 }
 function initBody() {
-  $('dice').addEventListener('click', () => changeSeed(rnd()));
+  $('dice').addEventListener('click', () => changeSeed(randomSeed()));
   $('seed').addEventListener('change', () => changeSeed($('seed').value));
   $('seedBack').addEventListener('click', () => goBack(takeShelved(), ', con sus naciones y fronteras'));
   $('worldBack').addEventListener('click', () => goBack(replaced, ''));
@@ -6653,9 +6658,7 @@ function initExport() {
    PLATFORM.worlds es null y un mundo se lleva con su código. El mundo abierto recuerda en qué archivo está (st.file). */
 
 const PICTURE = [560, 420];
-/* Una marca corta de cómo es un mundo: si cambia, es que ya no es igual al que se guardó. */
-function markOf(code) { let h = 2166136261; for (let i = 0; i < code.length; i++) h = Math.imul(h ^ code.charCodeAt(i), 16777619); return (h >>> 0).toString(36); }
-const now = () => markOf(encodeCode(st));
+const now = () => markOf(encodeCode(st)); // cómo es el mundo ahora: si cambia, ya no es igual al que se guardó
 /* El archivo del mundo abierto. Con otra semilla ya es otro mundo, que todavía no está guardado; si se vuelve a la de antes, es el mismo. */
 const fileNow = () => (st.file && seedKey(st.file.seed) === seedKey(st.seed) ? st.file : null);
 function linkTo({ id, name }) { st.file = { id, name, seed: st.seed, mark: now() }; saveLocal(); }
@@ -6664,12 +6667,29 @@ function linkTo({ id, name }) { st.file = { id, name, seed: st.seed, mark: now()
 function showKept() {
   if (!PLATFORM.worlds) return;
   const file = fileNow(); $('keepSt').textContent = !file ? 'Todavía no está en «Mis mundos»' : file.mark === now() ? `Guardado como «${file.name}»` : `«${file.name}» tiene cambios sin guardar`;
+  showOrder();
 }
+/* ---------- Un mundo para el sistema solar ----------
+   La página del sistema pide aquí los mundos nuevos y los cambios a los que ya tiene (ver keepOrder, en saved.mjs). Al guardarlo, se vuelve a ella. */
+let returning = false; // si, al guardar, hay que volver
+const openOrder = () => { const o = lastOrder(); return o && o.open ? o : null; };
+function showOrder() {
+  const o = openOrder(); $('order').hidden = !o; if (!o) return;
+  const old = o.as === 'edit'; $('orderT').textContent = old ? `Estás editando «${o.name}», de «${o.title}».` : `Este mundo es para «${o.title}».`; $('orderBtn').textContent = old ? 'Guardar y volver al sistema' : 'Guardar y ponerlo en el sistema';
+}
+function backWith(id) { location.href = `sistema.html#poner=${id}`; }
+/* Empieza con lo que pidió el sistema: uno nuevo, o el que ya tenía. Este se guarda encima de su archivo solo si ahí sigue igual: si cambió, va en otro, para no perder ninguno. */
+async function startOrder(o) {
+  keepOrder({ ...o, open: true });
+  if (o.as !== 'edit') { createWorld(Object.hasOwn(FIRST, o.kind) ? o.kind : 'planeta'); return; }
+  const next = decodeCode(o.code), { world: file } = o.from ? await PLATFORM.worlds.read(o.from) : {}; openWorld(next); centerView(); if (file && file.code === o.code) linkTo(file);
+}
+
 /* Pregunta con qué nombre guardarlo. Si ya está en «Mis mundos», ofrece poner al día ese archivo o guardar otro. */
 function askName() {
   if (!world || $('keepDlg').open) return;
-  const file = fileNow();
-  $('keepName').value = file ? file.name : world.worldName.slice(0, NAME_MAX); $('keepErr').hidden = true;
+  const file = fileNow(), o = openOrder();
+  $('keepName').value = file ? file.name : o && o.as === 'edit' ? o.name : world.worldName.slice(0, NAME_MAX); $('keepErr').hidden = true;
   $('keepOld').hidden = !file; $('keepNew').textContent = file ? 'Guardar como otro' : 'Guardar'; $('keepNew').classList.toggle('pri', !file);
   $('keepWhere').textContent = `Queda en la carpeta Documentos › Forja de Mundos › ${KIND_NAMES[kindOf(st.body)][1]}.`;
   $('keepDlg').showModal(); $('keepName').select();
@@ -6684,7 +6704,8 @@ async function keep(replace) {
     const file = replace ? fileNow() : null, name = $('keepName').value.trim() || world.worldName;
     const r = await PLATFORM.worlds.save({ id: file && file.id, kind: kindOf(st.body), name, about, seed: seedKey(st.seed), code: encodeCode(st), image: portrait(...PICTURE) });
     if (r.status !== 'ok') { fail(r.message); return; }
-    $('keepDlg').close(); linkTo(r); toast(`Guardado en «Mis mundos» como «${r.name}».`);
+    linkTo(r); if (returning) { backWith(r.id); return; }
+    $('keepDlg').close(); toast(`Guardado en «Mis mundos» como «${r.name}».`);
   } catch (e) { console.error(e); fail('No se pudo guardar el mundo.'); } finally { saving = false; }
 }
 
@@ -6707,7 +6728,8 @@ function initLibrary() {
   window.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 's') { e.preventDefault(); askName(); } });
   $('keepNew').addEventListener('click', () => keep(false));
   $('keepOld').addEventListener('click', () => keep(true));
-  $('keepNo').addEventListener('click', () => $('keepDlg').close());
+  $('keepNo').addEventListener('click', () => $('keepDlg').close()); $('keepDlg').addEventListener('close', () => { returning = false; });
+  $('orderBtn').addEventListener('click', () => { const file = fileNow(); if (file && file.mark === now()) backWith(file.id); else { returning = true; askName(); } });
   $('keepName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); keep(!$('keepOld').hidden); } });
 }
 
@@ -6715,13 +6737,13 @@ function initLibrary() {
 /* Arranque del editor (editor.html): conecta los módulos entre sí y abre el mundo que se pidió o, si no se pidió ninguno, el último. */
 
 /* Lo que se pidió en la dirección. Desde «Crear»: editor.html#crear=estrella (un mundo nuevo) o #seguir=planeta (el último de ese tipo). Desde
-   «Mis mundos»: #abrir= y el identificador de uno guardado. Se borra apenas se lee: así, al recargar la página, sigue el mismo mundo en vez
-   de crearse otro. */
+   «Mis mundos»: #abrir= y el identificador de uno guardado. Desde el sistema solar: #sistema, y lo que hace falta quedó anotado (order). Se borra apenas se lee: así, al
+   recargar la página, sigue el mismo mundo en vez de crearse otro. */
 function asked() {
-  const [, what, which] = /^#(crear|seguir|abrir)=(\w+)$/.exec(location.hash) || [];
-  if (!what || (what !== 'abrir' && !KINDS.includes(which))) return {};
+  const [, what, which] = /^#(crear|seguir|abrir)=(\w+)$/.exec(location.hash) || [], order = location.hash === '#sistema' ? lastOrder() : null;
+  if (!order && (!what || (what !== 'abrir' && !KINDS.includes(which)))) return {};
   try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) { /* hay visores que no dejan cambiar la dirección */ }
-  return what === 'abrir' ? { id: which } : { kind: which, fresh: what === 'crear' };
+  return order ? { order } : what === 'abrir' ? { id: which } : { kind: which, fresh: what === 'crear' };
 }
 async function start(d) {
   const ask = asked(), file = ask.id ? await readFile(ask.id) : null, kind = file ? kindOf(file.next.body) : ask.kind, saved = savedState(d, kind);
@@ -6730,6 +6752,8 @@ async function start(d) {
   const old = isBH() ? Math.min(40, Math.max(4.2, (st.bh.disk >= 0.01 ? bhGeom().dOut : 2.5) * 3.3)) : 4.2;
   if (isStel() && Math.abs(st.view3.dist - old) < 1e-6) st.view3.dist = fitDist();
   window.addEventListener('pagehide', saveOnLeave); // recién aquí: antes no hay ningún mundo abierto que guardar
+  if (ask.order) { await startOrder(ask.order); return; }
+  if ((file || kind) && lastOrder()) keepOrder(null); // se pidió otro mundo: ya no es para el sistema
   if (file) { openFile(file); return; }
   if (ask.fresh || (kind && !saved)) { createWorld(kind); return; }
   if (st.core.auto) Object.assign(st.core, realCore(), { auto: true });

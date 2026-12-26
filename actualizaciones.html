@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-ZaHBcF0loeYAlkS695haotstzjljZo1vm4Wx50fjyIM=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-/zkGU0/Id5aDssAVhirUiPzZ5XeorbMrwO5wcqnGvsg=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Actualizaciones · Forja de Mundos</title>
 <meta name="description" content="Qué trajo cada versión de Forja de Mundos, el generador de planetas, estrellas y agujeros negros, desde la más nueva hasta la primera.">
@@ -11,7 +11,7 @@
 <meta property="og:title" content="Actualizaciones · Forja de Mundos">
 <meta property="og:description" content="Qué trajo cada versión de Forja de Mundos, el generador de planetas, estrellas y agujeros negros, desde la más nueva hasta la primera.">
 <meta property="og:url" content="https://nothngsnull.github.io/forja-de-mundos/actualizaciones.html">
-<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.6.0">
+<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.7.0">
 <meta property="og:image:alt" content="Mapa de un planeta inventado con continentes, océanos y naciones">
 <meta property="og:locale" content="es_CL">
 <meta name="twitter:card" content="summary_large_image">
@@ -111,10 +111,6 @@ main p a:not(.btn),main dd a,.foot a{color:var(--acc)}
 .kind .pri::after{content:"";position:absolute;inset:0;border-radius:13px} /* toda la tarjeta sirve para crear */
 .kind [data-resume],.kind button{position:relative;z-index:1}
 .kind:has(.pri:hover){border-color:var(--acc)}
-.soon>img{filter:grayscale(1) brightness(.6)}
-.soon h2,.soon p{color:var(--soft)}
-.lock{display:inline-flex;align-items:center;gap:8px;border-style:dashed;background:none;color:var(--soft);cursor:default}
-.lock svg{flex:none}
 @media(min-width:620px){.kinds:has(:nth-child(4)){grid-template-columns:1fr 1fr}} /* con cuatro opciones, dos por fila: así se ven todas de una vez */
 @media(min-width:1100px){
   .kinds,.kinds:has(:nth-child(4)){grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
@@ -175,6 +171,20 @@ main p a:not(.btn),main dd a,.foot a{color:var(--acc)}
 <p>Qué trajo cada versión, desde la más nueva hasta la primera.</p>
 <p class="sub">¿Usas la app de PC? La versión más nueva está en <a href="descargar.html">Descargar</a>.</p>
 <ol class="log" reversed>
+  <li>
+    <div><h2>1.7.0</h2><time datetime="2026-12-26">26 de diciembre de 2026</time></div>
+    <div>
+      <h3>Tus mundos, juntos en un sistema solar</h3>
+      <ul>
+        <li>La app de PC tiene una página nueva, «Sistema solar». Pones una estrella o un agujero negro al centro, con planetas y lunas alrededor, y los ves dar vueltas en 3D.</li>
+        <li>Se arma con los mundos que guardaste, con otros que creas desde ahí mismo o con unos al azar.</li>
+        <li>Puedes cambiar la distancia de cada planeta y de cada luna escribiéndola, con un deslizador o arrastrando el mundo a otra órbita. También cambias la forma y la inclinación de su órbita, y hacia qué lado gira.</li>
+        <li>Cada planeta muestra cuánto dura su año, qué temperatura tendría ahí y cuánta luz recibe. Si algo no sería realista, te avisa y te explica por qué, pero no te lo impide.</li>
+        <li>Los sistemas también se guardan en «Mis mundos». Cada uno lleva adentro todos sus mundos: si se lo pasas a alguien, se abre igual.</li>
+        <li>Es solo de la app de PC, porque dibuja muchos mundos a la vez y en un navegador podría ir lento.</li>
+      </ul>
+    </div>
+  </li>
   <li>
     <div><h2>1.6.0</h2><time datetime="2026-12-24">24 de diciembre de 2026</time></div>
     <div>
