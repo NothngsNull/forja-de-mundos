@@ -40,14 +40,12 @@ Se descarga desde la página: https://nothngsnull.github.io/forja-de-mundos/desc
 | ![Estrella con cuatro planetas a su alrededor, uno de ellos con anillos](img/sistema.webp) | ![La página «Mis mundos» de la app, con varios mundos guardados y sus imágenes](img/app.webp) |
 | Sistemas solares en movimiento | Tus mundos, guardados en una carpeta |
 
-## Novedades de la versión 1.8.0
+## Novedades de la versión 1.9.0
 
-- En la página «Sistema solar» de la app de PC, la zona habitable se ve en tres franjas: muy justa, templada y fría. Salen en el dibujo, bajo la distancia de cada planeta y en una leyenda que dice qué pasaría con sus mares.
-- Los mundos nuevos se crean ahí mismo. Eliges un tipo (rocoso, con océanos, desierto, helado, gigante gaseoso o uno al azar) y entra de inmediato. Las estrellas y los agujeros negros también tienen sus tipos.
-- Su tamaño, su agua y su temperatura se cambian en el panel, sin salir del sistema. Para todo lo demás, «Editar a fondo» abre el editor, y vuelves con los cambios sin tener que guardarlo antes.
-- Si no sabes por dónde partir, «Armar uno al azar» crea una estrella con sus planetas y sus lunas, para que lo cambies a tu gusto.
-- Puedes guardar en «Mis mundos» cualquier mundo del sistema, para usarlo en otro.
-- En las dos versiones, la ficha de cada estrella usa los límites nuevos de la zona habitable, más amplios que antes, y dice cuál es su parte más templada.
-- Los mundos y los sistemas que ya tenías se abren igual que antes. Los sistemas solares siguen siendo solo de la app de PC.
+- En la página «Sistema solar» de la app de PC hay dos barras nuevas, una para el tamaño de los mundos y otra para las distancias. Van desde lo más fácil de ver hasta la escala real.
+- A escala real los mundos se ven como puntos, igual que en el espacio. Con «Ver de cerca» llegas hasta cualquiera.
+- Ahora puedes poner varios planetas en la zona habitable sin que se encimen: si dos vecinos se fueran a tapar, el dibujo los achica a todos por igual.
+- Los planetas templados que agregas se acomodan dentro de la zona habitable mientras quede lugar. Alrededor de una estrella como el Sol caben ocho como la Tierra.
+- Las barras solo cambian cómo se ve el dibujo. Tus sistemas y los números del panel siguen iguales.
 
 Lo que trajo cada versión anterior está en https://nothngsnull.github.io/forja-de-mundos/actualizaciones.html
