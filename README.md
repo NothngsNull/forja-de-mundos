@@ -40,12 +40,13 @@ Se descarga desde la página: https://nothngsnull.github.io/forja-de-mundos/desc
 | ![Estrella con cuatro planetas a su alrededor, uno de ellos con anillos](img/sistema.webp) | ![La página «Mis mundos» de la app, con varios mundos guardados y sus imágenes](img/app.webp) |
 | Sistemas solares en movimiento | Tus mundos, guardados en una carpeta |
 
-## Novedades de la versión 1.9.0
+## Novedades de la versión 1.10.0
 
-- En la página «Sistema solar» de la app de PC hay dos barras nuevas, una para el tamaño de los mundos y otra para las distancias. Van desde lo más fácil de ver hasta la escala real.
-- A escala real los mundos se ven como puntos, igual que en el espacio. Con «Ver de cerca» llegas hasta cualquiera.
-- Ahora puedes poner varios planetas en la zona habitable sin que se encimen: si dos vecinos se fueran a tapar, el dibujo los achica a todos por igual.
-- Los planetas templados que agregas se acomodan dentro de la zona habitable mientras quede lugar. Alrededor de una estrella como el Sol caben ocho como la Tierra.
-- Las barras solo cambian cómo se ve el dibujo. Tus sistemas y los números del panel siguen iguales.
+- En la página «Sistema solar» de la app de PC, al elegir un planeta aparecen dos puntos sobre su órbita: donde pasa más cerca y donde pasa más lejos. Arrástralos para alargarla, achicarla o girarla.
+- En «Más sobre su órbita» hay controles nuevos para elegir hacia dónde apunta y en qué parte de la vuelta está cada planeta o luna.
+- Con «Órbita estable», un planeta o una luna queda en una órbita circular donde no estorba a sus vecinos. Con «Órbita original» vuelve a la que tenía antes de que la cambiaras.
+- Si la órbita es alargada, el panel muestra a qué distancia pasa en lo más cerca y en lo más lejos.
+- Al cambiar una órbita, el planeta ya no salta a otro lado.
+- Los sistemas que ya tenías se abren igual que antes.
 
 Lo que trajo cada versión anterior está en https://nothngsnull.github.io/forja-de-mundos/actualizaciones.html
