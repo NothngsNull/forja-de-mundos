@@ -40,13 +40,13 @@ Se descarga desde la página: https://nothngsnull.github.io/forja-de-mundos/desc
 | ![Estrella con cuatro planetas a su alrededor, uno de ellos con anillos](img/sistema.webp) | ![La página «Mis mundos» de la app, con varios mundos guardados y sus imágenes](img/app.webp) |
 | Sistemas solares en movimiento | Tus mundos, guardados en una carpeta |
 
-## Novedades de la versión 1.10.0
+## Novedades de la versión 1.11.0
 
-- En la página «Sistema solar» de la app de PC, al elegir un planeta aparecen dos puntos sobre su órbita: donde pasa más cerca y donde pasa más lejos. Arrástralos para alargarla, achicarla o girarla.
-- En «Más sobre su órbita» hay controles nuevos para elegir hacia dónde apunta y en qué parte de la vuelta está cada planeta o luna.
-- Con «Órbita estable», un planeta o una luna queda en una órbita circular donde no estorba a sus vecinos. Con «Órbita original» vuelve a la que tenía antes de que la cambiaras.
-- Si la órbita es alargada, el panel muestra a qué distancia pasa en lo más cerca y en lo más lejos.
-- Al cambiar una órbita, el planeta ya no salta a otro lado.
-- Los sistemas que ya tenías se abren igual que antes.
+- En la página «Sistema solar» de la app de PC, «Agregar un cinturón» pone uno de rocas alrededor de la estrella. Hay dos preparados: uno rocoso, como el que está entre Marte y Júpiter, y uno helado y lejano, como el de Kuiper.
+- De cada cinturón eliges el nombre, el material, la distancia, el ancho, cuántas rocas se ven y cuánto se inclina. Caben hasta cuatro.
+- También puedes agregar asteroides con nombre, como Ceres. Mientras más chicos, más irregular es su forma.
+- El panel avisa si un planeta cruza un cinturón, si su hielo se derretiría o si es exageradamente ancho. Los planetas nuevos y «Órbita estable» los esquivan.
+- En las dos versiones, los bordes de la zona habitable dependen también del color de la estrella: alrededor de una roja llega más lejos que antes.
+- Los sistemas que ya tenías se abren igual que antes. Los que lleven cinturones solo se abren desde esta versión en adelante.
 
 Lo que trajo cada versión anterior está en https://nothngsnull.github.io/forja-de-mundos/actualizaciones.html

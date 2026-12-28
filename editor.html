@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VLpIMZ8FnhTBOQ6LnhEpa95yqACzGc9y0mD4+JJtBpM=' 'sha256-lL9eJ8Ne9eJbajdnDsyt7vNO/BE9N4iUwcXixcYIGMg=' 'sha256-P3uxTzkM5USJ+Ki9NCubsDVJRBvSBasbutjNYYqHVOY=' 'sha256-l3nm+l6Rn+KA0R1DlXJx7Sxso6h1vnXdAuzSf8ftuA4='; style-src 'sha256-yC9u/Rnb/L9iSvZ6kwKyenXbLhkoAbMGmW3W72K2zLY=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; worker-src blob:; child-src blob:; img-src blob: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VLpIMZ8FnhTBOQ6LnhEpa95yqACzGc9y0mD4+JJtBpM=' 'sha256-229YDVKsyEMRyTshmQRbJ3dNAQ+4fdguD4reRpkB1iQ=' 'sha256-P3uxTzkM5USJ+Ki9NCubsDVJRBvSBasbutjNYYqHVOY=' 'sha256-l3nm+l6Rn+KA0R1DlXJx7Sxso6h1vnXdAuzSf8ftuA4='; style-src 'sha256-yC9u/Rnb/L9iSvZ6kwKyenXbLhkoAbMGmW3W72K2zLY=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; worker-src blob:; child-src blob:; img-src blob: data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Editor · Forja de Mundos</title>
 <meta name="description" content="Forja un planeta, una luna, una estrella o un agujero negro a partir de una semilla: míralo en mapa o en 3D, cámbiale lo que quieras y expórtalo.">
@@ -11,7 +11,7 @@
 <meta property="og:title" content="Editor de mundos · Forja de Mundos">
 <meta property="og:description" content="Forja un planeta, una luna, una estrella o un agujero negro a partir de una semilla: míralo en mapa o en 3D, cámbiale lo que quieras y expórtalo.">
 <meta property="og:url" content="https://nothngsnull.github.io/forja-de-mundos/editor.html">
-<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.10.0">
+<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.11.0">
 <meta property="og:image:alt" content="Mapa de un planeta inventado con continentes, océanos y naciones">
 <meta property="og:locale" content="es_CL">
 <meta name="twitter:card" content="summary_large_image">
@@ -2853,6 +2853,11 @@ const tempAt = d => SUNLIT / Math.sqrt(d) + 33 - 273.15, knobOf = deg => clamp((
    astrónomos: Venus pudo tener mares hasta hace unos mil millones de años (0,75), y Marte los tuvo cuando el Sol alumbraba menos (1,77). La templada va de 40 a 0 °C con esta misma
    fórmula: así nunca contradice a la temperatura que se muestra. */
 const HABITABLE = [0.75, distOf(40), distOf(0), 1.77];
+/* Los extremos dependen también del color de la estrella: la luz rojiza calienta más un planeta con agua que la azulada, así que alrededor de una roja la zona llega más lejos. Cuánta luz
+   marca cada uno (el de adentro y el de afuera), según la temperatura de la estrella: fórmula de Kopparapu y otros (2014), que vale de 2600 a 7200 K; más allá se usa el valor del extremo. */
+const LIGHT_EDGES = [[1.776, 2.136e-4, 2.533e-8, -1.332e-11, -3.097e-15], [0.32, 5.547e-5, 1.526e-9, -2.874e-12, -5.011e-16]];
+const edgeLight = (k, T) => LIGHT_EDGES[k].reduceRight((sum, c) => sum * (clamp(T, 2600, 7200) - 5780) + c, 0), tintOf = (k, T) => Math.sqrt(edgeLight(k, 5772) / edgeLight(k, T)); // 1 con el Sol
+function habitableOf(L, T) { const s = Math.sqrt(L), [from, warm, cool, to] = HABITABLE; return [from * tintOf(0, T) * s, warm * s, cool * s, to * tintOf(1, T) * s]; }
 const cloudTemp = t => t <= 0.75 ? 50 + 230 * t : 222.5 + (t - 0.75) / 0.25 * 1300, cloudDist = t => Math.pow(376 / cloudTemp(t), 2), cloudTempAt = d => 376 / Math.sqrt(d);
 
 /* ---------- Textos de cantidades ---------- */
@@ -2903,7 +2908,7 @@ function starPhysOf(area, star) {
   const Mkg = M * 1.989e30, Rm = Rkm * 1000, G = 6.674e-11;
   return {
     stage, R, Rkm, M, Ma, T, Ta, L, g: G * Mkg / (Rm * Rm) / 9.81, vesc: Math.sqrt(2 * G * Mkg / Rm) / 1000, rho: Mkg / (4 / 3 * PI * Rm * Rm * Rm) / 1000,
-    life: stage === 'secuencia' ? 1e10 * M / msL(M) : null, hz: HABITABLE.map(d => d * Math.sqrt(L)), Rs: 2.953 * M
+    life: stage === 'secuencia' ? 1e10 * M / msL(M) : null, hz: habitableOf(L, T), Rs: 2.953 * M
   };
 }
 const SPEC = [['O', 30000, 60000], ['B', 10000, 30000], ['A', 7500, 10000], ['F', 6000, 7500], ['G', 5200, 6000], ['K', 3700, 5200], ['M', 2400, 3700], ['L', 1300, 2400], ['T', 550, 1300], ['Y', 250, 550]];
