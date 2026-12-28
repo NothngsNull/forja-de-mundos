@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VLpIMZ8FnhTBOQ6LnhEpa95yqACzGc9y0mD4+JJtBpM=' 'sha256-229YDVKsyEMRyTshmQRbJ3dNAQ+4fdguD4reRpkB1iQ=' 'sha256-P3uxTzkM5USJ+Ki9NCubsDVJRBvSBasbutjNYYqHVOY=' 'sha256-l3nm+l6Rn+KA0R1DlXJx7Sxso6h1vnXdAuzSf8ftuA4='; style-src 'sha256-yC9u/Rnb/L9iSvZ6kwKyenXbLhkoAbMGmW3W72K2zLY=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; worker-src blob:; child-src blob:; img-src blob: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VLpIMZ8FnhTBOQ6LnhEpa95yqACzGc9y0mD4+JJtBpM=' 'sha256-229YDVKsyEMRyTshmQRbJ3dNAQ+4fdguD4reRpkB1iQ=' 'sha256-P3uxTzkM5USJ+Ki9NCubsDVJRBvSBasbutjNYYqHVOY=' 'sha256-bOlYG7ZVYdu0vL22+Gnd4OSowHlHFP2Fa4NRDWudFF8='; style-src 'sha256-yC9u/Rnb/L9iSvZ6kwKyenXbLhkoAbMGmW3W72K2zLY=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; worker-src blob:; child-src blob:; img-src blob: data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Editor · Forja de Mundos</title>
 <meta name="description" content="Forja un planeta, una luna, una estrella o un agujero negro a partir de una semilla: míralo en mapa o en 3D, cámbiale lo que quieras y expórtalo.">
@@ -11,7 +11,7 @@
 <meta property="og:title" content="Editor de mundos · Forja de Mundos">
 <meta property="og:description" content="Forja un planeta, una luna, una estrella o un agujero negro a partir de una semilla: míralo en mapa o en 3D, cámbiale lo que quieras y expórtalo.">
 <meta property="og:url" content="https://nothngsnull.github.io/forja-de-mundos/editor.html">
-<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.11.0">
+<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.12.0">
 <meta property="og:image:alt" content="Mapa de un planeta inventado con continentes, océanos y naciones">
 <meta property="og:locale" content="es_CL">
 <meta name="twitter:card" content="summary_large_image">
@@ -4512,20 +4512,23 @@ const FSK = 'precision mediump float;uniform float uF;uniform float uI;uniform v
   'float e1=(1.0-smoothstep(0.0,0.006,abs(r-uF)))*step(0.001,uF);float e2=1.0-smoothstep(0.0,0.006,abs(r-0.965));float e3=(uI>0.001&&uI<0.999)?(1.0-smoothstep(0.0,0.006,abs(r-uF*uI)))*step(0.001,uF):0.0;' +
   'float d=max(dot(normalize(vN),normalize(uL)),0.0);vec3 col=c*(0.55+0.45*d)+c*em;col*=1.0-0.35*max(max(e1,e2),e3);gl_FragColor=vec4(col,1.0);}';
 /* uEm = 1: superficie de una estrella, que brilla sola y se oscurece hacia el borde (ver limbOf). */
-const FS = 'precision mediump float;uniform sampler2D uTex;uniform sampler2D uWat;uniform vec3 uL;uniform vec3 uCam;uniform float uAmb;uniform float uDif;uniform float uSpec;uniform vec3 uAtm;uniform float uAtmA;uniform float uLava;uniform float uHaze;uniform float uCut;uniform float uEm;uniform vec3 uLimb;uniform sampler2D uRT;uniform vec3 uLm;uniform float uRIn;uniform float uROut;uniform float uRA;varying vec3 vN;varying vec3 vP;varying vec2 vT;varying vec3 vMP;' +
-  'void main(){if(uCut>0.5&&vMP.x>0.0&&vMP.z>0.0)discard;vec3 N=normalize(vN);vec3 V=normalize(uCam-vP);vec3 L=normalize(uL);vec3 c=texture2D(uTex,vT).rgb;' +
+const FS = 'precision mediump float;uniform sampler2D uTex;uniform sampler2D uWat;uniform vec3 uL;uniform vec3 uCam;uniform float uAmb;uniform float uDif;uniform float uSpec;uniform vec3 uAtm;uniform float uAtmA;uniform float uLava;uniform float uHaze;uniform float uCut;uniform float uEm;uniform vec3 uLimb;uniform sampler2D uRT;uniform vec3 uLm;uniform float uRIn;uniform float uROut;uniform float uRA;uniform vec3 uL2;uniform vec3 uLm2;uniform float uMix;varying vec3 vN;varying vec3 vP;varying vec2 vT;varying vec3 vMP;' +
+  'float gleam(vec3 N,vec3 V,vec3 L){return pow(max(dot(N,normalize(L+V)),0.0),60.0)*step(0.0,dot(N,L));}' +
+  'float shade(vec3 N,vec3 L,vec3 m){if(abs(m.y)>0.001){float s=-vMP.y/m.y;if(s>0.0){vec3 Q=vMP+s*m;float rq=length(Q.xz);if(rq>uRIn&&rq<uROut)return texture2D(uRT,vec2((rq-uRIn)/(uROut-uRIn),0.5)).a*uRA*step(0.0,dot(N,L));}}return 0.0;}' +
+  'void main(){if(uCut>0.5&&vMP.x>0.0&&vMP.z>0.0)discard;vec3 N=normalize(vN);vec3 V=normalize(uCam-vP);vec3 L=normalize(uL);vec3 B=normalize(uL2);vec3 c=texture2D(uTex,vT).rgb;' +
   'if(uEm>0.5){float m1=1.0-max(dot(N,V),0.0);vec3 col=c*(vec3(1.0)-uLimb*m1)*1.06;gl_FragColor=vec4(col,1.0);return;}' +
-  'float w=texture2D(uWat,vT).r;float d=max(dot(N,L),0.0);vec3 col=c*(uAmb+uDif*d);vec3 H=normalize(L+V);col+=uSpec*w*pow(max(dot(N,H),0.0),60.0)*step(0.0,dot(N,L));col+=uLava*w*c*0.55;' +
-  'if(uRA>0.0&&abs(uLm.y)>0.001){float s=-vMP.y/uLm.y;if(s>0.0){vec3 Q=vMP+s*uLm;float rq=length(Q.xz);if(rq>uRIn&&rq<uROut){float ra=texture2D(uRT,vec2((rq-uRIn)/(uROut-uRIn),0.5)).a*uRA;col*=1.0-0.75*ra*step(0.0,dot(N,L));}}}' +
+  'float w=texture2D(uWat,vT).r;float d=mix(max(dot(N,L),0.0),max(dot(N,B),0.0),uMix);vec3 col=c*(uAmb+uDif*d);col+=uSpec*w*mix(gleam(N,V,L),gleam(N,V,B),uMix);col+=uLava*w*c*0.55;' +
+  'if(uRA>0.0)col*=1.0-0.75*mix(shade(N,L,uLm),shade(N,B,uLm2),uMix);' +
   'col=mix(col,uAtm*(0.3+0.7*d),uHaze);float rim=pow(1.0-max(dot(N,V),0.0),2.5);col=mix(col,uAtm,rim*uAtmA);gl_FragColor=vec4(col,1.0);}';
-const FSA = 'precision mediump float;uniform vec3 uCam;uniform vec3 uAtm;uniform float uAtmA;uniform vec3 uL;uniform float uEm;varying vec3 vN;varying vec3 vP;varying vec2 vT;' +
-  'void main(){vec3 N=normalize(vN);vec3 V=normalize(uCam-vP);float k=clamp(-dot(N,V)*1.7,0.0,1.0);float lit=mix(0.3+0.7*max(dot(normalize(vP),normalize(uL)),0.0),1.0,uEm);float A=min(pow(k,mix(1.3,2.2,uEm))*uAtmA*1.5,1.0);gl_FragColor=vec4(uAtm*lit*A,A);}';
+const FSA = 'precision mediump float;uniform vec3 uCam;uniform vec3 uAtm;uniform float uAtmA;uniform vec3 uL;uniform vec3 uL2;uniform float uMix;uniform float uEm;varying vec3 vN;varying vec3 vP;varying vec2 vT;' +
+  'void main(){vec3 N=normalize(vN);vec3 V=normalize(uCam-vP);float k=clamp(-dot(N,V)*1.7,0.0,1.0);vec3 P=normalize(vP);float lit=mix(0.3+0.7*mix(max(dot(P,normalize(uL)),0.0),max(dot(P,normalize(uL2)),0.0),uMix),1.0,uEm);float A=min(pow(k,mix(1.3,2.2,uEm))*uAtmA*1.5,1.0);gl_FragColor=vec4(uAtm*lit*A,A);}';
 /* Anillos. Con uEmis = 1 es el disco de un agujero negro: brilla solo, tiene brazos en espiral y el lado que
    se acerca a la cámara se ve más brillante (efecto Doppler relativista, ~δ³). */
-const FSR = 'precision mediump float;uniform sampler2D uRT;uniform vec3 uL;uniform vec3 uLm;uniform float uRA;uniform float uPR;uniform float uAmb;uniform float uEmis;uniform float uBeam;uniform vec3 uCM;uniform float uRIn;varying vec3 vN;varying vec3 vP;varying vec2 vT;varying vec3 vMP;' +
+const FSR = 'precision mediump float;uniform sampler2D uRT;uniform vec3 uL;uniform vec3 uLm;uniform vec3 uL2;uniform vec3 uLm2;uniform float uMix;uniform float uRA;uniform float uPR;uniform float uAmb;uniform float uEmis;uniform float uBeam;uniform vec3 uCM;uniform float uRIn;varying vec3 vN;varying vec3 vP;varying vec2 vT;varying vec3 vMP;' +
+  'float glow(vec3 l,vec3 m){float t=dot(vMP,m);float sh=1.0;if(t<0.0){vec3 pp=vMP-t*m;sh=smoothstep(uPR*0.97,uPR*1.03,length(pp));}return (0.55+0.45*abs(dot(normalize(vN),normalize(l))))*sh;}' +
   'void main(){vec4 rc=texture2D(uRT,vec2(vT.x,0.5));float ra=rc.a*uRA;vec3 col;' +
   'if(uEmis>0.5){float r=max(length(vMP.xz),0.001);vec3 vd=vec3(-vMP.z,0.0,vMP.x)/r;float b=uBeam*sqrt(uRIn/r);float dop=clamp(1.0+b*dot(vd,uCM),0.25,2.0);float sp=0.82+0.18*sin(vT.y*43.98+log(r)*9.0);col=rc.rgb*dop*dop*dop*sp;ra*=clamp(dop,0.6,1.3);}' +
-  'else{float t=dot(vMP,uLm);float sh=1.0;if(t<0.0){vec3 pp=vMP-t*uLm;sh=smoothstep(uPR*0.97,uPR*1.03,length(pp));}float lit=0.55+0.45*abs(dot(normalize(vN),normalize(uL)));col=rc.rgb*(uAmb+(1.0-uAmb)*lit*sh);}' +
+  'else col=rc.rgb*(uAmb+(1.0-uAmb)*mix(glow(uL,uLm),glow(uL2,uLm2),uMix));' +
   'gl_FragColor=vec4(col*ra,ra);}';
 /* Megaestructuras (paneles de Dyson): la estrella está en el centro. Si la cámara ve la cara iluminada, el panel brilla;
    si ve la cara de atrás, se ve oscuro (como un panel que pasa por delante de la estrella). */
@@ -4617,18 +4620,18 @@ function createViewer(cvs, onRestore) {
       if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1));
       fill(T.sea, gl.LUMINANCE, ew, eh, wm); wrap(gl.LINEAR, gl.LINEAR, gl.REPEAT);
     }
-    /* Dibuja el cuerpo con todo lo que lleva. look: sus colores y luces (ver look3, en look.mjs). */
+    /* Dibuja el cuerpo con todo lo que lleva. look: sus colores y luces (ver look3, en look.mjs). Si lo alumbran dos estrellas: L2, hacia dónde está la segunda, y mix, qué parte de la luz pone ella. */
     function paint(m, look) {
       if (!G.mesh) return;
-      const { R3 } = m, [lx, ly, lz] = look.L, lL = Math.hypot(lx, ly, lz) || 1, Ln = [lx / lL, ly / lL, lz / lL];
-      const own = v => [0, 3, 6].map(k => R3[k] * v[0] + R3[k + 1] * v[1] + R3[k + 2] * v[2]), Lm = own(Ln); // la luz, vista desde el cuerpo sin girar
+      const { R3 } = m, { L2 = look.L, mix = 0 } = look, own = v => [0, 3, 6].map(k => R3[k] * v[0] + R3[k + 1] * v[1] + R3[k + 2] * v[2]);
+      const [Lm, Lm2] = [look.L, L2].map(L => { const far = Math.hypot(...L) || 1; return own(L.map(v => v / far)); }); // la luz, vista desde el cuerpo sin girar
       const rg = look.ring && G.ring ? look.ring : null;
       gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.disable(gl.BLEND);
       begin(body, m, 1); show(0, T.map, body.uTex); show(1, T.sea, body.uWat); show(2, T.ring, body.uRT);
       gl.uniform1f(body.uEm, look.em ? 1 : 0); gl.uniform3fv(body.uLimb, look.limb || [0, 0, 0]); gl.uniform3fv(body.uL, look.L);
       gl.uniform1f(body.uAmb, look.amb); gl.uniform1f(body.uDif, look.dif); gl.uniform1f(body.uSpec, look.spec); gl.uniform3fv(body.uAtm, look.atm); gl.uniform1f(body.uAtmA, look.atmA);
       gl.uniform1f(body.uLava, look.lava); gl.uniform1f(body.uHaze, look.haze); gl.uniform1f(body.uCut, look.cut ? 1 : 0);
-      gl.uniform3fv(body.uLm, Lm); gl.uniform1f(body.uRIn, rg ? rg.rIn : 1); gl.uniform1f(body.uROut, rg ? rg.rOut : 2); gl.uniform1f(body.uRA, rg && !rg.emis ? rg.alpha : 0);
+      gl.uniform3fv(body.uL2, L2); gl.uniform3fv(body.uLm2, Lm2); gl.uniform1f(body.uMix, mix); gl.uniform3fv(body.uLm, Lm); gl.uniform1f(body.uRIn, rg ? rg.rIn : 1); gl.uniform1f(body.uROut, rg ? rg.rOut : 2); gl.uniform1f(body.uRA, rg && !rg.emis ? rg.alpha : 0);
       // Agujero negro oculto: el horizonte no se pinta, pero tapa lo que queda detrás (como su sombra).
       if (look.hide) gl.colorMask(false, false, false, false);
       drawMesh(body, G.mesh);
@@ -4645,13 +4648,13 @@ function createViewer(cvs, onRestore) {
       }
       gl.depthMask(false); gl.enable(gl.BLEND);
       if (look.atmA > 0 && G.air && !look.cut) {
-        begin(air, m, look.atmS || 1.09); gl.uniform3fv(air.uAtm, look.atm); gl.uniform1f(air.uAtmA, look.atmA); gl.uniform3fv(air.uL, look.L); gl.uniform1f(air.uEm, look.em || look.atmS ? 1 : 0);
+        begin(air, m, look.atmS || 1.09); gl.uniform3fv(air.uAtm, look.atm); gl.uniform1f(air.uAtmA, look.atmA); gl.uniform3fv(air.uL, look.L); gl.uniform3fv(air.uL2, L2); gl.uniform1f(air.uMix, mix); gl.uniform1f(air.uEm, look.em || look.atmS ? 1 : 0);
         gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ONE, gl.ONE); gl.cullFace(gl.FRONT); drawMesh(air, G.air); gl.cullFace(gl.BACK);
       }
       gl.disable(gl.CULL_FACE);
       if (rg) {
         const far = Math.hypot(...m.cam);
-        begin(ring, m, 1); show(2, T.ring, ring.uRT); gl.uniform3fv(ring.uL, look.L); gl.uniform3fv(ring.uLm, Lm); gl.uniform1f(ring.uRA, rg.alpha); gl.uniform1f(ring.uPR, rg.pr);
+        begin(ring, m, 1); show(2, T.ring, ring.uRT); gl.uniform3fv(ring.uL, look.L); gl.uniform3fv(ring.uLm, Lm); gl.uniform3fv(ring.uL2, L2); gl.uniform3fv(ring.uLm2, Lm2); gl.uniform1f(ring.uMix, mix); gl.uniform1f(ring.uRA, rg.alpha); gl.uniform1f(ring.uPR, rg.pr);
         gl.uniform1f(ring.uAmb, rg.amb); gl.uniform1f(ring.uEmis, rg.emis ? 1 : 0); gl.uniform1f(ring.uBeam, rg.beam || 0); gl.uniform1f(ring.uRIn, rg.rIn); gl.uniform3fv(ring.uCM, own(m.cam.map(v => v / far)));
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); drawMesh(ring, G.ring);
       }

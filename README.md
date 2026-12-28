@@ -32,7 +32,7 @@ Todo funciona en el navegador, sin instalar nada: `index.html` es la portada, `c
 
 ## App de PC
 
-También hay una app para Windows. Hace lo mismo sin conexión a internet, guarda tus mundos en una carpeta de tu PC y además los junta en sistemas solares: una estrella o un agujero negro al centro, con planetas y lunas que dan vueltas en 3D.
+También hay una app para Windows. Hace lo mismo sin conexión a internet, guarda tus mundos en una carpeta de tu PC y además los junta en sistemas solares: una o dos estrellas (o agujeros negros) al centro, con planetas y lunas que dan vueltas en 3D.
 Se descarga desde la página: https://nothngsnull.github.io/forja-de-mundos/descargar.html
 
 | | |
@@ -40,13 +40,13 @@ Se descarga desde la página: https://nothngsnull.github.io/forja-de-mundos/desc
 | ![Estrella con cuatro planetas a su alrededor, uno de ellos con anillos](img/sistema.webp) | ![La página «Mis mundos» de la app, con varios mundos guardados y sus imágenes](img/app.webp) |
 | Sistemas solares en movimiento | Tus mundos, guardados en una carpeta |
 
-## Novedades de la versión 1.11.0
+## Novedades de la versión 1.12.0
 
-- En la página «Sistema solar» de la app de PC, «Agregar un cinturón» pone uno de rocas alrededor de la estrella. Hay dos preparados: uno rocoso, como el que está entre Marte y Júpiter, y uno helado y lejano, como el de Kuiper.
-- De cada cinturón eliges el nombre, el material, la distancia, el ancho, cuántas rocas se ven y cuánto se inclina. Caben hasta cuatro.
-- También puedes agregar asteroides con nombre, como Ceres. Mientras más chicos, más irregular es su forma.
-- El panel avisa si un planeta cruza un cinturón, si su hielo se derretiría o si es exageradamente ancho. Los planetas nuevos y «Órbita estable» los esquivan.
-- En las dos versiones, los bordes de la zona habitable dependen también del color de la estrella: alrededor de una roja llega más lejos que antes.
-- Los sistemas que ya tenías se abren igual que antes. Los que lleven cinturones solo se abren desde esta versión en adelante.
+- En la página «Sistema solar» de la app de PC, «Agregar una segunda estrella» pone otra al centro. Las dos giran una alrededor de la otra, y los planetas giran alrededor de ambas. También puede ser un agujero negro.
+- Eliges qué tan separadas están y qué tan alargada es la vuelta que dan. Cada una se cambia o se quita cuando quieras, y los planetas siguen en su lugar.
+- La luz y la masa de las dos cuentan para los años, las temperaturas y la zona habitable. En el dibujo, cada mundo se ilumina desde los dos lados.
+- El panel avisa si un planeta o un cinturón está demasiado cerca de las dos estrellas para durar. Los planetas nuevos y «Órbita estable» respetan ese límite.
+- «Armar uno al azar» puede traer dos soles si marcas su casilla.
+- Los sistemas que ya tenías se abren igual que antes. Los que lleven dos estrellas solo se abren desde esta versión en adelante.
 
 Lo que trajo cada versión anterior está en https://nothngsnull.github.io/forja-de-mundos/actualizaciones.html
