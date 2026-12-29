@@ -40,13 +40,15 @@ Se descarga desde la página: https://nothngsnull.github.io/forja-de-mundos/desc
 | ![Estrella con cuatro planetas a su alrededor, uno de ellos con anillos](img/sistema.webp) | ![La página «Mis mundos» de la app, con varios mundos guardados y sus imágenes](img/app.webp) |
 | Sistemas solares en movimiento | Tus mundos, guardados en una carpeta |
 
-## Novedades de la versión 1.12.0
+## Novedades de la versión 1.13.0
 
-- En la página «Sistema solar» de la app de PC, «Agregar una segunda estrella» pone otra al centro. Las dos giran una alrededor de la otra, y los planetas giran alrededor de ambas. También puede ser un agujero negro.
-- Eliges qué tan separadas están y qué tan alargada es la vuelta que dan. Cada una se cambia o se quita cuando quieras, y los planetas siguen en su lugar.
-- La luz y la masa de las dos cuentan para los años, las temperaturas y la zona habitable. En el dibujo, cada mundo se ilumina desde los dos lados.
-- El panel avisa si un planeta o un cinturón está demasiado cerca de las dos estrellas para durar. Los planetas nuevos y «Órbita estable» respetan ese límite.
-- «Armar uno al azar» puede traer dos soles si marcas su casilla.
-- Los sistemas que ya tenías se abren igual que antes. Los que lleven dos estrellas solo se abren desde esta versión en adelante.
+- En la página «Sistema solar» de la app de PC, cada planeta tiene «+ Luna» en su misma fila. Puedes agregar varias de una vez, del tipo que elijas o al azar, y cada una sale distinta. Si no caben todas, entran las que caben y te avisa.
+- Los asteroides tienen su propio botón, junto a los de planetas y cinturones, y también entran de a varios.
+- Con «Duplicar» haces una copia de un planeta con todas sus lunas, de una luna o de un asteroide.
+- «Llevar a un sistema solar», en el editor y en «Mis mundos», pone una copia de ese mundo en el sistema que tienes abierto o en uno nuevo. El original queda igual.
+- Planetas, lunas y asteroides pueden tener temperatura automática, según su órbita: si están muy cerca, el hielo se derrite y los mares se secan; si están lejos, se congelan. Así una luna que agregas se adapta a su planeta y no aparecen avisos de temperatura. Si la apagas, el mundo vuelve a verse como lo guardaste.
+- En el panel, lo que puedes hacer con cada mundo está arriba, junto a su nombre, y los controles van en tres partes que se abren y se cierran. La app recuerda cómo las dejaste.
+- Todo cabe en la ventana sin mover la página, desde pantallas de 1366 × 768. «Esconder el panel» deja el dibujo en grande.
+- Con el clic derecho sobre un mundo del dibujo aparece lo que puedes hacer con él, y la tecla Supr quita el que esté elegido.
 
 Lo que trajo cada versión anterior está en https://nothngsnull.github.io/forja-de-mundos/actualizaciones.html

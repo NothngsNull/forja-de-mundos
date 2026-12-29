@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-P3uxTzkM5USJ+Ki9NCubsDVJRBvSBasbutjNYYqHVOY=' 'sha256-u8vc659XY9gjuTWmzu9wsU4hA3Q3vxD0lqlTrYGcvvU='; style-src 'sha256-/zkGU0/Id5aDssAVhirUiPzZ5XeorbMrwO5wcqnGvsg=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-P3uxTzkM5USJ+Ki9NCubsDVJRBvSBasbutjNYYqHVOY=' 'sha256-SNwf9C4066QgXQzBkM/gbeTxUcvc9gRFQ917lRWnp2s='; style-src 'sha256-/zkGU0/Id5aDssAVhirUiPzZ5XeorbMrwO5wcqnGvsg=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crear · Forja de Mundos</title>
 <meta name="description" content="Elige qué crear: un planeta o una luna, una estrella o un agujero negro. Empieza con una semilla al azar; después puedes escribir la tuya y cambiar todo lo demás.">
@@ -11,7 +11,7 @@
 <meta property="og:title" content="¿Qué quieres crear? · Forja de Mundos">
 <meta property="og:description" content="Elige qué crear: un planeta o una luna, una estrella o un agujero negro. Empieza con una semilla al azar; después puedes escribir la tuya y cambiar todo lo demás.">
 <meta property="og:url" content="https://nothngsnull.github.io/forja-de-mundos/crear.html">
-<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.12.0">
+<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.13.0">
 <meta property="og:image:alt" content="Mapa de un planeta inventado con continentes, océanos y naciones">
 <meta property="og:locale" content="es_CL">
 <meta name="twitter:card" content="summary_large_image">
@@ -283,7 +283,7 @@ const KINDS = Object.keys(KIND_NAMES), kindOf = body => (KINDS.includes(body) ? 
 
 const LAST_KEY = 'forja-mundos-v2', V1_KEY = 'forja-mundos';
 const lastKeyOf = kind => `${LAST_KEY}-${kind}`;
-const SYSTEM_KEY = `${LAST_KEY}-sistema`, BEFORE_KEY = `${SYSTEM_KEY}-antes`, ORDER_KEY = `${SYSTEM_KEY}-encargo`; // el último sistema solar (solo en la app de PC), y el que estaba antes que él
+const SYSTEM_KEY = `${LAST_KEY}-sistema`, BEFORE_KEY = `${SYSTEM_KEY}-antes`, ORDER_KEY = `${SYSTEM_KEY}-encargo`, TRIP_KEY = `${SYSTEM_KEY}-viaje`, PARTS_KEY = `${SYSTEM_KEY}-panel`; // el último sistema solar (solo en la app de PC), y el que estaba antes que él
 const memory = new Map(); // lo escrito desde que se abrió la página: es lo que vale si el navegador no deja guardar o no queda espacio
 function readSaved(key) { try { return JSON.parse(memory.get(key) ?? localStorage.getItem(key)); } catch (e) { return null; } }
 /* Dice si quedó guardado; si no, queda en memoria hasta que se cierre la página. */
@@ -317,6 +317,15 @@ function lastOrder() {
   const o = readSaved(ORDER_KEY); if (!o || typeof o !== 'object' || !(o.uid > 0) || !o.code || typeof o.code !== 'string') return null;
   const text = v => (typeof v === 'string' ? v : ''); return { uid: +o.uid, code: o.code, name: text(o.name), from: text(o.from), file: text(o.file), title: text(o.title), mark: text(o.mark), open: !!o.open };
 }
+
+/* El mundo que el editor le manda al sistema solar con «Llevar a un sistema solar»: su código, su nombre y, si está en «Mis mundos» tal como está, de qué archivo es (from). Dice si quedó guardado. */
+const keepTrip = trip => writeSaved(TRIP_KEY, trip);
+function lastTrip() { const t = readSaved(TRIP_KEY); return t && typeof t === 'object' && t.code && typeof t.code === 'string' ? { code: t.code, name: typeof t.name === 'string' && t.name ? t.name : 'Sin nombre', from: typeof t.from === 'string' ? t.from : '' } : null; }
+
+/* Qué partes del panel del sistema solar quedaron abiertas. La primera vez, solo lo básico. */
+const OPEN_PARTS = { basic: true, orbit: false, data: false };
+function lastParts() { const p = readSaved(PARTS_KEY); return Object.fromEntries(Object.entries(OPEN_PARTS).map(([k, v]) => [k, p && typeof p[k] === 'boolean' ? p[k] : v])); }
+const keepParts = open => writeSaved(PARTS_KEY, open);
 
 /* Cómo se nombra un mundo en un botón: su semilla entre comillas, acortada si es muy larga. */
 function seedName(seed) { const chars = [...String(seed).trim()]; return `«${chars.length > 28 ? `${chars.slice(0, 27).join('')}…` : chars.join('')}»`; }
