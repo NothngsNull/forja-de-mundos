@@ -40,15 +40,15 @@ Se descarga desde la página: https://nothngsnull.github.io/forja-de-mundos/desc
 | ![Estrella con cuatro planetas a su alrededor, uno de ellos con anillos](img/sistema.webp) | ![La página «Mis mundos» de la app, con varios mundos guardados y sus imágenes](img/app.webp) |
 | Sistemas solares en movimiento | Tus mundos, guardados en una carpeta |
 
-## Novedades de la versión 1.13.0
+## Novedades de la versión 1.14.0
 
-- En la página «Sistema solar» de la app de PC, cada planeta tiene «+ Luna» en su misma fila. Puedes agregar varias de una vez, del tipo que elijas o al azar, y cada una sale distinta. Si no caben todas, entran las que caben y te avisa.
-- Los asteroides tienen su propio botón, junto a los de planetas y cinturones, y también entran de a varios.
-- Con «Duplicar» haces una copia de un planeta con todas sus lunas, de una luna o de un asteroide.
-- «Llevar a un sistema solar», en el editor y en «Mis mundos», pone una copia de ese mundo en el sistema que tienes abierto o en uno nuevo. El original queda igual.
-- Planetas, lunas y asteroides pueden tener temperatura automática, según su órbita: si están muy cerca, el hielo se derrite y los mares se secan; si están lejos, se congelan. Así una luna que agregas se adapta a su planeta y no aparecen avisos de temperatura. Si la apagas, el mundo vuelve a verse como lo guardaste.
-- En el panel, lo que puedes hacer con cada mundo está arriba, junto a su nombre, y los controles van en tres partes que se abren y se cierran. La app recuerda cómo las dejaste.
-- Todo cabe en la ventana sin mover la página, desde pantallas de 1366 × 768. «Esconder el panel» deja el dibujo en grande.
-- Con el clic derecho sobre un mundo del dibujo aparece lo que puedes hacer con él, y la tecla Supr quita el que esté elegido.
+- «Deshacer» y «Rehacer» en el editor, con dos botones sobre el mapa o con Ctrl + Z y Ctrl + Y. Sirven para cualquier cambio del mundo, también para la semilla al azar y las fronteras pintadas. Se recuerdan los últimos 40 cambios, hasta que abres otro mundo.
+- Junto a cada control que cambiaste aparece una flechita: devuelve solo ese a su valor original, sin tocar los demás.
+- «Solo el mapa» esconde los controles, y el mapa llena la ventana. Vuelves con el mismo botón o con Esc.
+- El botón «?», junto al título, muestra los atajos del teclado y los gestos.
+- En el celular el mapa se queda arriba mientras mueves los controles, así ves de inmediato qué cambia. Con el teléfono acostado, el mapa va a un lado y los controles al otro.
+- En la página, un solo botón «Guardar» te pregunta si quieres la imagen del mapa o el modelo 3D.
+- En la app de PC, «Mis mundos» busca por nombre, ordena por fecha o por nombre, cambia nombres y duplica. Un mundo que cambia de nombre sigue unido a los sistemas solares que lo usan.
+- Corregido en los sistemas con dos soles: ahora se ve que los dos giran alrededor de un punto entre ambos. Antes, si uno pesaba mucho más, parecía quieto y el otro daba vueltas como un planeta.
 
 Lo que trajo cada versión anterior está en https://nothngsnull.github.io/forja-de-mundos/actualizaciones.html

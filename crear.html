@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-P3uxTzkM5USJ+Ki9NCubsDVJRBvSBasbutjNYYqHVOY=' 'sha256-SNwf9C4066QgXQzBkM/gbeTxUcvc9gRFQ917lRWnp2s='; style-src 'sha256-/zkGU0/Id5aDssAVhirUiPzZ5XeorbMrwO5wcqnGvsg=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-P3uxTzkM5USJ+Ki9NCubsDVJRBvSBasbutjNYYqHVOY=' 'sha256-4X2LMlGCCFzjouKznDuoR4hpbO7zcd1JjU1KNT3gGt8='; style-src 'sha256-5u1s+IGv5mhQp4RmrUbaQCmYHYO3ufpyq7sIM4K3pn4=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crear · Forja de Mundos</title>
 <meta name="description" content="Elige qué crear: un planeta o una luna, una estrella o un agujero negro. Empieza con una semilla al azar; después puedes escribir la tuya y cambiar todo lo demás.">
@@ -11,7 +11,7 @@
 <meta property="og:title" content="¿Qué quieres crear? · Forja de Mundos">
 <meta property="og:description" content="Elige qué crear: un planeta o una luna, una estrella o un agujero negro. Empieza con una semilla al azar; después puedes escribir la tuya y cambiar todo lo demás.">
 <meta property="og:url" content="https://nothngsnull.github.io/forja-de-mundos/crear.html">
-<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.13.0">
+<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.14.0">
 <meta property="og:image:alt" content="Mapa de un planeta inventado con continentes, océanos y naciones">
 <meta property="og:locale" content="es_CL">
 <meta name="twitter:card" content="summary_large_image">
@@ -52,12 +52,41 @@ a.btn.pri{color:var(--acc-ink)}
 .seg input:checked+span{background:var(--acc);color:var(--acc-ink)}
 .seg input:focus-visible+span{outline:3px solid var(--acc);outline-offset:-3px}
 .sub{color:var(--soft)}
+.tr{text-align:right}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0e2a31;color:#e4eef0;padding:10px 16px;border-radius:10px;display:none;z-index:9;width:max-content;max-width:min(92vw,520px);text-align:center;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.28)}
 .toast.on{display:block}
 /* En pantallas grandes los botones del mapa suelen quedar abajo: el aviso sale arriba para no taparlos. */
 @media(min-width:960px){.toast{bottom:auto;top:16px}}
 details{border-top:1px solid light-dark(#cddcdd,#25404a);padding-top:10px}
 summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+.note{font-size:14px;color:var(--soft);margin:0}
+.note.bad{color:light-dark(#a3271b,#ff9f94)}
+/* Cuadros de texto y listas */
+input[type=text],input[type=search],select{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--edge);background:var(--bg);padding:0 12px;width:100%}
+.grp{display:grid;gap:8px}
+.grp>span,.lbl{font-weight:600;font-size:15px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+/* Los cuadros que se abren encima de la página: para confirmar, elegir o leer algo */
+.ask{width:min(92vw,470px);padding:18px 20px 20px}
+.ask[open]{display:grid;gap:12px}
+.ask .go{display:flex;flex-wrap:wrap;gap:8px}
+dialog{border:0;border-radius:14px;padding:14px;max-width:min(96vw,900px);background:var(--bg);color:var(--ink)}
+dialog img{width:100%;height:auto;display:block;border-radius:8px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+/* La ayuda: el botón «?» junto al título, y el cuadro con los atajos. Los gestos con los dedos solo se muestran si la pantalla se toca, y el teclado, si no es un celular. */
+.ttl{display:flex;align-items:center;gap:12px}
+.qm{flex:none;width:32px;height:32px;padding:0;border:1px solid var(--edge);border-radius:50%;background:var(--bg);color:var(--soft);font-weight:700;line-height:1;cursor:pointer}
+.qm:hover{border-color:var(--acc);color:var(--acc)}
+.help{width:min(94vw,620px)}
+.help h2:focus{outline:none}
+.help h3{font-size:20px;margin-top:6px}
+.help dl{margin:4px 0 0}
+.help dl div{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:4px 14px;align-items:baseline;padding:7px 0;border-top:1px solid light-dark(#cddcdd,#25404a)}
+.help dt{font-weight:600}
+.help dd{margin:0;font-size:15px;line-height:1.4}
+kbd{display:inline-block;min-width:1.7em;padding:0 6px;border:1px solid var(--edge);border-bottom-width:2px;border-radius:6px;background:var(--panel);font:600 14px/1.5 Barlow,sans-serif;text-align:center}
+@media(max-width:480px){.help dl div{grid-template-columns:1fr;gap:0}}
+@media(hover:none) and (pointer:coarse){.byMouse{display:none}}
+@media not all and (any-pointer:coarse){.byTouch{display:none}}
 /* Todas las páginas menos el editor. Lo que comparten con él está en base.css. */
 .wrap{max-width:1400px;margin:0 auto;padding:0 16px}
 main p{margin:0;text-wrap:pretty}
@@ -122,6 +151,10 @@ main p a:not(.btn),main dd a,.foot a{color:var(--acc)}
 
 /* ---------- Mis mundos ---------- */
 .tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}
+.tools .grow{flex:1}
+.tools+.tools{margin-top:12px}
+.seek{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
+.seek input,.seek select{width:min(60vw,260px);font-weight:400}
 .make>.sub,.none{margin-top:24px}
 .none{display:grid;gap:10px;justify-items:start;padding:clamp(20px,3vw,32px);border:1px dashed var(--edge);border-radius:14px}
 .none h2{font-size:28px}
@@ -326,6 +359,19 @@ function lastTrip() { const t = readSaved(TRIP_KEY); return t && typeof t === 'o
 const OPEN_PARTS = { basic: true, orbit: false, data: false };
 function lastParts() { const p = readSaved(PARTS_KEY); return Object.fromEntries(Object.entries(OPEN_PARTS).map(([k, v]) => [k, p && typeof p[k] === 'boolean' ? p[k] : v])); }
 const keepParts = open => writeSaved(PARTS_KEY, open);
+
+/* En qué orden se ven los mundos de «Mis mundos»: por fecha (el más nuevo primero) o por nombre. */
+const SORT_KEY = `${LAST_KEY}-orden`, lastSort = () => (readSaved(SORT_KEY) === 'nombre' ? 'nombre' : 'fecha'), keepSort = by => writeSaved(SORT_KEY, by);
+
+/* Un archivo de «Mis mundos» cambió de nombre: los mundos que quedaron abiertos y son de ese archivo lo saben desde ya. Si no, al guardarlos volverían al nombre de antes.
+   Los sistemas se ponen al día al abrirlos (lookShelf, en system-files.mjs); aquí solo cambia el nombre con que se anuncian. */
+const SHELF_KEY = 'forja-mundos-naciones', REPLACED_KEY = 'forja-mundos-reemplazado'; // los mundos que se dejaron: ver shelf.mjs
+function renameKept(id, name) {
+  const isIt = file => !!file && typeof file === 'object' && file.id === id;
+  for (const key of [LAST_KEY, ...KINDS.map(lastKeyOf)]) { const w = readSaved(key); if (w && isIt(w.file)) writeSaved(key, { ...w, file: { ...w.file, name } }); }
+  for (const key of [SHELF_KEY, REPLACED_KEY]) { const text = JSON.stringify(readSaved(key)), now = JSON.stringify(JSON.parse(text), (_k, v) => (isIt(v) && 'name' in v ? { ...v, name } : v)); if (now !== text) writeSaved(key, JSON.parse(now)); }
+  for (const key of [SYSTEM_KEY, BEFORE_KEY]) { const s = readSystem(key); if (s && isIt(s.file) && s.title === s.file.name) writeSaved(key, { ...s, title: name }); }
+}
 
 /* Cómo se nombra un mundo en un botón: su semilla entre comillas, acortada si es muy larga. */
 function seedName(seed) { const chars = [...String(seed).trim()]; return `«${chars.length > 28 ? `${chars.slice(0, 27).join('')}…` : chars.join('')}»`; }

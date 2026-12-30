@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VLpIMZ8FnhTBOQ6LnhEpa95yqACzGc9y0mD4+JJtBpM=' 'sha256-229YDVKsyEMRyTshmQRbJ3dNAQ+4fdguD4reRpkB1iQ=' 'sha256-P3uxTzkM5USJ+Ki9NCubsDVJRBvSBasbutjNYYqHVOY=' 'sha256-F0QLJFVm66pY6ZD90T0QYV5Nsein6fUYrN7YjK4eRmo='; style-src 'sha256-yC9u/Rnb/L9iSvZ6kwKyenXbLhkoAbMGmW3W72K2zLY=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; worker-src blob:; child-src blob:; img-src blob: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VLpIMZ8FnhTBOQ6LnhEpa95yqACzGc9y0mD4+JJtBpM=' 'sha256-229YDVKsyEMRyTshmQRbJ3dNAQ+4fdguD4reRpkB1iQ=' 'sha256-P3uxTzkM5USJ+Ki9NCubsDVJRBvSBasbutjNYYqHVOY=' 'sha256-kmolvvap6n9v2z2CYA+R30zlSzEQjxMfrWqJjlrPv0Q='; style-src 'sha256-jyeZ7fjH1wHpRVPPE2KnEbhMmUaeNUlhA5G9DShprdA=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; worker-src blob:; child-src blob:; img-src blob: data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Editor · Forja de Mundos</title>
 <meta name="description" content="Forja un planeta, una luna, una estrella o un agujero negro a partir de una semilla: míralo en mapa o en 3D, cámbiale lo que quieras y expórtalo.">
@@ -11,7 +11,7 @@
 <meta property="og:title" content="Editor de mundos · Forja de Mundos">
 <meta property="og:description" content="Forja un planeta, una luna, una estrella o un agujero negro a partir de una semilla: míralo en mapa o en 3D, cámbiale lo que quieras y expórtalo.">
 <meta property="og:url" content="https://nothngsnull.github.io/forja-de-mundos/editor.html">
-<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.13.0">
+<meta property="og:image" content="https://nothngsnull.github.io/forja-de-mundos/vista-previa.jpg?v=1.14.0">
 <meta property="og:image:alt" content="Mapa de un planeta inventado con continentes, océanos y naciones">
 <meta property="og:locale" content="es_CL">
 <meta name="twitter:card" content="summary_large_image">
@@ -52,15 +52,44 @@ a.btn.pri{color:var(--acc-ink)}
 .seg input:checked+span{background:var(--acc);color:var(--acc-ink)}
 .seg input:focus-visible+span{outline:3px solid var(--acc);outline-offset:-3px}
 .sub{color:var(--soft)}
+.tr{text-align:right}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0e2a31;color:#e4eef0;padding:10px 16px;border-radius:10px;display:none;z-index:9;width:max-content;max-width:min(92vw,520px);text-align:center;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.28)}
 .toast.on{display:block}
 /* En pantallas grandes los botones del mapa suelen quedar abajo: el aviso sale arriba para no taparlos. */
 @media(min-width:960px){.toast{bottom:auto;top:16px}}
 details{border-top:1px solid light-dark(#cddcdd,#25404a);padding-top:10px}
 summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+.note{font-size:14px;color:var(--soft);margin:0}
+.note.bad{color:light-dark(#a3271b,#ff9f94)}
+/* Cuadros de texto y listas */
+input[type=text],input[type=search],select{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--edge);background:var(--bg);padding:0 12px;width:100%}
+.grp{display:grid;gap:8px}
+.grp>span,.lbl{font-weight:600;font-size:15px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+/* Los cuadros que se abren encima de la página: para confirmar, elegir o leer algo */
+.ask{width:min(92vw,470px);padding:18px 20px 20px}
+.ask[open]{display:grid;gap:12px}
+.ask .go{display:flex;flex-wrap:wrap;gap:8px}
+dialog{border:0;border-radius:14px;padding:14px;max-width:min(96vw,900px);background:var(--bg);color:var(--ink)}
+dialog img{width:100%;height:auto;display:block;border-radius:8px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+/* La ayuda: el botón «?» junto al título, y el cuadro con los atajos. Los gestos con los dedos solo se muestran si la pantalla se toca, y el teclado, si no es un celular. */
+.ttl{display:flex;align-items:center;gap:12px}
+.qm{flex:none;width:32px;height:32px;padding:0;border:1px solid var(--edge);border-radius:50%;background:var(--bg);color:var(--soft);font-weight:700;line-height:1;cursor:pointer}
+.qm:hover{border-color:var(--acc);color:var(--acc)}
+.help{width:min(94vw,620px)}
+.help h2:focus{outline:none}
+.help h3{font-size:20px;margin-top:6px}
+.help dl{margin:4px 0 0}
+.help dl div{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:4px 14px;align-items:baseline;padding:7px 0;border-top:1px solid light-dark(#cddcdd,#25404a)}
+.help dt{font-weight:600}
+.help dd{margin:0;font-size:15px;line-height:1.4}
+kbd{display:inline-block;min-width:1.7em;padding:0 6px;border:1px solid var(--edge);border-bottom-width:2px;border-radius:6px;background:var(--panel);font:600 14px/1.5 Barlow,sans-serif;text-align:center}
+@media(max-width:480px){.help dl div{grid-template-columns:1fr;gap:0}}
+@media(hover:none) and (pointer:coarse){.byMouse{display:none}}
+@media not all and (any-pointer:coarse){.byTouch{display:none}}
 /* El editor (editor.html). Lo que comparte con las otras páginas está en base.css. */
 .app{max-width:1400px;margin:0 auto;padding:0 16px 40px;display:grid;gap:18px}
-@media(min-width:960px){.app{grid-template-columns:minmax(0,1fr) 390px;align-items:start}.intro,.mapSec,.sheetSec{grid-column:1}.side{grid-column:2;grid-row:1 / span 3;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+@media(min-width:960px){.app{grid-template-columns:minmax(0,1fr) 390px;align-items:start}.work{display:contents}.intro,.mapSec,.sheetSec{grid-column:1}.side{grid-column:2;grid-row:1 / span 3;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
 .intro{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px}
 .intro h1{font-size:clamp(28px,4vw,36px)}
 .keep{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
@@ -70,12 +99,10 @@ summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:
 .back .btn{min-height:36px;font-size:15px}
 .back .go{display:flex;flex-wrap:wrap;gap:8px}
 .intro .back{flex-basis:100%;margin-top:10px}
-.ask{width:min(92vw,470px);padding:18px 20px 20px}
-.ask[open]{display:grid;gap:12px}
-.ask .go{display:flex;flex-wrap:wrap;gap:8px}
 .intro p{flex-basis:100%;margin:2px 0 0;color:var(--soft);min-height:1.5em}
 @media(max-width:600px){.intro p{font-size:15px;min-height:3em}}
 .stage{background:#071015;border-radius:14px;overflow:hidden;position:relative}
+.pinned{border-radius:14px 14px 0 0}.pinned+.bar{border-radius:0 0 14px 14px}
 .view{position:relative;overflow:auto;-webkit-overflow-scrolling:touch;max-height:78vh}
 .view>canvas{display:block;width:100%;height:auto;cursor:zoom-in}
 .view.zoom>canvas{width:260%;cursor:grab}
@@ -84,6 +111,11 @@ summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:
 .g3{position:relative;width:100%;aspect-ratio:1/1;max-height:78vh}
 .g3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #g3ov{touch-action:none;cursor:grab}
+/* Los botones que van sobre el mapa, en la esquina */
+.over{position:absolute;right:10px;top:10px;display:flex;gap:6px;z-index:2}
+.over button{display:grid;place-items:center;width:44px;height:40px;padding:0;border:1px solid #2c4752;border-radius:10px;background:rgba(19,35,43,.86);color:#e4eef0;cursor:pointer}
+.over button:hover:enabled{border-color:#5cc8cf;color:#5cc8cf}
+.over button:disabled{opacity:.45;cursor:default}
 .busy{position:absolute;left:12px;top:12px;background:rgba(6,18,24,.84);color:#e4eef0;padding:8px 12px;border-radius:999px;font-size:14px;display:none;align-items:center;gap:8px;z-index:2}
 .busy.on{display:flex}
 .busy i{width:12px;height:12px;border-radius:50%;border:2px solid #5cc8cf;border-top-color:transparent;animation:spin .8s linear infinite}
@@ -96,6 +128,7 @@ summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:
 .maps>span{font-weight:600}
 .maps .seg{flex-wrap:wrap}
 .maps .seg span{padding:0 clamp(7px,2.2vw,13px)}
+#bigBtn{display:flex;align-items:center;gap:8px}
 @media(max-width:350px){.maps>span{display:none}}
 .key{margin-top:12px;padding:0 4px}
 .key h2{font-size:20px}
@@ -120,12 +153,17 @@ summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:
 @media(max-width:350px){.life li[data-b]{grid-template-columns:minmax(0,1fr) 56px 46px;row-gap:0;padding-bottom:4px}.life input[type=range]{grid-area:2/1/auto/-1}}
 .life li[data-lv=raro] input[type=text]{border-color:light-dark(#b87a00,#f5cf7a);color:light-dark(#8a5a00,#f5cf7a)}
 .life li[data-lv=irreal] input[type=text]{border-color:light-dark(#a3271b,#ff9f94);color:light-dark(#a3271b,#ff9f94)}
-.grp{display:grid;gap:8px}
-.grp>span,.lbl{font-weight:600;font-size:15px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.lbl output,.grp>span small{color:var(--soft);font-weight:400;font-size:14px}
+.lbl output,.grp>span small,.lrow small{color:var(--soft);font-weight:400;font-size:14px}
+/* El nombre de un control con su flechita de «valor original»: el nombre se deshace en sus partes, y la flecha queda entre él y su valor. */
+.lrow{display:flex;align-items:baseline;gap:4px 8px;font-weight:600;font-size:15px}
+.lrow>.lbl,.lrow>span{display:contents;font-weight:600;font-size:15px}
+.lrow output,.lrow small{order:2;margin-left:auto}
+.rst{order:1;flex:none;align-self:center;display:grid;place-items:center;width:30px;height:28px;margin:-5px 0;padding:0;border:0;border-radius:8px;background:transparent;color:var(--acc);cursor:pointer;visibility:hidden}
+.rst::before,.back1::before{content:"";display:block;width:17px;height:17px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5v5h5M4.6 10a8 8 0 1 1-.5 4.5'/%3E%3C/svg%3E") center/contain no-repeat}
+.rst.on{visibility:visible}
+.rst:hover{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .row{display:flex;gap:8px}
 .row input[type=text]{flex:1}
-input[type=text],select{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--edge);background:var(--bg);padding:0 12px;width:100%}
 input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips label{position:relative}
@@ -153,8 +191,6 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 .step.off{display:none}.isstel .step.off{display:grid}
 .step *{scroll-margin-top:72px}
 .ends{display:flex;justify-content:space-between;gap:8px;margin-top:-8px;font-size:13px;color:var(--soft)}
-.note{font-size:14px;color:var(--soft);margin:0}
-.note.bad{color:light-dark(#a3271b,#ff9f94)}
 .sw{display:flex;flex-wrap:wrap;gap:8px}
 .sw label{position:relative;display:grid;justify-items:center;gap:2px;font-size:12px;color:var(--soft);width:52px}
 .sw input[type=radio]{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
@@ -195,9 +231,6 @@ body:not(.isbh) .bh{display:none!important}
 .facts.mini dd{font-size:18px}
 .qa button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-style:solid}
 code#codeOut{display:block;background:var(--bg);border-radius:8px;padding:8px 10px;font-size:13px;overflow-wrap:anywhere;max-height:120px;overflow:auto}
-dialog{border:0;border-radius:14px;padding:14px;max-width:min(96vw,900px);background:var(--bg);color:var(--ink)}
-dialog img{width:100%;height:auto;display:block;border-radius:8px}
-dialog::backdrop{background:rgba(0,0,0,.6)}
 .sheet{display:grid;gap:14px}
 @media(min-width:700px){.sheet{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet .wide{grid-column:1 / -1}}
 .card{background:var(--panel);border-radius:14px;padding:16px}
@@ -212,6 +245,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .nat li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;align-items:start}
 .nat b{display:block;line-height:1.2}
 .nat small{color:var(--soft);font-size:14px}
+.pick2{display:grid;gap:2px;justify-items:start;padding:10px 14px;text-align:left}
+.pick2 b{font-size:17px}.pick2 small{color:var(--soft);font-weight:400;font-size:14px}
 .dot{width:14px;height:14px;border-radius:4px;margin-top:3px;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
 .bars{display:grid;gap:7px}
 .bars div{display:grid;grid-template-columns:14px minmax(0,7.5em) minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:15px}
@@ -221,7 +256,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .int svg{width:100%;height:auto;display:block}
 .lay{max-height:none}
 /* Utilidades (reemplazan estilos en línea, para cumplir la CSP) */
-.mt10{margin-top:10px}.mb10{margin:0 0 10px}.tr{text-align:right}
+.mt10{margin-top:10px}.mb10{margin:0 0 10px}
 .paintBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:10px;border:1px solid var(--edge);border-radius:12px;background:var(--bg)}
 .paintBar select{min-height:40px;max-width:260px}
 .paintBar .seg span{min-height:38px;font-size:14px;padding:0 10px}
@@ -247,6 +282,51 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .natRow small{grid-column:1/-1;font-size:13px;opacity:.85}
 .natRow small.warn{color:light-dark(#9a5a00,#ffbf66);opacity:1}
 #paintBtn[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-style:solid}
+/* La flechita, dibujada también en la ayuda */
+.back1{display:inline-block;width:17px;height:17px;vertical-align:-3px;color:var(--acc)}
+/* ---------- El mapa siempre a la vista ----------
+   En un celular el mapa se queda fijo arriba mientras se mueven los controles: así se ve qué cambia. De lado a lado, para aprovechar el ancho. Los pasos quedan justo debajo:
+   --mapH es el alto del mapa, y lo mide on-view.mjs. */
+@media(max-width:959px){
+.side{margin-top:18px}
+.mapSec{display:contents}
+.pinned,.pinned+.bar{margin-inline:-16px;border-radius:0}
+.pinned .view{max-height:45vh}
+.pinned .g3{max-height:42vh}
+.pinned .view.globe>canvas{max-width:min(100%,42vh)}
+}
+@media(max-width:959px) and (min-height:480px){
+.pinned{position:sticky;top:0;z-index:3}
+.side .steps{top:calc(var(--mapH,0px) + 6px)}
+.step *{scroll-margin-top:calc(var(--mapH,0px) + 110px)}
+}
+@media(max-width:699px){#bigBtn{padding:0 11px}#bigL{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+/* Con la pantalla acostada, o en una ventana chica, el mapa va a un lado y los controles al otro. */
+@media(min-width:560px) and (max-width:959px) and (orientation:landscape){
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,44%);gap:16px}
+.mapSec{display:block}
+.side{margin-top:0;align-self:start}
+.pinned,.pinned+.bar{margin-inline:0}
+.pinned{position:sticky;top:0;z-index:3}
+.pinned .view,.pinned .g3{max-height:100vh}
+.pinned .view.globe>canvas{max-width:min(100%,100vh)}
+.side .steps{top:0}
+.step *{scroll-margin-top:102px}
+}
+/* ---------- Solo el mapa ----------
+   Se esconde todo menos el mapa y sus botones. El mapa plano mide el doble de ancho que de alto: ocupa lo que quepa, y ampliado, por lo menos todo el alto. */
+.big .top,.big .intro,.big .looks,.big .side,.big .sheetSec,.big .key,.big .hint{display:none!important}
+.big .app{display:block;max-width:none;padding:0}
+.big .work{display:block}
+.big .mapSec{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.big .pinned{flex:1;min-height:0;margin:0;border-radius:0;position:relative;container-type:size}
+.big .pinned+.bar{margin:0;border-radius:0}
+.big .paintBar{margin:0;border-width:1px 0 0;border-radius:0}
+.big .pinned .view{height:100%;max-height:none;display:grid;place-content:safe center}
+.big .pinned .view>canvas{width:min(100cqw,200cqh);max-width:none}
+.big .pinned .view.zoom>canvas{width:max(min(260cqw,520cqh),200cqh)}
+.big .pinned .view.globe>canvas{width:min(100cqw,100cqh)}
+.big .pinned .g3{width:100cqw;height:100cqh;max-height:none;aspect-ratio:auto}
 </style>
 </head>
 <body>
@@ -256,13 +336,14 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 </header>
 <main class="app">
 <div class="intro">
-  <h1 id="kindT">Editor</h1>
+  <div class="ttl"><h1 id="kindT">Editor</h1><button class="qm" type="button" data-open="helpDlg" aria-label="Ayuda: atajos y gestos" title="Ayuda">?</button></div>
   <div class="keep" id="keep" hidden>
     <span id="keepSt" role="status"></span>
     <button class="btn pri" id="keepBtn" type="button" title="Ctrl + S">Guardar mundo</button>
   </div>
   <p id="kindP"></p>
   </div>
+<div class="work">
 <section class="mapSec" aria-label="Mapa">
   <div class="looks">
     <div class="maps rk">
@@ -283,28 +364,32 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       </div>
     </div>
   </div>
-  <div class="stage">
+  <div class="stage pinned" id="stage">
     <div class="view" id="view">
       <canvas id="map" width="2048" height="1024" role="img" aria-label="Mapa generado del mundo"></canvas>
       <div class="pcur" id="paintCur" hidden></div>
       <div class="g3" id="g3" hidden><canvas id="g3bg"></canvas><canvas id="g3gl"></canvas><canvas id="g3ov" role="img" aria-label="Vista 3D del mundo: arrastra para girarlo"></canvas></div>
     </div>
     <div class="busy" id="busy" role="status"><i></i><span id="busyTxt">Forjando…</span></div>
-    <div class="bar">
-      <div class="seg" role="radiogroup" aria-label="Vista">
-        <label><input type="radio" name="proj" value="oval" checked><span>Ovalada</span></label>
-        <label><input type="radio" name="proj" value="rect"><span>Rectangular</span></label>
-        <label><input type="radio" name="proj" value="3d"><span>3D</span></label>
-      </div>
-      <span class="grow"></span>
-      <button class="btn" id="zoomBtn" type="button">Ampliar</button>
-      <button class="btn" id="spinBtn" type="button" aria-pressed="false" hidden>Girar</button>
-      <button class="btn" id="cloudBtn" type="button" hidden>Ver superficie</button>
-      <button class="btn bhb" id="bhBtn" type="button" aria-pressed="false" hidden>Ver el agujero negro</button>
-      <button class="btn" id="cutOffBtn" type="button" hidden>Quitar corte</button>
-      <button class="btn pri" id="saveBtn" type="button">Guardar PNG</button>
-      <button class="btn pri" id="exp3Btn" type="button">Exportar 3D</button>
+    <div class="over" role="group" aria-label="Volver atrás">
+      <button type="button" id="undoBtn" aria-label="Deshacer" title="Deshacer (Ctrl + Z)" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.5 4 9l4.5 4.5M4 9h10a5.5 5.5 0 0 1 0 11h-4"/></svg></button>
+      <button type="button" id="redoBtn" aria-label="Rehacer" title="Rehacer (Ctrl + Y)" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 4.5 20 9l-4.5 4.5M20 9H10a5.5 5.5 0 0 0 0 11h4"/></svg></button>
     </div>
+  </div>
+  <div class="bar">
+    <div class="seg" role="radiogroup" aria-label="Vista">
+      <label><input type="radio" name="proj" value="oval" checked><span>Ovalada</span></label>
+      <label><input type="radio" name="proj" value="rect"><span>Rectangular</span></label>
+      <label><input type="radio" name="proj" value="3d"><span>3D</span></label>
+    </div>
+    <button class="btn" id="bigBtn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span id="bigL">Solo el mapa</span></button>
+    <span class="grow"></span>
+    <button class="btn" id="zoomBtn" type="button">Ampliar</button>
+    <button class="btn" id="spinBtn" type="button" aria-pressed="false" hidden>Girar</button>
+    <button class="btn" id="cloudBtn" type="button" hidden>Ver superficie</button>
+    <button class="btn bhb" id="bhBtn" type="button" aria-pressed="false" hidden>Ver el agujero negro</button>
+    <button class="btn" id="cutOffBtn" type="button" hidden>Quitar corte</button>
+    <button class="btn pri" type="button" data-open="saveDlg">Guardar</button>
   </div>
   <div class="paintBar" id="paintBar" hidden>
     <span class="psw" id="paintSw" aria-hidden="true"></span>
@@ -533,13 +618,13 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
         <div class="grp pl"><label class="lbl" for="coreHeat">Calor interno <output id="coreHeatO"></output></label><input type="range" id="coreHeat" min="0" max="1" step="0.01" value="0.6"><p class="real" id="coreHeatR"></p></div>
         <div class="grp gs"><label class="lbl" for="gMass">Masa <output id="gMassO"></output></label><input type="range" id="gMass" min="0" max="4.45" step="0.01" value="2.5"><p class="real" id="gMassR"></p><div class="qa"><button type="button" id="gMassAuto">Masa según el tamaño</button></div></div>
         <div class="grp gs"><span>Interior</span>
-          <div class="seg" role="radiogroup" aria-label="Interior del gigante">
+          <div class="seg" id="envSeg" role="radiogroup" aria-label="Interior del gigante">
             <label><input type="radio" name="env" value="hidrogeno" checked><span>Hidrógeno (Júpiter)</span></label>
             <label><input type="radio" name="env" value="hielos"><span>Hielos (Neptuno)</span></label>
           </div>
         </div>
         <div class="grp rk"><span>Manto</span>
-          <div class="seg" role="radiogroup" aria-label="Manto">
+          <div class="seg" id="mantleSeg" role="radiogroup" aria-label="Manto">
             <label><input type="radio" name="mantle" value="roca" checked><span>Roca</span></label>
             <label><input type="radio" name="mantle" value="mixto"><span>Roca y hielo</span></label>
             <label><input type="radio" name="mantle" value="hielo"><span>Hielo y agua</span></label>
@@ -576,6 +661,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     </details>
   </section>
 </aside>
+</div>
 <section class="sheetSec" aria-label="Ficha del mundo">
   <div class="sheet">
     <div class="card">
@@ -603,6 +689,43 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 </main>
 <div class="toast" id="toast" role="status"></div>
 <dialog id="dlg"><p class="mb10">Mantén presionada la imagen (o clic derecho) para guardarla.</p><img id="dlgImg" alt="Mapa para guardar"><div class="tr mt10"><button class="btn" id="dlgClose" type="button">Cerrar</button></div></dialog>
+<dialog class="ask help easy" id="helpDlg" aria-labelledby="helpT">
+  <h2 id="helpT" tabindex="-1" autofocus>Atajos y gestos</h2>
+  <section class="byMouse">
+  <h3>Con el teclado y el ratón</h3>
+  <dl>
+    <div><dt><kbd>Ctrl</kbd> <kbd>Z</kbd></dt><dd>Deshace el último cambio del mundo.</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>Y</kbd></dt><dd>Rehace lo que deshiciste.</dd></div>
+        <div><dt>Clic en el mapa</dt><dd>Lo amplía, y otro clic lo reduce. Ampliado, se arrastra para recorrerlo.</dd></div>
+    <div><dt>En 3D</dt><dd>Arrastra para girar, usa la rueda para acercarte y haz doble clic para centrar.</dd></div>
+    <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Mueven de a poco el deslizador que tengas elegido.</dd></div>
+    <div><dt><kbd>Esc</kbd></dt><dd>Termina de pintar fronteras, o trae de vuelta los controles.</dd></div>
+    <div><dt><kbd>?</kbd></dt><dd>Abre esta ayuda.</dd></div>
+  </dl>
+  </section>
+  <section class="byTouch">
+  <h3>Con los dedos</h3>
+  <dl>
+    <div><dt>Tocar el mapa</dt><dd>Lo amplía, y otro toque lo reduce. Ampliado, se desliza con el dedo.</dd></div>
+    <div><dt>En 3D</dt><dd>Un dedo lo gira, dos lo acercan o alejan, y dos toques seguidos lo centran.</dd></div>
+    <div><dt>Al pintar</dt><dd>Con un dedo pintas y con dos recorres el mapa ampliado.</dd></div>
+  </dl>
+  </section>
+  <section>
+  <h3>Botones</h3>
+  <dl>
+    <div><dt><i class="back1"></i> Flechita</dt><dd>Aparece junto a los controles que cambiaste. Devuelve solo ese a su valor original.</dd></div>
+    <div><dt>Solo el mapa</dt><dd>Esconde los controles para que el mapa llene la ventana.</dd></div>
+  </dl>
+  </section>
+  <div class="tr"><button class="btn pri" type="button" data-close>Cerrar</button></div>
+</dialog>
+<dialog class="ask easy" id="saveDlg" aria-labelledby="saveT">
+  <h2 id="saveT">¿Qué quieres guardar?</h2>
+  <button class="btn pick2" id="saveBtn" type="button" data-close><b>Imagen del mapa</b><small>Lo que estás viendo, en un archivo PNG.</small></button>
+  <button class="btn pick2" id="exp3Btn" type="button" data-close><b>Modelo 3D</b><small>Un .zip para Blender, Godot, Unity o una impresora 3D.</small></button>
+  <div class="tr"><button class="btn" type="button" data-close>Cancelar</button></div>
+</dialog>
 <dialog class="ask" id="keepDlg" aria-labelledby="keepT">
   <h2 id="keepT">Guardar en «Mis mundos»</h2>
   <label class="grp"><span>Nombre</span><input type="text" id="keepName" maxlength="40" autocomplete="off" spellcheck="false"></label>
@@ -3313,6 +3436,19 @@ const OPEN_PARTS = { basic: true, orbit: false, data: false };
 function lastParts() { const p = readSaved(PARTS_KEY); return Object.fromEntries(Object.entries(OPEN_PARTS).map(([k, v]) => [k, p && typeof p[k] === 'boolean' ? p[k] : v])); }
 const keepParts = open => writeSaved(PARTS_KEY, open);
 
+/* En qué orden se ven los mundos de «Mis mundos»: por fecha (el más nuevo primero) o por nombre. */
+const SORT_KEY = `${LAST_KEY}-orden`, lastSort = () => (readSaved(SORT_KEY) === 'nombre' ? 'nombre' : 'fecha'), keepSort = by => writeSaved(SORT_KEY, by);
+
+/* Un archivo de «Mis mundos» cambió de nombre: los mundos que quedaron abiertos y son de ese archivo lo saben desde ya. Si no, al guardarlos volverían al nombre de antes.
+   Los sistemas se ponen al día al abrirlos (lookShelf, en system-files.mjs); aquí solo cambia el nombre con que se anuncian. */
+const SHELF_KEY = 'forja-mundos-naciones', REPLACED_KEY = 'forja-mundos-reemplazado'; // los mundos que se dejaron: ver shelf.mjs
+function renameKept(id, name) {
+  const isIt = file => !!file && typeof file === 'object' && file.id === id;
+  for (const key of [LAST_KEY, ...KINDS.map(lastKeyOf)]) { const w = readSaved(key); if (w && isIt(w.file)) writeSaved(key, { ...w, file: { ...w.file, name } }); }
+  for (const key of [SHELF_KEY, REPLACED_KEY]) { const text = JSON.stringify(readSaved(key)), now = JSON.stringify(JSON.parse(text), (_k, v) => (isIt(v) && 'name' in v ? { ...v, name } : v)); if (now !== text) writeSaved(key, JSON.parse(now)); }
+  for (const key of [SYSTEM_KEY, BEFORE_KEY]) { const s = readSystem(key); if (s && isIt(s.file) && s.title === s.file.name) writeSaved(key, { ...s, title: name }); }
+}
+
 /* Cómo se nombra un mundo en un botón: su semilla entre comillas, acortada si es muy larga. */
 function seedName(seed) { const chars = [...String(seed).trim()]; return `«${chars.length > 28 ? `${chars.slice(0, 27).join('')}…` : chars.join('')}»`; }
 
@@ -4686,6 +4822,7 @@ function createViewer(cvs, onRestore) {
 
 function mats3(view, aspect) {
   const P = perspective(aspect, 0.1, 60), M = turnOf(view), d = view.dist, VM = M.slice(); VM[14] = -d;
+  if (aspect < 1) { P[0] *= aspect; P[5] *= aspect; } // en una vista más alta que ancha, el ángulo de visión pasa a ser el del ancho: así el mundo no se corta por los lados
   return { M: new Float32Array(M), MVP: mul4(P, VM), R3: spinOf(M), P, dist: d, cam: [0, 0, d] };
 }
 let mesh3 = null, raf3 = 0, spinT = 0, active3 = false, interacting = false, idleT = 0;
@@ -4761,7 +4898,7 @@ function draw3(fast, want) {
   if (dirty.back) paintBg3();
   const m = mats3(st.view3, w / h);
   G3.clear(); body3.paint(m, look3());
-  const ctx = ov3.getContext('2d'), P = proj3(m, w, h), v = viewOpts(!!want), sc = h / 2048 * 1.45, reserved = [];
+  const ctx = ov3.getContext('2d'), P = proj3(m, w, h), v = viewOpts(!!want), sc = Math.min(w, h) / 2048 * 1.45, reserved = [];
   ctx.clearRect(0, 0, w, h);
   if (v.title) reserved.push(drawTitle(ctx, P, sc));
   const cut = st.cut && !bhW();
@@ -5275,8 +5412,11 @@ let queued = false, running = false;
 /* Qué hacer cada vez que llega un mundo nuevo: lo define editor.mjs, para que este módulo no dependa de las pantallas. */
 let showWorld = () => {};
 function onWorld(fn) { showWorld = fn; }
+/* Y cada vez que se pide uno, que es justo después de un cambio: también lo define editor.mjs. */
+let beforeAsking = () => {};
+function onAsk(fn) { beforeAsking = fn; }
 function regen() {
-  queued = true;
+  beforeAsking(); queued = true;
   if (running) return;
   queued = false; running = true; busy('Forjando…');
   const c = readCfg(), nat = st.nat;
@@ -5290,6 +5430,11 @@ function regen() {
     showWorld(); saveLocal();
     busy(null);
   }).catch(err => { running = false; busy(null); console.error(err); toast('No se pudo generar el mapa'); if (queued) regen(); });
+}
+/* Después de cambiar los ajustes por otros: si lo que cambió no lo usa el motor (la forma, los anillos, el núcleo…), el mundo que ya está hecho sirve. */
+function remake() {
+  if (running || !world || JSON.stringify(readCfg()) !== JSON.stringify(wcfg)) { regen(); return; }
+  beforeAsking(); prepTexture(); changed('world'); showWorld(); saveLocal();
 }
 
 /* ===== colors.mjs ===== */
@@ -5446,6 +5591,74 @@ function updateReal() {
   drawInterior();
 }
 
+/* ===== changes.mjs ===== */
+/* Cómo se llama lo que cambió entre dos mundos, para decirlo al deshacer. Un control puede mover varias cosas (otro tipo de terreno trae sus montañas; el giro de un agujero negro
+   cambia su tamaño): por eso va primero lo que se elige y después lo que se mueve solo. */
+const NAMES = [
+  ['seed', 'la semilla'], ['body', 'el tipo de cuerpo'], ['terrain', 'el tipo de terreno'], ['star.stage', 'el tipo de estrella'], ['bh.spin', 'el giro'], ['area', 'el tamaño'],
+  ['water', 'el agua'], ['temp', 'la temperatura'], ['hum', 'la humedad'], ['cont', 'los continentes'], ['relief', 'las montañas'], ['volc', 'los volcanes'], ['craters', 'los cráteres'],
+  ['atm.clouds', 'las nubes'], ['atm.dens', 'la densidad de la atmósfera'], ['atm.key', 'el color de la atmósfera'], ['atm.color', 'el color de la atmósfera'], ['waterKey', 'el color del agua'], ['waterColor', 'el color del agua'],
+  ['biomes', 'los biomas'], ['pct', 'los biomas'], ['trees', 'los colores de los árboles'], ['grass', 'los colores de la vegetación'],
+  ['nat.own', 'las naciones nuevas'], ['nat.list', 'los datos de una nación'], ['nat.edits', 'las fronteras'], ['nations', 'la cantidad de naciones'], ['nat.tech', 'el nivel tecnológico'], ['nat.vari', 'las diferencias entre naciones'], ['nat.tribes', 'los pueblos tribales'],
+  ['rings.a', 'los anillos'], ['rings', 'el color de los anillos'], ['gas.colors', 'los colores de las bandas'], ['gas.storm', 'el color de las tormentas'], ['gas.bands', 'las bandas'], ['gas.turb', 'la turbulencia'], ['gas.storms', 'las tormentas'], ['gas.mass', 'la masa'],
+  ['star.mass', 'la masa'], ['star.temp', 'la temperatura'], ['star.spots', 'las manchas'], ['star.gran', 'el granulado'], ['star.act', 'la actividad'], ['mega', 'la megaestructura'],
+  ['bh.disk', 'el disco de acreción'], ['bh.jets', 'los chorros'], ['bh.show', 'si el agujero se ve'], ['bh', 'el color del disco'],
+  ['shape', 'la forma'], ['core', 'el núcleo'],
+  ['shape.achat', 'el achatamiento'], ['shape.alarg', 'el alargamiento'], ['shape.irreg', 'la irregularidad'], ['shape.rel', 'el relieve en 3D'],
+  ['core.type', 'la composición del núcleo'], ['core.size', 'el tamaño del núcleo'], ['core.heat', 'el calor interno'], ['core.mantle', 'el manto'], ['core.env', 'el interior'],
+  ['mega.type', 'la megaestructura'], ['mega.cov', 'la cobertura'], ['mega.color', 'el color de los paneles'], ['bh.key', 'el color del disco'],
+  ['lang', 'el idioma de los nombres'], ['style', 'el estilo'], ['rivers', 'los ríos'], ['hq', 'la calidad'], ['hand', 'el terreno'], ['mild', 'el clima']
+];
+const partAt = (w, path) => path.split('.').reduce((o, k) => o[k], w), partOf = path => NAMES.find(([p]) => p === path)[1];
+const changeName = (a, b) => (NAMES.find(([path]) => JSON.stringify(partAt(a, path)) !== JSON.stringify(partAt(b, path))) || ['', 'el mundo'])[1];
+
+/* ===== origins.mjs ===== */
+/* El valor original de cada control: el que tiene un mundo recién creado. El terreno, según su semilla; el clima, el de la Tierra; y lo que se calcula solo (la masa, el núcleo, la
+   forma…), otra vez automático. Aquí solo se calcula: los botones los pone controls.mjs y quien cambia el mundo es on-reset.mjs. */
+
+/* El tamaño con que parte cada tipo de estrella (km²). «Auto» parte como el Sol. */
+const STAGE_AREA = { auto: 6.087e12, enana: 485000000, neutrones: 1810, marron: 5.6e10, secuencia: 6.087e12, gigante: 3.8e16 };
+const JUPITER = 61420000000, HOLE_MASS = 4.3e6; // y el de un gigante gaseoso; un agujero negro parte con la masa (en soles) de Sagitario A*, el del centro de la Vía Láctea
+const firstArea = () => (isStar() ? STAGE_AREA[st.star.stage] : isBH() ? Math.round(bhFromMass(HOLE_MASS, st.bh.spin)) : isGas() ? JUPITER : DEF.area);
+
+/* Al elegir un tipo de terreno vienen los continentes, las montañas y los volcanes de ese tipo: mientras siga elegido, esos son los originales. */
+const TYPICAL = ['cont', 'relief', 'volc'], byHand = () => st.hand.includes('terrain') && TERR[st.terrain].cont != null;
+const groundAt = k => (TYPICAL.includes(k) && byHand() ? TERR[st.terrain][k] : groundOf({ ...st, hand: st.hand.filter(h => h !== k) })[k]);
+
+const given = (path, ...more) => ({ path, of: () => ({ [path]: partAt(DEF, path) }), more });
+/* Un núcleo de roca no tiene «interior de gigante», ni un gigante tiene manto: lo que ese cuerpo no usa se deja como está. */
+const core = k => ({ path: `core.${k}`, of: () => ({ [`core.${k}`]: realCore()[k] ?? st.core[k] }) }), shape = k => ({ path: `shape.${k}`, of: () => ({ [`shape.${k}`]: (st.shape.auto ? st.shape : autoShape())[k] }) }), soil = k => ({ path: k, of: () => ({ [k]: groundAt(k) }) });
+/* Por el id de su control. path: el ajuste que le da nombre; of: qué ajustes mira y cuánto valían; more: otros que también vuelven, aunque no se miran. */
+const ORIGINS = {
+  areaTxt: { path: 'area', of: () => ({ area: firstArea() }) }, terrChips: soil('terrain'), cont: soil('cont'), relief: soil('relief'), volc: soil('volc'), craters: soil('craters'),
+  starStage: given('star.stage', 'star.mass', 'star.temp'), sMass: given('star.mass'), sTemp: given('star.temp'), sSpots: given('star.spots'), sGran: given('star.gran'), sAct: given('star.act'),
+  megaChips: given('mega.type', 'mega.cov', 'mega.color'), megaCov: given('mega.cov'), megaCol: given('mega.color'),
+  bSpin: given('bh.spin'), bDisk: { path: 'bh.disk', of: () => ({ 'bh.disk': DEF.bh.disk, 'bh.key': DEF.bh.key }), more: ['bh.color'] },
+  gasCols: given('gas.colors'), gStorm: given('gas.storm'), gBands: given('gas.bands'), gTurb: given('gas.turb'), gStorms: given('gas.storms'), gMass: given('gas.mass'),
+  water: given('water'), temp: given('temp'), hum: given('hum'), atmSw: given('atm.key', 'atm.color'), atmD: given('atm.dens'), cloudA: given('atm.clouds'), waterSw: given('waterKey', 'waterColor'),
+  treeList: given('trees'), grassList: given('grass'), nations: given('nations'), techChips: given('nat.tech'), natVar: given('nat.vari'),
+  ringA: { path: 'rings.a', of: () => ({ 'rings.a': DEF.rings.a, ...(st.rings.a < 0.01 ? {} : { 'rings.key': DEF.rings.key }) }), more: ['rings.key', 'rings.color'] }, // sin anillos, su color no se ve
+  lang: given('lang'), coreChips: core('type'), coreSize: core('size'), coreHeat: core('heat'), envSeg: core('env'), mantleSeg: core('mantle'),
+  achat: shape('achat'), alarg: shape('alarg'), irreg: shape('irreg'), rel3: shape('rel')
+};
+function putAt(w, path, v) { const keys = path.split('.'), last = keys.pop(); keys.reduce((o, k) => o[k], w)[last] = v; }
+const sameValue = (a, b) => (typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b)) : JSON.stringify(a) === JSON.stringify(b));
+const isOriginal = id => Object.entries(ORIGINS[id].of()).every(([path, v]) => sameValue(partAt(st, path), v));
+const originName = id => partOf(ORIGINS[id].path);
+
+/* El mundo abierto, con ese control en su valor original y todo lo demás igual. */
+function withOriginal(id) {
+  const next = clone(st), was = st.star.stage, { of, more = [] } = ORIGINS[id]; for (const [path, v] of Object.entries(of())) putAt(next, path, v); for (const path of more) putAt(next, path, clone(partAt(DEF, path)));
+  if (id === 'terrChips') { next.hand = st.hand.filter(k => k !== 'terrain' && !(TYPICAL.includes(k) && byHand() && sameValue(st[k], TERR[st.terrain][k]))); Object.assign(next, groundOf(next)); } // con los continentes y las montañas que traía ese tipo
+  else if (GROUND.includes(id)) next.hand = inGround(TYPICAL.includes(id) && byHand() ? [...st.hand, id] : st.hand.filter(k => k !== id));
+  if (id === 'areaTxt' && isStar() && isKnownStar(st)) next.star.mass = next.star.temp = null; // eran los de una estrella conocida, de otro tamaño
+  if (id === 'starStage' && sameValue(st.area, STAGE_AREA[was])) next.area = STAGE_AREA.auto; // ese tamaño lo había puesto el tipo
+  if (id === 'bSpin') { // con otro giro, la misma masa ocupa otro tamaño (si es la original, el suyo exacto)
+    const area = Math.round(st.area * bhFromMass(1, DEF.bh.spin) / bhFromMass(1, st.bh.spin)), first = Math.round(bhFromMass(HOLE_MASS, DEF.bh.spin)); next.area = sameValue(area, first) ? first : area;
+  }
+  return next;
+}
+
 /* ===== controls.mjs ===== */
 /* Los controles: los construye, los pone al día con los ajustes (syncUI) y escribe sus textos (outs). */
 
@@ -5468,7 +5681,18 @@ function buildControls() {
   $('megaChips').innerHTML = MEGAS.map(([k, n]) => `<label><input type="radio" name="mega" value="${k}"><span>${n}</span></label>`).join('');
   $('diskSw').innerHTML = DISKS.map(([k, n, c]) => `<label><input type="radio" name="diskKey" value="${k}" aria-label="${n}"><b data-c="${c}"></b>${n}</label>`).join('') +
     `<label class="cust" id="diskCustLbl"><input type="color" id="diskCustom" value="#ffa64d" aria-label="Otro color del disco">Otro</label>`;
-  paintSwatches(document);
+  paintSwatches(document); buildResets();
+}
+/* La flechita que devuelve cada control a su valor original (ver origins.mjs) va junto a su nombre. Siempre ocupa su lugar, aunque solo se vea si el control cambió: así nada se
+   mueve. No puede ir dentro del nombre, que es la etiqueta del control: por eso los dos quedan en una fila. */
+function buildResets() {
+  for (const id of Object.keys(ORIGINS)) {
+    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'rst', id: `rst-${id}`, title: 'Volver a su valor original' }), name = document.querySelector(`.lbl[for="${id}"]`) || $(id).closest('.tcl') || $(id).closest('.grp').querySelector(':scope > span');
+    b.setAttribute('aria-label', `Volver ${originName(id)} a su valor original`);
+    if (name.matches('.tcl')) { name.after(b); continue; }
+    const row = Object.assign(document.createElement('div'), { className: 'lrow' }); for (const kind of ['rk', 'pl', 'gs', 'sr']) if (name.classList.contains(kind)) row.classList.add(kind); // los de un solo tipo de cuerpo se esconden con él
+    name.replaceWith(row); row.append(name, b);
+  }
 }
 function areaPresetList() {
   if (isBH()) return BH_MASSES.map(([n, m]) => [n, bhFromMass(m, st.bh.spin)]);
@@ -5501,7 +5725,11 @@ function applyMode() {
   $('shapeSum').textContent = star ? 'Forma de la estrella y 3D' : gas ? 'Forma del gigante y 3D' : 'Forma del planeta y 3D';
   if (star) $('natTitle').textContent = 'Lugares del sistema'; else if (bh) $('natTitle').textContent = 'Alrededores del agujero';
 }
-function syncUI() {
+/* Si el usuario tiene ese deslizador en las manos: mientras lo mueve no se le cambia el valor. Al poner al día todo (syncUI) sí, porque el mundo es otro. */
+let syncing = false;
+const inHand = id => !syncing && document.activeElement === $(id);
+function syncUI() { syncing = true; try { syncAll(); } finally { syncing = false; } }
+function syncAll() {
   $('seed').value = st.seed;
   applyMode(); setArea(st.area); // en este orden: con los límites del cuerpo anterior, el deslizador del tamaño quedaría recortado
   for (const k of ['body', 'style', 'proj', 'waterKey']) setRadio(k, st[k]);
@@ -5568,13 +5796,13 @@ function outs() {
   $('gStormsO').textContent = gs.storms < 0.05 ? 'ninguna' : gs.storms < 0.4 ? 'pocas' : gs.storms < 0.75 ? 'varias' : 'muchas';
   $('ringAO').textContent = st.rings.a < 0.01 ? 'sin anillos' : st.rings.a < 0.3 ? 'tenues' : st.rings.a < 0.7 ? 'visibles' : 'anchos y brillantes';
   $('cloudO').textContent = cloudTxt(st.atm.clouds);
-  if (isGas()) { const M = gasMass(); $('gMassO').textContent = massTxt(M) + (gs.mass == null ? ' (auto)' : ''); if (document.activeElement !== $('gMass')) $('gMass').value = Math.log10(M).toFixed(3); }
+  if (isGas()) { const M = gasMass(); $('gMassO').textContent = massTxt(M) + (gs.mass == null ? ' (auto)' : ''); if (!inHand('gMass')) $('gMass').value = Math.log10(M).toFixed(3); }
   if (isStar()) {
     const p = starPhys(), ss = st.star, lvl = v => v < 0.05 ? 'ninguna' : v < 0.35 ? 'poca' : v < 0.7 ? 'normal' : 'mucha';
     $('sMassO').textContent = sunMassTxt(p.M) + (ss.mass == null ? ' (auto)' : '');
-    if (document.activeElement !== $('sMass')) $('sMass').value = Math.log10(p.M).toFixed(3);
+    if (!inHand('sMass')) $('sMass').value = Math.log10(p.M).toFixed(3);
     $('sTempO').textContent = `${NF.format(roundK(p.T))} K · ${starColorName(p.T)}` + (ss.temp == null ? ' (auto)' : '');
-    if (document.activeElement !== $('sTemp')) $('sTemp').value = Math.log10(p.T).toFixed(3);
+    if (!inHand('sTemp')) $('sTemp').value = Math.log10(p.T).toFixed(3);
     $('sSpotsO').textContent = ss.spots < 0.05 ? 'ninguna' : ss.spots < 0.35 ? 'pocas, Sol tranquilo' : ss.spots < 0.7 ? 'varias' : 'muchas, Sol muy activo';
     $('sGranO').textContent = ss.gran < 0.3 ? 'fina' : ss.gran < 0.7 ? 'normal' : 'gruesa';
     $('sActO').textContent = lvl(ss.act);
@@ -5598,9 +5826,10 @@ function outs() {
   $('shapeMode').textContent = sh.auto ? 'Forma automática: se ajusta sola al tamaño y al tipo de mundo.' : 'Forma elegida a mano: no cambia aunque cambies el tamaño o el tipo de cuerpo.';
   $('cutOffBtn').hidden = !(st.cut && st.proj === '3d' && G3.ok && !isBH());
   const ae = atmEff(); $('atmDO').textContent = densTxt(ae.dens) + (st.atm.dens == null ? ' (auto)' : '') + (ae.dens > 0.01 ? ` · ~${nfSig(pressureBar(ae.dens))} bar` : '');
-  if (document.activeElement !== $('atmD')) $('atmD').value = ae.dens;
+  if (!inHand('atmD')) $('atmD').value = ae.dens;
   $('coreSizeO').textContent = `${pctTxt(st.core.size)} del radio · ${NF.format(Math.round(st.core.size * radiusKm()))} km`;
   $('coreHeatO').textContent = heatTxt(st.core.heat);
+  for (const id of Object.keys(ORIGINS)) $(`rst-${id}`).classList.toggle('on', !isOriginal(id));
   updateReal();
   ariaRanges();
 }
@@ -5625,7 +5854,7 @@ function areaNoteTxt() {
 function setArea(a) {
   const [lo, hi] = areaLimits(); a = Math.max(lo, Math.min(hi, a)); st.area = Math.round(a);
   $('areaTxt').value = areaFmt(st.area);
-  if (document.activeElement !== $('areaR')) $('areaR').value = Math.log10(a).toFixed(4);
+  if (!inHand('areaR')) $('areaR').value = Math.log10(a).toFixed(4);
 }
 
 /* ===== sheet.mjs ===== */
@@ -5775,25 +6004,12 @@ function natReady() {
   if (world && wcfg.seed === seedKey(st.seed) && Array.isArray(st.nat.own)) return true;
   toast('Espera un momento: el mundo todavía se está generando.'); return false;
 }
-/* Historial de «Deshacer». Las listas de st.nat nunca se modifican por dentro (siempre se cambian por otras nuevas), así
-   que basta con guardarlas tal cual. Se vacía al pasar a otro mundo: cada planeta tiene las suyas. */
-const natPast = [];
-const forgetUndo = () => { natPast.length = 0; };
-function natSave(what) { natPast.push({ what, list: st.nat.list, own: st.nat.own, edits: st.nat.edits }); if (natPast.length > 40) natPast.shift(); }
-function undoNat() {
-  if (!natReady()) return;
-  const h = natPast.pop(); if (!h) { toast('No hay nada que deshacer.'); return; }
-  st.nat.list = h.list; st.nat.own = h.own; st.nat.edits = h.edits;
-  if (h.what) toast(`Deshice ${h.what}.`);
-  regen();
-}
 /* own: dueño de cada provincia (posición en world.nations). Guarda solo lo que cambia respecto del reparto original;
    los demás puntos se conservan, también los de naciones que ahora no están en el mapa. Devuelve cuántas cambiaron. */
 function setEdits(own) {
   const P = world.provs, changed = new Set();
   for (let p = 0; p < P.n; p++) if (own[p] !== P.own[p]) changed.add(p);
   if (!changed.size) return 0;
-  natSave('');
   const edits = st.nat.edits.filter(ed => !changed.has(provFind(P.grid, P.W, P.H, ed[0] * PI / 1800, ed[1] * PI / 1800, true)));
   for (const p of changed) if (own[p] !== P.own0[p]) edits.push([Math.round(P.lon[p] * 1800 / PI), Math.round(P.lat[p] * 1800 / PI), own[p] < 0 ? -1 : world.nations[own[p]].id]);
   st.nat.edits = edits;
@@ -5802,16 +6018,14 @@ function setEdits(own) {
 }
 function removeNation(id) {
   if (!natReady()) return;
-  natSave('la eliminación de la nación');
   st.nat.own = st.nat.own.filter(o => o.id !== id);
   st.nat.edits = st.nat.edits.map(ed => ed[2] === id ? [ed[0], ed[1], -1] : ed);
   const row = $('natEdit').querySelector(`[data-n="${id}"]`), next = row && (row.nextElementSibling || row.previousElementSibling);
   ((next && next.querySelector('.natDel')) || $('natAdd')).focus({ preventScroll: true });
-  regen(); toast('Nación quitada: su territorio quedó como tierra de nadie. Puedes recuperarla con «Deshacer», al editar fronteras.');
+  regen(); toast('Nación quitada: su territorio quedó como tierra de nadie. Con «Deshacer» vuelve.');
 }
-function setNat(id, patch, what) {
+function setNat(id, patch) {
   if (!natReady()) { renderNatEdit(); return; }
-  natSave(what);
   const mix = o => { const r = Object.assign({}, o, patch); for (const k of Object.keys(r)) if (r[k] === undefined) delete r[k]; return r; };
   if (id >= OWN_ID) st.nat.own = st.nat.own.map(o => o.id === id ? mix(o) : o);
   else { const list = st.nat.list.slice(); while (list.length < id) list.push(null); list[id] = mix(list[id]); st.nat.list = list; }
@@ -5860,14 +6074,14 @@ function initNations() {
   $('natReset').addEventListener('click', () => {
     if (!st.nat.edits.length) { toast('Las fronteras ya son las originales.'); return; }
     if (!natReady()) return;
-    natSave('la vuelta a las fronteras originales'); st.nat.edits = []; regen(); toast('Volví a las fronteras originales (puedes deshacerlo con «Deshacer» del pincel).');
+    st.nat.edits = []; regen(); toast('Volví a las fronteras originales. Con «Deshacer» recuperas las tuyas.');
   });
   $('natEdit').addEventListener('change', e => {
     const row = e.target.closest('[data-n]'); if (!row) return; const id = +row.dataset.n, f = e.target.dataset.f, v = e.target.value;
-    if (f === 'color') setNat(id, { color: v }, 'el cambio de color');
-    else if (f === 'name') setNat(id, { name: cleanName(v) || undefined }, 'el cambio de nombre');
-    else if (f === 'gov') setNat(id, { gov: v }, 'el cambio de gobierno');
-    else if (f === 'tech') setNat(id, { tech: +v }, 'el cambio de tecnología');
+    if (f === 'color') setNat(id, { color: v });
+    else if (f === 'name') setNat(id, { name: cleanName(v) || undefined });
+    else if (f === 'gov') setNat(id, { gov: v });
+    else if (f === 'tech') setNat(id, { tech: +v });
   });
   $('natEdit').addEventListener('click', e => { const b = e.target.closest('button[data-f=del]'); if (b) removeNation(+b.closest('[data-n]').dataset.n); });
   document.querySelectorAll('input[name=techG]').forEach(el => el.addEventListener('change', () => { st.nat.tech = +el.value; regen(); }));
@@ -5877,7 +6091,7 @@ function initNations() {
   $('natFree').addEventListener('click', () => {
     if (!st.nat.list.some(Boolean)) { toast('No hay cambios de nombre, color, gobierno ni tecnología que deshacer.'); return; }
     if (!natReady()) return;
-    natSave('la vuelta a los nombres y gobiernos originales'); st.nat.list = []; regen(); toast('Las naciones de la semilla recuperaron su nombre, color, gobierno y tecnología. Las que creaste tú no cambian.');
+    st.nat.list = []; regen(); toast('Las naciones de la semilla recuperaron su nombre, color, gobierno y tecnología. Las que creaste tú no cambian.');
   });
 }
 
@@ -6003,9 +6217,9 @@ function hideCursor() { $('paintCur').hidden = true; }
 function placeCursor() {
   const el = $('paintCur'), vw = $('view'); if (el.hidden || !cur) return;
   makeProj(st.proj, cv.clientWidth, cv.clientHeight).fwd(cur[0], cur[1], O1);
-  el.style.left = O1[0] + 'px'; el.style.top = O1[1] + 'px';
+  const x = cv.offsetLeft + O1[0], y = cv.offsetTop + O1[1]; el.style.left = x + 'px'; el.style.top = y + 'px';
   const m = 40, into = (s, size, at) => Math.max(at - size + m, Math.min(at - m, s));
-  vw.scrollLeft = into(vw.scrollLeft, vw.clientWidth, O1[0]); vw.scrollTop = into(vw.scrollTop, vw.clientHeight, O1[1]);
+  vw.scrollLeft = into(vw.scrollLeft, vw.clientWidth, x); vw.scrollTop = into(vw.scrollTop, vw.clientHeight, y);
 }
 function whereTxt() {
   const p = provAt(cur[0], cur[1]), n = p >= 0 ? world.nations[world.provs.own[p]] : null, deg = (v, a, b) => `${Math.abs(Math.round(v * 180 / PI))}° ${v < 0 ? b : a}`;
@@ -6078,17 +6292,15 @@ function initPaint() {
     if (el.value === 'mover' && !$('view').classList.contains('zoom')) toast('El mapa se ve completo: toca «Ampliar» para acercarlo y recorrerlo.');
   }));
   $('brush').addEventListener('input', () => { paint.brush = +$('brush').value; outs(); });
-  $('paintUndo').addEventListener('click', undoNat);
   document.addEventListener('keydown', e => {
-    if (!paint.on || e.defaultPrevented) return;
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !document.activeElement.matches('input[type=text],textarea')) { e.preventDefault(); undoNat(); } else if (e.key === 'Escape') exitPaint();
+    if (paint.on && !e.defaultPrevented && e.key === 'Escape') { e.preventDefault(); exitPaint(); } // ese Esc ya se usó: no saca además del mapa en grande
   });
   $('natAdd').addEventListener('click', () => {
     if (!canPaint()) { toast('Las naciones nuevas se pintan en planetas y lunas con tierra firme.'); return; }
     if (!natReady()) return;
     if (st.nat.own.length >= NAT_OWN) { toast(`Llegaste al máximo de ${NAT_OWN} naciones nuevas.`); return; }
     let id = OWN_ID; while (st.nat.own.some(o => o.id === id)) id++;
-    natSave('la creación de la nación'); st.nat.own = [...st.nat.own, { id }]; paint.nat = id; setTool('pincel');
+    st.nat.own = [...st.nat.own, { id }]; paint.nat = id; setTool('pincel');
     regen(); toast('Nueva nación creada: pinta su territorio sobre el mapa.');
     if (!paint.on) enterPaintSoon = true;
   });
@@ -6100,7 +6312,7 @@ function initPaint() {
      se empieza limpio y el planeta que se deja queda aquí;
    - el reemplazado es el último mundo sin naciones propias cuyo lugar tomó otro del mismo tipo, al crearlo o abrirlo. */
 
-const SHELF_KEY = 'forja-mundos-naciones', REPLACED_KEY = 'forja-mundos-reemplazado', SHELF_MAX = 8;
+const SHELF_MAX = 8;
 const VIEW_KEYS = ['proj', 'map', 'names', 'cities', 'grid', 'title', 'legend', 'spin']; // cómo se mira: no es parte del planeta
 let natShelf = [], replaced = null; // cada uno es [semilla, código del mundo, tipo, su archivo en «Mis mundos» si lo tiene]; el último del estante es el más reciente
 const takeShelved = () => natShelf.pop();
@@ -6152,7 +6364,7 @@ function changeSeed(value) {
   const seed = cleanSeed(value), key = seedKey(seed), from = seedKey(st.seed); $('seed').value = seed;
   if (key === from) { st.seed = seed; return; }
   const { tech, vari, tribes } = st.nat, had = shelveNat(); // los ajustes generales sí se mantienen
-  forgetUndo(); dropStroke();
+  dropStroke();
   const kept = natShelf.filter(w => w[0] === key).pop(), old = kept && decodeCode(kept[1]);
   st.seed = seed; st.nat = Object.assign(old ? old.nat : { list: [], own: [], edits: [] }, { tech, vari, tribes });
   if (old) for (const k of [...GROUND, 'hand', 'mild']) st[k] = old[k]; else Object.assign(st, groundOf(st), { mild: false });
@@ -6254,7 +6466,7 @@ function initSpace() {
   document.querySelectorAll('input[name=starStage]').forEach(el => el.addEventListener('change', () => {
     st.star.stage = el.value; st.star.mass = null; st.star.temp = null;
     const want = { enana: [1e7, 2e9], neutrones: [1e3, 1e4], marron: [2e10, 9e10], secuencia: [1e11, 2e15], gigante: [2e15, 2e19] }[el.value];
-    if (want && (st.area < want[0] || st.area > want[1])) { setArea(el.value === 'enana' ? 485000000 : el.value === 'neutrones' ? 1810 : el.value === 'marron' ? 5.6e10 : el.value === 'secuencia' ? 6.087e12 : 3.8e16); toast('Le cambié el tamaño para que calce con el tipo de estrella: puedes moverlo arriba.'); }
+    if (want && (st.area < want[0] || st.area > want[1])) { setArea(STAGE_AREA[el.value]); toast('Le cambié el tamaño para que calce con el tipo de estrella: puedes moverlo arriba.'); }
     applyMode(); setArea(st.area); starChanged(true);
   }));
   $('sMass').addEventListener('input', () => { st.star.mass = Math.pow(10, +$('sMass').value); outs(); });
@@ -6366,6 +6578,15 @@ function toggleZoom(ev) {
   if (on) { vw.scrollLeft = fx * cv.clientWidth - vw.clientWidth / 2; vw.scrollTop = fy * cv.clientHeight - vw.clientHeight / 2; }
   setHint(); placeCursor();
 }
+/* «Solo el mapa»: esconde los controles, y el mapa llena la ventana (de eso se encargan los estilos). No se guarda: al volver a abrir, los controles están. */
+let bigFrom = 0, bigZoom = false;
+function setBig(on) {
+  const vw = $('view'), zoomed = () => vw.classList.contains('zoom'); if (on) bigFrom = window.scrollY;
+  document.body.classList.toggle('big', on); $('bigL').textContent = on ? 'Ver controles' : 'Solo el mapa';
+  // en una ventana más alta que ancha, el mapa entero sería una franja: parte ampliado, y al volver queda como estaba
+  if (on) { bigZoom = !zoomed() && st.proj !== '3d' && vw.clientHeight > vw.clientWidth; if (bigZoom) toggleZoom(null); } else if (bigZoom && zoomed()) toggleZoom(null);
+  window.scrollTo(0, on ? 0 : bigFrom); placeCursor();
+}
 /* Con el mapa ampliado, arrastrar con el ratón lo desplaza (en pantallas táctiles ya se desliza con el dedo).
    Si hubo arrastre, el clic que llega al soltar no reduce el mapa. */
 let pan = null, panMoved = false;
@@ -6381,6 +6602,9 @@ function initView() {
     if (world) { fillSheet(); fillLife(); } // los biomas toman ahí los colores del mapa
   }));
   $('zoomBtn').addEventListener('click', () => toggleZoom(null));
+  $('bigBtn').addEventListener('click', () => setBig(!document.body.classList.contains('big')));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !paint.on && !e.defaultPrevented && !document.querySelector('dialog[open]') && document.body.classList.contains('big')) setBig(false); }); // si se está pintando, Esc termina de pintar
+  if (window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty('--mapH', `${$('stage').offsetHeight}px`)).observe($('stage')); // en un celular, los pasos se quedan justo debajo del mapa
   cv.addEventListener('pointerdown', e => {
     panMoved = false;
     if ((paint.on && paint.tool !== 'mover') || e.pointerType !== 'mouse' || e.button !== 0 || st.proj === '3d' || !$('view').classList.contains('zoom')) return;
@@ -6412,6 +6636,47 @@ function initGlobeDrag() {
   cv.addEventListener('pointercancel', cend);
 }
 
+/* ===== history.mjs ===== */
+/* «Deshacer» y «Rehacer»: cómo era el mundo antes de cada cambio. No hace falta que cada control avise: se mira cuando se pide otro mundo al motor y cada vez que
+   se guarda (record), y si algo cambió desde la última vez, es un paso. Se guarda el código del mundo, no el mapa dibujado: por eso cómo se mira no cuenta. */
+
+const MAX_STEPS = 40, HOLD_MS = 800; // cuántos pasos se recuerdan, y cuánto (en ms) puede pasar entre dos toques del mismo control para que sigan siendo uno solo
+let latest = null, oldNat = false, stepping = false; // cómo es el mundo (null: recién abierto), si sus naciones vienen en el formato de la 1.2.0, y si se está volviendo a un paso
+const steps = [], undone = [];
+let stepsChanged = () => {}; // qué hacer cuando cambia lo que se puede deshacer: lo define on-history.mjs
+function onSteps(fn) { stepsChanged = fn; }
+
+/* El control que se está moviendo. Mientras no se suelte, todo lo que cambie es un solo paso. */
+let hold = null;
+function startHold(el) { if (hold && hold.el === el && !(hold.done && performance.now() - hold.at > HOLD_MS)) hold.done = false; else hold = { el, done: false, at: 0, pushed: false }; }
+function endHold() { record(); if (hold) { hold.done = true; hold.at = performance.now(); } }
+function dropHold() { hold = null; }
+const isHolding = el => !!hold && hold.el === el && !hold.done;
+
+function record() {
+  if (stepping) return;
+  const code = encodeCode(st), was = oldNat; oldNat = !Array.isArray(st.nat.own);
+  if (code === latest) return;
+  if (latest !== null && !(was && !oldNat)) { // las naciones de la 1.2.0 las convierte el motor: no es un cambio del usuario
+    if (hold && !hold.done && hold.pushed) { if (steps.at(-1) === code) { steps.pop(); hold.pushed = false; } } // volvió a donde partió
+    else { steps.push(latest); if (steps.length > MAX_STEPS) steps.shift(); if (hold && !hold.done) hold.pushed = true; }
+    undone.length = 0;
+  }
+  latest = code; stepsChanged();
+}
+/* Se abrió otro mundo: sus pasos empiezan de cero. */
+function forgetSteps() { steps.length = undone.length = 0; latest = null; hold = null; }
+
+/* Vuelve un paso (o lo rehace). put recibe el código de ese mundo y lo pone. Dice si había alguno. */
+function step(from, to, put) {
+  record(); if (!from.length) return false;
+  to.push(latest); hold = null; stepping = true;
+  try { put(from.pop()); } finally { stepping = false; latest = encodeCode(st); oldNat = !Array.isArray(st.nat.own); stepsChanged(); }
+  return true;
+}
+const stepBack = put => step(steps, undone, put), stepAgain = put => step(undone, steps, put);
+const canBack = () => steps.length > 0, canAgain = () => undone.length > 0;
+
 /* ===== on-body.mjs ===== */
 /* Controles de la semilla, el tamaño y el tipo de cuerpo, y abrir otro mundo entero: uno nuevo, el de un código o uno que se dejó. */
 
@@ -6440,28 +6705,36 @@ function leavePaint() { if (paint.on && (isGas() || isStel())) exitPaint(); }
 function setBody(v) {
   const wasGas = isGas(); st.body = v;
   const gas = isGas(), misfit = gas ? st.area < 2e9 || st.area > 3e11 : wasGas && st.area > 2e10;
-  if (gas !== wasGas && misfit) st.area = gas ? 61420000000 : DEF.area;
+  if (gas !== wasGas && misfit) st.area = gas ? JUPITER : DEF.area;
   applyMode(); leavePaint(); setArea(st.area); sizeChanged();
   if (gas !== wasGas && misfit) toast(`Cambié a ${gas ? 'gigante gaseoso y le di el tamaño de Júpiter' : 'mundo sólido y le di el tamaño de la Tierra'}: puedes cambiarlo arriba.`);
   regen();
 }
-/* Abre otro mundo entero. Lo único que se conserva del anterior es cómo se mira (vista, nombres, título…), salvo que se pase a una estrella o a
-   un agujero negro: esos se muestran en 3D. */
-function openWorld(next) {
-  const was = [isStar(), isBH(), st.rings.a >= 0.01].join(), kind = kindOf(next.body);
-  if (kind !== 'planeta' && kind !== kindOf(st.body) && G3.ok) st.proj = '3d';
-  leaveFor(next); forgetUndo(); dropStroke();
+/* Pone otros ajustes en lugar de los que hay y lo pone todo al día. Lo único que se conserva es cómo se mira (vista, nombres, título…): si el cuerpo se veía entero, se sigue
+   viendo entero, con los anillos, el disco o la corona que ahora tenga; y si se había alejado justo para eso, se acerca otra vez. ready: qué ajustar antes de mostrarlo. */
+function swapWorld(next, ready = () => {}) {
+  const { dist } = st.view3, room = fitDist(), whole = dist >= room - 1e-6, tight = !isBH() && dist < room + 1e-6; dropStroke();
   for (const k of VIEW_KEYS) next[k] = st[k];
   next.cut = st.cut && next.body !== 'agujero'; next.view3 = clone(st.view3);
   setState(next); fixShapeAuto();
-  if ([isStar(), isBH(), st.rings.a >= 0.01].join() !== was) { st.view3.dist = fitDist(); st.view3.pitch = isBH() ? 0.18 : DEF.view3.pitch; }
-  if (st.core.auto) Object.assign(st.core, realCore(), { auto: true });
-  syncUI(); leavePaint(); settleShelf(); regen();
+  if (whole) st.view3.dist = tight ? fitDist() : Math.max(dist, fitDist());
+  ready(); syncUI(); leavePaint(); settleShelf(); remake();
+}
+/* Abre otro mundo entero. Si se pasa a una estrella o a un agujero negro, se muestra en 3D. */
+function openWorld(next) {
+  const seen = () => [isStar(), isBH(), st.rings.a >= 0.01].join(), was = seen(), kind = kindOf(next.body);
+  if (kind !== 'planeta' && kind !== kindOf(st.body) && G3.ok) st.proj = '3d';
+  leaveFor(next); forgetSteps();
+  swapWorld(next, () => {
+    if (seen() !== was) { st.view3.dist = fitDist(); st.view3.pitch = isBH() ? 0.18 : DEF.view3.pitch; }
+    if (st.core.auto) Object.assign(st.core, realCore(), { auto: true });
+  });
 }
 /* Con qué parte cada tipo de mundo: del tamaño de la Tierra, del Sol o de Sagitario A*, el agujero negro del centro de la Vía Láctea. */
-const FIRST = { planeta: {}, estrella: { body: 'estrella', area: 6.087e12 }, agujero: { body: 'agujero', area: bhFromMass(4.3e6, DEF.bh.spin) } };
+const ROUND = { achat: 0, alarg: 0, irreg: 0, rel: 0, auto: true };
+const FIRST = { planeta: {}, estrella: { body: 'estrella', shape: ROUND, area: STAGE_AREA.auto }, agujero: { body: 'agujero', shape: ROUND, area: bhFromMass(HOLE_MASS, DEF.bh.spin) } };
 /* Crea un mundo desde cero, con una semilla al azar. */
-function createWorld(kind) { st.cut = false; openWorld(newWorld(randomSeed(), FIRST[kind])); centerView(); }
+function createWorld(kind) { st.cut = false; openWorld(newWorld(randomSeed(), clone(FIRST[kind]))); centerView(); }
 /* Abre un mundo que se había dejado (ver shelf.mjs). */
 function goBack(entry, more) {
   if (!entry) return;
@@ -6493,6 +6766,68 @@ function initBody() {
     let next; try { next = decodeCode($('codeIn').value); } catch (e) { toast('Ese código no es válido: cópialo completo, desde «FM2-» hasta el final.'); return; }
     const from = natTouched(st) ? seedKey(st.seed) : null; $('codeIn').value = ''; openWorld(next);
     toast(from == null ? 'Mundo cargado' : `Mundo cargado. Lo que hiciste en «${from}» quedó guardado: para retomarlo, usa el botón «Volver» que está bajo la semilla.`);
+  });
+}
+
+/* ===== on-history.mjs ===== */
+/* Los botones «Deshacer» y «Rehacer», y sus teclas (Ctrl+Z y Ctrl+Y). Qué se recuerda está en history.mjs. */
+
+/* Pone el mundo de ese paso. Si es de otra semilla, el que se deja va al estante con sus naciones, como al cambiarla a mano. */
+function putStep(code, verb) {
+  const was = st, next = decodeCode(code); if (seedKey(next.seed) !== seedKey(was.seed)) shelveNat();
+  next.under = was.under; next.file = was.file; swapWorld(next);
+  toast(`${verb} el cambio en ${changeName(was, next)}.`);
+}
+function undoStep() { if (!stepBack(code => putStep(code, 'Deshice'))) toast('No hay nada que deshacer.'); }
+function redoStep() { if (!stepAgain(code => putStep(code, 'Rehice'))) toast('No hay nada que rehacer.'); }
+
+function initHistory() {
+  onSteps(() => {
+    const [undo, redo] = [$('undoBtn'), $('redoBtn')], from = document.activeElement; undo.disabled = !canBack(); redo.disabled = !canAgain();
+    if (from === undo && undo.disabled) redo.focus({ preventScroll: true }); else if (from === redo && redo.disabled) undo.focus({ preventScroll: true }); // para no perder el lugar con el teclado
+  });
+  $('undoBtn').addEventListener('click', undoStep); $('paintUndo').addEventListener('click', undoStep); $('redoBtn').addEventListener('click', redoStep);
+  // un deslizador que se arrastra, o un color que se elige, avisa muchas veces y termina con «change»: todo eso es un paso
+  document.addEventListener('pointerdown', dropHold, true); document.addEventListener('focusin', e => { if (!isHolding(e.target)) dropHold(); });
+  document.addEventListener('input', e => startHold(e.target), true); document.addEventListener('change', endHold);
+  window.addEventListener('keydown', e => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || document.querySelector('dialog[open]')) return;
+    const key = e.key.toLowerCase(), more = key === 'y' || (key === 'z' && e.shiftKey); if (key !== 'z' && key !== 'y') return;
+    if (isHolding(e.target) && e.target.matches('input[type=text]')) return; // se está escribiendo: deshace lo escrito
+    e.preventDefault(); (more ? redoStep : undoStep)();
+  });
+}
+
+/* ===== on-reset.mjs ===== */
+/* Las flechitas que devuelven un control a su valor original, sin tocar los demás. Cuál es ese valor está en origins.mjs. */
+
+/* Lo automático se vuelve a calcular; y si con el último cambio quedó todo como lo automático, vuelve a serlo. */
+function settleAuto() {
+  if (!st.hand.includes('craters')) st.craters = cratersOf(st);
+  for (const [part, real] of [[st.shape, autoShape()], [st.core, realCore()]]) if (part.auto || Object.keys(real).every(k => sameValue(part[k], real[k]))) Object.assign(part, real, { auto: true });
+}
+function initReset() {
+  document.querySelector('.side').addEventListener('click', e => {
+    const b = e.target.closest('.rst'); if (!b) return;
+    const id = b.id.slice(4), box = $(id); swapWorld(withOriginal(id), settleAuto);
+    // la flecha que se acaba de usar desaparece: el teclado sigue en su control
+    (box.matches('input, select') ? box : box.querySelector('input:checked, input, button')).focus({ preventScroll: true });
+  });
+}
+
+/* ===== dialogs.mjs ===== */
+/* Los cuadros que solo se abren y se cierran, como la ayuda: data-open dice cuál abre un botón, y data-close lo cierra. También se cierran tocando afuera o con Esc, y la
+   ayuda se abre con «?». */
+
+const outside = (box, e) => { const r = box.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+function initDialogs() {
+  document.addEventListener('click', e => {
+    const opener = e.target.closest('[data-open]'), closer = e.target.closest('[data-close]');
+    if (opener) $(opener.dataset.open).showModal(); else if (closer || (e.target.matches('dialog.easy') && outside(e.target, e))) e.target.closest('dialog').close();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== '?' || document.querySelector('dialog[open]') || e.target.matches('input[type=text],input[type=search],input[type=number]')) return;
+    e.preventDefault(); $('helpDlg').showModal();
   });
 }
 
@@ -6806,9 +7141,9 @@ buildControls();
 startEngine();
 init3D();
 // El orden importa en el mapa, donde escuchan varios: primero arrastrar, después pintar y al final girar el globo.
-initBody(); initSpace(); initSurface(); initColors(); initInside(); initView(); initNations(); initPaint(); initGlobeDrag(); initExport(); initLibrary();
+initBody(); initSpace(); initSurface(); initColors(); initInside(); initView(); initNations(); initPaint(); initGlobeDrag(); initHistory(); initReset(); initDialogs(); initExport(); initLibrary();
 onWorld(() => { render(); fillSheet(); renderNatEdit(); fillLife(); afterWorld(); });
-onSave(() => { showCode(); showKept(); });
+onAsk(record); onSave(() => { record(); showCode(); showKept(); });
 PLATFORM.onSnapshot(() => st);
 if (document.fonts && document.fonts.load) {
   Promise.all(['600 20px "Barlow Condensed"', 'italic 600 20px "Barlow Condensed"', 'italic 700 20px "Barlow Condensed"', '20px "IM Fell English"', 'italic 20px "IM Fell English"'].map(f => document.fonts.load(f).catch(() => {}))).then(() => { if (world) { changed('map'); render(); } });
