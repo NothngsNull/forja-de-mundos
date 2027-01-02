@@ -40,15 +40,14 @@ Se descarga desde la página: https://nothngsnull.github.io/forja-de-mundos/desc
 | ![Estrella con cuatro planetas a su alrededor, uno de ellos con anillos](img/sistema.webp) | ![La página «Mis mundos» de la app, con varios mundos guardados y sus imágenes](img/app.webp) |
 | Sistemas solares en movimiento | Tus mundos, guardados en una carpeta |
 
-## Novedades de la versión 1.14.0
+## Novedades de la versión 1.15.0
 
-- «Deshacer» y «Rehacer» en el editor, con dos botones sobre el mapa o con Ctrl + Z y Ctrl + Y. Sirven para cualquier cambio del mundo, también para la semilla al azar y las fronteras pintadas. Se recuerdan los últimos 40 cambios, hasta que abres otro mundo.
-- Junto a cada control que cambiaste aparece una flechita: devuelve solo ese a su valor original, sin tocar los demás.
-- «Solo el mapa» esconde los controles, y el mapa llena la ventana. Vuelves con el mismo botón o con Esc.
-- El botón «?», junto al título, muestra los atajos del teclado y los gestos.
-- En el celular el mapa se queda arriba mientras mueves los controles, así ves de inmediato qué cambia. Con el teléfono acostado, el mapa va a un lado y los controles al otro.
-- En la página, un solo botón «Guardar» te pregunta si quieres la imagen del mapa o el modelo 3D.
-- En la app de PC, «Mis mundos» busca por nombre, ordena por fecha o por nombre, cambia nombres y duplica. Un mundo que cambia de nombre sigue unido a los sistemas solares que lo usan.
-- Corregido en los sistemas con dos soles: ahora se ve que los dos giran alrededor de un punto entre ambos. Antes, si uno pesaba mucho más, parecía quieto y el otro daba vueltas como un planeta.
+- En alta calidad, cuando cambia el terreno, ves primero el mapa normal, y el más fino lo reemplaza apenas está listo. Mientras tanto aparece «Afinando…».
+- En el celular se leen los nombres del mapa y de la vista 3D sin tener que ampliar. Caben menos, y quedan los más importantes: con «Ampliar» aparecen todos. La imagen que guardas sale igual que siempre.
+- También en el celular, «Deshacer» y «Rehacer» aparecen sobre el mapa solo cuando sirven.
+- La página usa sus propias letras: ya no se las pide a Google, y se ve igual sin internet.
+- En la app de PC, importar muchos mundos es mucho más rápido: 200 toman menos de un segundo.
+- En los sistemas solares con muchos mundos, las barras de escala responden más rápido.
+- La lista de naciones se recorre con el teclado. En «Sistema solar» y «Mis mundos», el teclado ya no pierde su lugar al quitar o eliminar algo.
 
 Lo que trajo cada versión anterior está en https://nothngsnull.github.io/forja-de-mundos/actualizaciones.html
